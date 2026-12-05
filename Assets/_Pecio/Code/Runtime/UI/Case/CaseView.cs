@@ -453,8 +453,10 @@ namespace Pecio.UI
             var it = Session.Grid.ItemAt(Mathf.FloorToInt(g.x), Mathf.FloorToInt(g.y));
             Session.Select(it);
             if (it == null) return;
+            // Sin CapturePointer: capturar aquí dejaba la entrada del panel atascada en Unity 6.3 (no llegaba el soltar ni
+            // ningún clic posterior, ni siquiera a los botones). Probablemente porque Session.Select acaba de redibujar las
+            // piezas y quitar la que recibió este evento. No hace falta: el panel cubre la pantalla y root recibe el soltar.
             dragItem = it; dragStart = e.position; dragPointer = e.pointerId; dragging = false;
-            grid.CapturePointer(e.pointerId);
             e.StopPropagation();
         }
 
@@ -485,7 +487,6 @@ namespace Pecio.UI
         void OnPointerUp(PointerUpEvent e)
         {
             if (dragItem == null || e.pointerId != dragPointer) return;
-            if (grid.HasPointerCapture(e.pointerId)) grid.ReleasePointer(e.pointerId);
             if (dragging && Session.Held != null)
             {
                 var g = ToGrid(e.position);
@@ -496,7 +497,6 @@ namespace Pecio.UI
 
         void CancelDrag()
         {
-            if (dragPointer >= 0 && grid.HasPointerCapture(dragPointer)) grid.ReleasePointer(dragPointer);
             dragItem = null; dragPointer = -1; dragging = false;
         }
 

@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.Market",
+  "rootNamespace": "Pecio.Market",
+  "references": ["Pecio.Data", "Pecio.Inventory"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

@@ -1,0 +1,115 @@
+// Pecio — lee los JSON exportados del prototipo y construye el catálogo y la Lonja.
+// Usa Newtonsoft.Json (paquete com.unity.nuget.newtonsoft-json). El importador de editor lo usa para
+// generar ScriptableObjects; las pruebas lo usan directamente.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+
+namespace Pecio.Data.Json
+{
+    public static class CatalogJson
+    {
+        public static ItemCatalog LoadCatalog(string itemsJson, string recipesJson)
+        {
+            var cat = new ItemCatalog();
+            foreach (var j in JObject.Parse(itemsJson)["items"])
+            {
+                cat.Add(new ItemDef
+                {
+                    Id = (string)j["id"],
+                    Name = (string)j["name"],
+                    Description = (string)j["description"],
+                    GridW = (int)j["gridW"],
+                    GridH = (int)j["gridH"],
+                    BaseValue = (int)j["baseValue"],
+                    WeightKg = (float)j["weightKg"],
+                    Category = (ItemCategory)Enum.Parse(typeof(ItemCategory), (string)j["category"]),
+                    SetId = (string)j["set"],
+                    IsPartial = (bool)j["isPartial"],
+                });
+            }
+
+            var r = JObject.Parse(recipesJson);
+            foreach (var s in r["sockets"])
+            {
+                cat.AddSocketRule(new SocketRule
+                {
+                    Host = (string)s["host"],
+                    Accepts = s["accepts"].Select(x => (string)x).ToArray(),
+                    Max = (int)s["max"],
+                    GemValueMultiplier = (double)s["gemValueMultiplier"],
+                    FullMultiplier = (double)s["fullBonus"]["multiplier"],
+                    FullRequiresIdentical = (bool?)s["fullBonus"]["requireIdentical"] ?? false,
+                    UniqueGems = (bool?)s["uniqueGems"] ?? false,
+                    FullName = (string)s["fullName"],
+                });
+            }
+            foreach (var s in r["sets"])
+            {
+                cat.AddSetRule(new SetRule
+                {
+                    Id = (string)s["id"],
+                    Parts = s["parts"].Select(x => (string)x).ToArray(),
+                    PartialItem = (string)s["partialItem"],
+                    ResultItem = (string)s["resultItem"],
+                    PartialValueMultiplier = (double)s["partialValueMultiplier"],
+                });
+            }
+            foreach (var s in r["stacks"]) cat.AddStack((string)s["item"], (int)s["max"]);
+            if (r["socketedGemWeightKg"] != null) cat.SocketedGemWeightKg = (float)r["socketedGemWeightKg"];
+            return cat;
+        }
+
+        public static MarketConfig LoadMarket(string marketJson, string recipesJson, string lootJson)
+        {
+            var m = JObject.Parse(marketJson);
+            var cfg = new MarketConfig
+            {
+                DemandCategories = m["dailyDemand"]["categories"].Select(x => (ItemCategory)Enum.Parse(typeof(ItemCategory), (string)x)).ToArray(),
+                DemandMultiplier = (double)m["dailyDemand"]["multiplier"],
+                OrdersPerDay = (int)m["ordersPerDay"],
+                StartGold = (int)m["startGold"],
+                Debt = (int)m["debt"],
+            };
+            foreach (var o in m["orders"])
+            {
+                var match = o["match"];
+                cfg.Orders.Add(new OrderDef
+                {
+                    Id = (string)o["id"],
+                    Name = (string)o["name"],
+                    Client = (string)o["client"],
+                    PriceMultiplier = (double)o["priceMultiplier"],
+                    ItemIds = match["itemIds"].Select(x => (string)x).ToArray(),
+                    MinGems = (int)match["minGems"],
+                    MinCount = (int)match["minCount"],
+                });
+            }
+
+            var cleaning = JObject.Parse(recipesJson)["cleaning"];
+            cfg.CleaningItem = (string)cleaning["item"];
+            cfg.CleaningCost = (int)cleaning["cost"];
+
+            foreach (var e in JObject.Parse(lootJson)["concretionCleaning"])
+            {
+                cfg.CleaningLoot.Add(new LootEntry
+                {
+                    Ids = ((string)e["id"]).Split('|'),
+                    Count = (int?)e["count"] ?? 1,
+                    Probability = (double)e["p"],
+                });
+            }
+            return cfg;
+        }
+
+        /// <summary>Carga todo desde la carpeta Data/Json.</summary>
+        public static (ItemCatalog catalog, MarketConfig market) LoadFolder(string dir)
+        {
+            string Read(string n) => File.ReadAllText(Path.Combine(dir, n));
+            var recipes = Read("recipes.json");
+            return (LoadCatalog(Read("items.json"), recipes), LoadMarket(Read("market.json"), recipes, Read("loot.json")));
+        }
+    }
+}

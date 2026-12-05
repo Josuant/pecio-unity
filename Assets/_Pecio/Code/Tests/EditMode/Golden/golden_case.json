@@ -1,0 +1,11445 @@
+{
+ "source": "prototipo web Pecio · items.js",
+ "values": [
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 60,
+   "weightKg": 0.2,
+   "name": "1 doblón"
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 110,
+   "weightKg": 0.1,
+   "name": "Perla"
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 320,
+   "weightKg": 0.1,
+   "name": "Perla negra"
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 160,
+   "weightKg": 0.1,
+   "name": "Rubí"
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 190,
+   "weightKg": 0.1,
+   "name": "Zafiro"
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 175,
+   "weightKg": 0.1,
+   "name": "Esmeralda"
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 450,
+   "weightKg": 1.2,
+   "name": "Corona del Rey Ahogado"
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 380,
+   "weightKg": 2,
+   "name": "Ídolo de jade"
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 45,
+   "weightKg": 0.4,
+   "name": "Cuello de ánfora"
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 40,
+   "weightKg": 0.3,
+   "name": "Asas de ánfora"
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 90,
+   "weightKg": 1.2,
+   "name": "Cuerpo de ánfora"
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 900,
+   "weightKg": 2,
+   "name": "Ánfora restaurada"
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 20,
+   "weightKg": 0.05,
+   "name": "Trozo de carta (I)"
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 20,
+   "weightKg": 0.05,
+   "name": "Trozo de carta (II)"
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 20,
+   "weightKg": 0.05,
+   "name": "Trozo de carta (III)"
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 150,
+   "weightKg": 0.15,
+   "name": "Carta de La Garganta"
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 260,
+   "weightKg": 3,
+   "name": "Lingote de plata"
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 420,
+   "weightKg": 1,
+   "name": "Cáliz votivo"
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 210,
+   "weightKg": 0.5,
+   "name": "Brújula de latón"
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 25,
+   "weightKg": 3.5,
+   "name": "Concreción"
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 3,
+   "weightKg": 1,
+   "name": "Bota vieja"
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 12,
+   "weightKg": 0.4,
+   "name": "Botella con mensaje"
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 1200,
+   "weightKg": 1.5,
+   "name": "Máscara del Pozo"
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "value": 2400,
+   "weightKg": 6,
+   "name": "Cofre del Rey Ahogado"
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "value": 180,
+   "weightKg": 0.6,
+   "name": "3 doblones"
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "value": 300,
+   "weightKg": 1,
+   "name": "5 doblones"
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "value": 690,
+   "weightKg": 1.3,
+   "name": "Corona del Rey Ahogado"
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "value": 975,
+   "weightKg": 1.4,
+   "name": "Corona del Rey Ahogado"
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "value": 1980,
+   "weightKg": 1.5,
+   "name": "Corona del Rey Ahogado, restaurada"
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "value": 578,
+   "weightKg": 2.1,
+   "name": "Ídolo de jade"
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "value": 1164,
+   "weightKg": 2.2,
+   "name": "Ídolo de jade despierto"
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "value": 1154,
+   "weightKg": 2.2,
+   "name": "Ídolo de jade despierto"
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "value": 2298,
+   "weightKg": 2.2,
+   "name": "Ídolo de jade despierto"
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "value": 98,
+   "weightKg": 1.6,
+   "name": "Ánfora incompleta (2/3)"
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "value": 150,
+   "weightKg": 1.6,
+   "name": "Ánfora incompleta (2/3)"
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "value": 46,
+   "weightKg": 0.1,
+   "name": "Carta incompleta (2/3)"
+  }
+ ],
+ "prices": [
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 78,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 320,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 160,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 190,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 175,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 585,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 900,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 338,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 546,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 210,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 1560,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 3120,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 234,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 390,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 897,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 1268,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 2574,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 578,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 1164,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 1154,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 2298,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 78,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 320,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 208,
+   "order": "gema",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 247,
+   "order": "gema",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 228,
+   "order": "gema",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 585,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 900,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 338,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 546,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 210,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1560,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 3120,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 234,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 507,
+   "order": "pila",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 897,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1711,
+   "order": "corona",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 3475,
+   "order": "corona",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 578,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1164,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1154,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2298,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 78,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 512,
+   "order": "negra",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 160,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 190,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 175,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 585,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1350,
+   "order": "anfora",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 338,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 546,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 210,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1560,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 3120,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 234,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 390,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 897,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1268,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 2574,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 867,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1746,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1731,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 3447,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 78,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 320,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 160,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 190,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 175,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 585,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 900,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 473,
+   "order": "plata",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 792,
+   "order": "caliz",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 357,
+   "order": "brujula",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1560,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 3120,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 234,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 390,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 897,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1268,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 2574,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 578,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1164,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1154,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 2298,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GoldSilver",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 143,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 416,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 208,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 247,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 228,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 900,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 260,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 420,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 210,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 300,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 975,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 1980,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 578,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 1164,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 1154,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 2298,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 143,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 416,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 270,
+   "order": "gema",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 321,
+   "order": "gema",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 296,
+   "order": "gema",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 900,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 260,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 420,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 210,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 390,
+   "order": "pila",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1316,
+   "order": "corona",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2673,
+   "order": "corona",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 578,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1164,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1154,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2298,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 143,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 666,
+   "order": "negra",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 208,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 247,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 228,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1350,
+   "order": "anfora",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 260,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 420,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 210,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 300,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 975,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1980,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 867,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1746,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1731,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 3447,
+   "order": "idolo",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 143,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 416,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 208,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 247,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 228,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 380,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 45,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 40,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 90,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 900,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 20,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 364,
+   "order": "plata",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 609,
+   "order": "caliz",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 357,
+   "order": "brujula",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 300,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 975,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1980,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 578,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1164,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1154,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 2298,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 98,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 150,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "GemsPearls",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 46,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 320,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 160,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 190,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 175,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 494,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 59,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 52,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 117,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 1170,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 260,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 420,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 273,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 300,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 975,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 1980,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 751,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 1513,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 1500,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 2987,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 127,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [],
+   "price": 60,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 320,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 208,
+   "order": "gema",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 247,
+   "order": "gema",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 228,
+   "order": "gema",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 494,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 59,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 52,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 117,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1170,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 260,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 420,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 273,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 390,
+   "order": "pila",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1316,
+   "order": "corona",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2673,
+   "order": "corona",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 751,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1513,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 1500,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 2987,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 127,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "corona",
+    "gema",
+    "pila"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 512,
+   "order": "negra",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 160,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 190,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 175,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 494,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 59,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 52,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 117,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1755,
+   "order": "anfora",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 260,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 420,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 273,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 300,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 975,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1980,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 1127,
+   "order": "idolo",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 2270,
+   "order": "idolo",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 2250,
+   "order": "idolo",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 4481,
+   "order": "idolo",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 127,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "negra",
+    "idolo",
+    "anfora"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 110,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 320,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 160,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "zafiro",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 190,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "esmeralda",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 175,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 450,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 494,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 59,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 52,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 117,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1170,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_c",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 26,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "lingote",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 364,
+   "order": "plata",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "caliz",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 609,
+   "order": "caliz",
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 464,
+   "order": "brujula",
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "concrecion",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 25,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "bota",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 3,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "botella",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 12,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "mascara",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1200,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "cofre",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 2400,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 3,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 180,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 300,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 690,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 975,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "corona",
+    "count": 0,
+    "gems": [
+     "rubi",
+     "zafiro",
+     "esmeralda"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1980,
+   "order": null,
+   "demandApplied": false
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 751,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1513,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 1500,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [
+     "perla_negra",
+     "perla_negra"
+    ],
+    "parts": []
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 2987,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 127,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuerpo",
+     "anfora_asa"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 195,
+   "order": null,
+   "demandApplied": true
+  },
+  {
+   "item": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_c"
+    ]
+   },
+   "demand": "ArtAntiques",
+   "orders": [
+    "plata",
+    "brujula",
+    "caliz"
+   ],
+   "price": 60,
+   "order": null,
+   "demandApplied": true
+  }
+ ],
+ "combos": [
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Stack"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "SocketIntoTarget"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "SocketIntoTarget"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "SocketIntoTarget"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "SocketIntoHeld"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "SocketIntoHeld"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "SocketIntoHeld"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Stack"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "Set"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "doblones",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "rubi",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "perla",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "perla_negra",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "corona",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "idolo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "anfora_cuello",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "anfora_asa",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "anfora_cuerpo",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "carta_a",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "carta_b",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "brujula",
+    "count": 0,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "doblones",
+    "count": 5,
+    "gems": [],
+    "parts": []
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "anfora_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "anfora_cuello",
+     "anfora_asa"
+    ]
+   },
+   "kind": "None"
+  },
+  {
+   "held": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "target": {
+    "id": "carta_inc",
+    "count": 0,
+    "gems": [],
+    "parts": [
+     "carta_a",
+     "carta_b"
+    ]
+   },
+   "kind": "None"
+  }
+ ],
+ "placement": [
+  {
+   "cols": 6,
+   "rows": 5,
+   "sequence": [
+    {
+     "id": "cofre",
+     "placed": true,
+     "x": 0,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "corona",
+     "placed": true,
+     "x": 3,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "lingote",
+     "placed": true,
+     "x": 0,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "idolo",
+     "placed": true,
+     "x": 5,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "concrecion",
+     "placed": true,
+     "x": 2,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "carta",
+     "placed": true,
+     "x": 4,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "anfora_cuerpo",
+     "placed": true,
+     "x": 0,
+     "y": 3,
+     "rotated": false
+    },
+    {
+     "id": "caliz",
+     "placed": true,
+     "x": 1,
+     "y": 3,
+     "rotated": false
+    },
+    {
+     "id": "bota",
+     "placed": true,
+     "x": 4,
+     "y": 3,
+     "rotated": false
+    },
+    {
+     "id": "mascara",
+     "placed": false,
+     "x": -1,
+     "y": -1,
+     "rotated": false
+    },
+    {
+     "id": "doblones",
+     "placed": true,
+     "x": 5,
+     "y": 3,
+     "rotated": false
+    },
+    {
+     "id": "rubi",
+     "placed": true,
+     "x": 2,
+     "y": 4,
+     "rotated": false
+    },
+    {
+     "id": "perla",
+     "placed": true,
+     "x": 3,
+     "y": 4,
+     "rotated": false
+    }
+   ]
+  },
+  {
+   "cols": 8,
+   "rows": 6,
+   "sequence": [
+    {
+     "id": "cofre",
+     "placed": true,
+     "x": 0,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "corona",
+     "placed": true,
+     "x": 3,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "lingote",
+     "placed": true,
+     "x": 5,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "idolo",
+     "placed": true,
+     "x": 7,
+     "y": 0,
+     "rotated": false
+    },
+    {
+     "id": "concrecion",
+     "placed": true,
+     "x": 5,
+     "y": 1,
+     "rotated": false
+    },
+    {
+     "id": "carta",
+     "placed": true,
+     "x": 0,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "anfora_cuerpo",
+     "placed": true,
+     "x": 2,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "caliz",
+     "placed": true,
+     "x": 3,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "bota",
+     "placed": true,
+     "x": 4,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "mascara",
+     "placed": true,
+     "x": 0,
+     "y": 3,
+     "rotated": false
+    },
+    {
+     "id": "doblones",
+     "placed": true,
+     "x": 7,
+     "y": 2,
+     "rotated": false
+    },
+    {
+     "id": "rubi",
+     "placed": true,
+     "x": 5,
+     "y": 3,
+     "rotated": false
+    },
+    {
+     "id": "perla",
+     "placed": true,
+     "x": 6,
+     "y": 3,
+     "rotated": false
+    }
+   ]
+  }
+ ]
+}

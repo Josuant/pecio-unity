@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "loreNotes": [
+    "«Al Rey Ahogado le arrancaron la corona antes de hundirse con su flota. Dicen que el Coloso todavía la busca con la mano abierta.»",
+    "«Las tres gemas se repartieron por el mar: el fuego en la mano de piedra, el azul en el vientre de La Garza, el verde donde nadan los guardianes.»",
+    "«Los guardianes de la laguna no muerden. Nadan en círculo sobre lo que custodian.»",
+    "«Partí la carta en tres para que nadie la leyera entera. Si la unes, no te entretengas sobre La Garganta: algo largo duerme allí y odia las burbujas.»"
+  ],
+  "bottleNotes": [
+    "«Lo escondimos bajo la arena antes de que nos alcanzara la tormenta.»",
+    "«Si lees esto, el tesoro es tuyo. A mí ya no me sirve.»",
+    "«Marqué el sitio con una cruz, como en los cuentos.»",
+    "«No le digas nada al astillero Medusa.»",
+    "«Mi abuelo juraba que el mar devuelve lo que se le presta.»"
+  ]
+}

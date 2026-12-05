@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "seabedCommon": {
+    "weights": [
+      {
+        "id": "doblones",
+        "weight": 34
+      },
+      {
+        "id": "perla",
+        "weight": 14
+      },
+      {
+        "id": "concrecion",
+        "weight": 14
+      },
+      {
+        "id": "bota",
+        "weight": 12
+      },
+      {
+        "id": "botella",
+        "weight": 7
+      },
+      {
+        "id": "lingote",
+        "weight": 5
+      },
+      {
+        "id": "brujula",
+        "weight": 4
+      },
+      {
+        "id": "rubi",
+        "weight": 3
+      },
+      {
+        "id": "zafiro",
+        "weight": 3
+      },
+      {
+        "id": "esmeralda",
+        "weight": 3
+      },
+      {
+        "id": "anfora_cuello",
+        "weight": 1
+      }
+    ],
+    "buriedChance": 0.4,
+    "depthRange": [
+      -9.5,
+      -1.4
+    ],
+    "respawnSeconds": 35,
+    "maxAlive": 28
+  },
+  "concretionCleaning": [
+    {
+      "id": "doblones",
+      "count": 3,
+      "p": 0.3
+    },
+    {
+      "id": "perla",
+      "p": 0.18
+    },
+    {
+      "id": "rubi|zafiro|esmeralda",
+      "p": 0.15
+    },
+    {
+      "id": "brujula",
+      "p": 0.1
+    },
+    {
+      "id": "caliz",
+      "p": 0.1
+    },
+    {
+      "id": "perla_negra",
+      "p": 0.07
+    },
+    {
+      "id": "bota",
+      "p": 0.1
+    }
+  ],
+  "driftBottles": {
+    "alive": 3,
+    "spawnDistance": [
+      30,
+      75
+    ],
+    "driftSpeed": 0.35,
+    "pickupRadius": 2.6,
+    "mapChance": 0.72,
+    "mapTreasures": [
+      "doblones",
+      "perla",
+      "esmeralda",
+      "zafiro",
+      "caliz",
+      "brujula",
+      "lingote",
+      "rubi",
+      "perla_negra"
+    ],
+    "mapDistance": [
+      14,
+      45
+    ],
+    "buriedChance": 0.6,
+    "goldRange": [
+      40,
+      120
+    ]
+  }
+}

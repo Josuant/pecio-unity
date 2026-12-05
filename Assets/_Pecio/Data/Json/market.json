@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "dailyDemand": {
+    "categories": [
+      "GoldSilver",
+      "GemsPearls",
+      "ArtAntiques"
+    ],
+    "multiplier": 1.3,
+    "changes": "each new day"
+  },
+  "ordersPerDay": 3,
+  "orders": [
+    {
+      "id": "anfora",
+      "name": "Ánfora restaurada",
+      "client": "Ondina, coleccionista",
+      "priceMultiplier": 1.5,
+      "match": {
+        "itemIds": [
+          "anfora"
+        ],
+        "minGems": 0,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'anfora'"
+    },
+    {
+      "id": "corona",
+      "name": "Corona con 2 gemas o más",
+      "client": "Gremio de joyeros",
+      "priceMultiplier": 1.35,
+      "match": {
+        "itemIds": [
+          "corona"
+        ],
+        "minGems": 2,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'corona' && i.ex.g.length >= 2"
+    },
+    {
+      "id": "negra",
+      "name": "Perla negra",
+      "client": "La Marquesa de Albor",
+      "priceMultiplier": 1.6,
+      "match": {
+        "itemIds": [
+          "perla_negra"
+        ],
+        "minGems": 0,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'perla_negra'"
+    },
+    {
+      "id": "plata",
+      "name": "Lingote de plata",
+      "client": "Casa de la Moneda",
+      "priceMultiplier": 1.4,
+      "match": {
+        "itemIds": [
+          "lingote"
+        ],
+        "minGems": 0,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'lingote'"
+    },
+    {
+      "id": "pila",
+      "name": "Pila de 5 doblones",
+      "client": "Banco de Albor",
+      "priceMultiplier": 1.3,
+      "match": {
+        "itemIds": [
+          "doblones"
+        ],
+        "minGems": 0,
+        "minCount": 5
+      },
+      "ruleJs": "i.id === 'doblones' && i.ex.count >= 5"
+    },
+    {
+      "id": "brujula",
+      "name": "Brújula de latón",
+      "client": "Capitana Ribera",
+      "priceMultiplier": 1.7,
+      "match": {
+        "itemIds": [
+          "brujula"
+        ],
+        "minGems": 0,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'brujula'"
+    },
+    {
+      "id": "idolo",
+      "name": "Ídolo con ojos",
+      "client": "Museo del Puerto",
+      "priceMultiplier": 1.5,
+      "match": {
+        "itemIds": [
+          "idolo"
+        ],
+        "minGems": 1,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'idolo' && i.ex.g.length >= 1"
+    },
+    {
+      "id": "caliz",
+      "name": "Cáliz votivo",
+      "client": "El obispo",
+      "priceMultiplier": 1.45,
+      "match": {
+        "itemIds": [
+          "caliz"
+        ],
+        "minGems": 0,
+        "minCount": 0
+      },
+      "ruleJs": "i.id === 'caliz'"
+    },
+    {
+      "id": "gema",
+      "name": "Cualquier gema suelta",
+      "client": "Taller de Lía",
+      "priceMultiplier": 1.3,
+      "match": {
+        "itemIds": [
+          "rubi",
+          "zafiro",
+          "esmeralda"
+        ],
+        "minGems": 0,
+        "minCount": 0
+      },
+      "ruleJs": "['rubi', 'zafiro', 'esmeralda'].includes(i.id)"
+    }
+  ],
+  "startGold": 120,
+  "debt": 6000
+}

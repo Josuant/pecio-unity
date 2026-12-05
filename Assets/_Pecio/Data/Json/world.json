@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "mapSize": 240,
+  "edge": 104,
+  "sites": [
+    {
+      "id": "port",
+      "x": 4,
+      "z": 6,
+      "r": 22,
+      "name": "Puerto Albor"
+    },
+    {
+      "id": "statue",
+      "x": -36,
+      "z": -34,
+      "r": 16,
+      "name": "El Coloso Dormido"
+    },
+    {
+      "id": "wreck",
+      "x": 40,
+      "z": -30,
+      "r": 14,
+      "name": "La Garza de Plata"
+    },
+    {
+      "id": "koi",
+      "x": -48,
+      "z": 38,
+      "r": 16,
+      "name": "Laguna de los Guardianes"
+    },
+    {
+      "id": "ruins",
+      "x": 58,
+      "z": 44,
+      "r": 14,
+      "name": "Isla de las Columnas"
+    },
+    {
+      "id": "trench",
+      "x": 5,
+      "z": -70,
+      "r": 0,
+      "name": "La Garganta"
+    },
+    {
+      "id": "hole",
+      "x": 78,
+      "z": 2,
+      "r": 13,
+      "name": "El Pozo Azul"
+    }
+  ],
+  "islands": [
+    {
+      "x": 10,
+      "z": 12,
+      "r": 9,
+      "h": 1.8
+    },
+    {
+      "x": 58,
+      "z": 44,
+      "r": 6,
+      "h": 1.2
+    },
+    {
+      "x": -72,
+      "z": -4,
+      "r": 5,
+      "h": 1.4
+    },
+    {
+      "x": -18,
+      "z": 72,
+      "r": 4.5,
+      "h": 1
+    },
+    {
+      "x": 72,
+      "z": -58,
+      "r": 3,
+      "h": 0.8
+    }
+  ],
+  "blueHoleLedges": [
+    {
+      "radius": 2.6,
+      "depth": -32
+    },
+    {
+      "radius": 4.6,
+      "depth": -25
+    },
+    {
+      "radius": 6.6,
+      "depth": -18
+    },
+    {
+      "radius": 8.6,
+      "depth": -11
+    }
+  ],
+  "port": {
+    "x": 10,
+    "z": 12
+  },
+  "dock": {
+    "x": -0.06763380225548055,
+    "z": 0.8805238601954404
+  }
+}

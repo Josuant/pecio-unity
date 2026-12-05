@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "upgrades": [
+    {
+      "id": "case",
+      "name": "Maletín de cuero",
+      "description": "Más casillas para tesoros.",
+      "levels": [
+        [
+          6,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          10,
+          6
+        ]
+      ],
+      "costs": [
+        400,
+        950,
+        1800
+      ]
+    },
+    {
+      "id": "hose",
+      "name": "Manguera de aire",
+      "description": "El buzo se aleja más del barco.",
+      "levels": [
+        8,
+        11,
+        14
+      ],
+      "costs": [
+        300,
+        750
+      ]
+    },
+    {
+      "id": "air",
+      "name": "Bomba de aire",
+      "description": "Inmersiones más largas.",
+      "levels": [
+        45,
+        70,
+        100
+      ],
+      "costs": [
+        350,
+        800
+      ]
+    },
+    {
+      "id": "sonar",
+      "name": "Sonar de latón",
+      "description": "Q: un pulso revela tesoros enterrados cercanos.",
+      "levels": [
+        0,
+        1
+      ],
+      "costs": [
+        500
+      ]
+    },
+    {
+      "id": "sail",
+      "name": "Velas de lona fina",
+      "description": "Navegas más rápido, incluso cargado.",
+      "levels": [
+        1,
+        1.25,
+        1.5
+      ],
+      "costs": [
+        450,
+        1000
+      ]
+    }
+  ]
+}

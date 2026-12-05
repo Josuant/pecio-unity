@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "sockets": [
+    {
+      "host": "corona",
+      "accepts": [
+        "rubi",
+        "zafiro",
+        "esmeralda"
+      ],
+      "max": 3,
+      "gemValueMultiplier": 1.5,
+      "uniqueGems": true,
+      "fullBonus": {
+        "when": "all 3 sockets filled",
+        "multiplier": 1.6,
+        "requireIdentical": false
+      },
+      "fullName": "Corona del Rey Ahogado, restaurada"
+    },
+    {
+      "host": "idolo",
+      "accepts": [
+        "perla",
+        "perla_negra"
+      ],
+      "max": 2,
+      "gemValueMultiplier": 1.8,
+      "uniqueGems": false,
+      "fullBonus": {
+        "when": "2 identical pearls",
+        "multiplier": 1.5,
+        "requireIdentical": true
+      },
+      "fullName": "Ídolo de jade despierto"
+    }
+  ],
+  "sets": [
+    {
+      "id": "anfora",
+      "parts": [
+        "anfora_cuello",
+        "anfora_asa",
+        "anfora_cuerpo"
+      ],
+      "partialItem": "anfora_inc",
+      "resultItem": "anfora",
+      "partialValueMultiplier": 1.15
+    },
+    {
+      "id": "carta",
+      "parts": [
+        "carta_a",
+        "carta_b",
+        "carta_c"
+      ],
+      "partialItem": "carta_inc",
+      "resultItem": "carta",
+      "partialValueMultiplier": 1.15
+    }
+  ],
+  "stacks": [
+    {
+      "item": "doblones",
+      "max": 5
+    }
+  ],
+  "cleaning": {
+    "item": "concrecion",
+    "cost": 40
+  },
+  "socketedGemWeightKg": 0.1
+}

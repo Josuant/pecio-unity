@@ -1,0 +1,9 @@
+{
+  "name": "Pecio.Data.Json",
+  "rootNamespace": "Pecio.Data.Json",
+  "references": ["Pecio.Data"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

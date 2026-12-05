@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "boat": {
+    "maxSpeed": 5.4,
+    "accel": 3.2,
+    "brake": 4.5,
+    "drag": 0.65,
+    "reverseMax": -1.8,
+    "loadFullKg": 14,
+    "loadSpeedPenalty": 0.28,
+    "groundedDepth": -0.55
+  },
+  "gust": {
+    "speedMultiplier": 1.85,
+    "accelMultiplier": 2.4,
+    "drainSeconds": 3.4,
+    "rechargeSeconds": 5.5,
+    "rechargeDelay": 0.9,
+    "reenableAt": 0.35
+  },
+  "diver": {
+    "walkSpeed": 2.3,
+    "loadSpeedPenalty": 0.25,
+    "descentSpeed": 3.2,
+    "ascentSpeed": 3.6,
+    "digSeconds": 1.1,
+    "pickupRadius": 0.9
+  },
+  "air": {
+    "baseSeconds": 45,
+    "drainPerSecond": "1 + depth/14",
+    "lowWarning": 0.3,
+    "alarm": 0.25,
+    "outOfAir": "forced ascent, lose last item picked up"
+  },
+  "hazards": {
+    "serpentBiteAirLoss": 0.35,
+    "serpentCooldown": 7
+  },
+  "sonar": {
+    "cooldown": 6
+  },
+  "dayNight": {
+    "dayLengthSeconds": 420,
+    "startClock": 0.36,
+    "nightBefore": 0.22,
+    "nightAfter": 0.86
+  },
+  "inventory": {
+    "startGrid": [
+      6,
+      5
+    ]
+  },
+  "camera": {
+    "blockSize": 34,
+    "edge": 104,
+    "diveZoom": 1.4,
+    "deepZoomFrom": 14,
+    "sprintZoomOut": 0.09
+  }
+}

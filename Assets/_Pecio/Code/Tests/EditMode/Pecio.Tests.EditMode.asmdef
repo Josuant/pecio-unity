@@ -1,0 +1,10 @@
+{
+  "name": "Pecio.Tests.EditMode",
+  "rootNamespace": "Pecio.Tests",
+  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "Pecio.Data", "Pecio.Data.Json", "Pecio.Inventory", "Pecio.Market"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

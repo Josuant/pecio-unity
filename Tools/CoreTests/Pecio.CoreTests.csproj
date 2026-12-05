@@ -1,0 +1,26 @@
+<!-- Corre las pruebas de la lógica del maletín fuera de Unity (CI, o sin abrir el editor):
+     dotnet test Tools/CoreTests
+     Compila el mismo código que Unity: Runtime/Data, Inventory, Market y Tests/EditMode. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Pecio.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Data/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Inventory/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Market/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Tests/EditMode/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Mismas versiones que trae Unity 6 (com.unity.nuget.newtonsoft-json 3.2, NUnit 3.x del Test Framework) -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,346 @@
+{
+  "meta": {
+    "source": "prototipo web Pecio (three.js)",
+    "exported": "2026-12-05",
+    "units": {
+      "distance": "m (1 unidad = 1 m)",
+      "time": "s",
+      "money": "doblones",
+      "weight": "kg"
+    }
+  },
+  "note": "x/z en metros, origen en el centro del mapa; blueHole: ángulo en radianes desde el centro del pozo y repisa (0 = fondo)",
+  "handPlaced": [
+    {
+      "id": "doblones",
+      "x": -6,
+      "z": -8,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "perla",
+      "x": -9,
+      "z": -3,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "botella",
+      "x": -4,
+      "z": -13,
+      "buried": false,
+      "note": "0"
+    },
+    {
+      "id": "anfora_cuello",
+      "x": 3,
+      "z": -10,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "bota",
+      "x": -11,
+      "z": 6,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "concrecion",
+      "x": -2,
+      "z": -17,
+      "buried": true,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": 6,
+      "z": -6,
+      "buried": true,
+      "note": null
+    },
+    {
+      "id": "rubi",
+      "x": -32.06,
+      "z": -38.15,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "corona",
+      "x": -30.5,
+      "z": -27.5,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": -41,
+      "z": -29,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "anfora_asa",
+      "x": -43,
+      "z": -38,
+      "buried": true,
+      "note": null
+    },
+    {
+      "id": "brujula",
+      "x": -32,
+      "z": -41,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "concrecion",
+      "x": -28,
+      "z": -39,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "botella",
+      "x": -26,
+      "z": -23,
+      "buried": false,
+      "note": "1"
+    },
+    {
+      "id": "lingote",
+      "x": 37,
+      "z": -27,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "lingote",
+      "x": 43,
+      "z": -34,
+      "buried": true,
+      "note": null
+    },
+    {
+      "id": "caliz",
+      "x": 41.5,
+      "z": -25.5,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "zafiro",
+      "x": 36,
+      "z": -32,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "carta_a",
+      "x": 44.5,
+      "z": -28,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": 39,
+      "z": -36,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": 46,
+      "z": -31,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "concrecion",
+      "x": 35,
+      "z": -24.5,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "idolo",
+      "x": -48,
+      "z": 38,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "perla",
+      "x": -45,
+      "z": 34,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "perla",
+      "x": -51,
+      "z": 41,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "perla",
+      "x": -44,
+      "z": 42,
+      "buried": true,
+      "note": null
+    },
+    {
+      "id": "esmeralda",
+      "x": -53,
+      "z": 35,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "carta_b",
+      "x": -46,
+      "z": 30,
+      "buried": true,
+      "note": null
+    },
+    {
+      "id": "anfora_cuerpo",
+      "x": -41,
+      "z": 37,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "botella",
+      "x": -38,
+      "z": 45,
+      "buried": false,
+      "note": "2"
+    },
+    {
+      "id": "carta_c",
+      "x": 51,
+      "z": 38,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "perla_negra",
+      "x": 65,
+      "z": 52,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": 52,
+      "z": 50,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "botella",
+      "x": 49,
+      "z": 44,
+      "buried": false,
+      "note": "3"
+    },
+    {
+      "id": "perla_negra",
+      "x": 0,
+      "z": -70,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "perla_negra",
+      "x": 30,
+      "z": -59.02,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": -15,
+      "z": -76.13,
+      "buried": false,
+      "note": null
+    },
+    {
+      "id": "doblones",
+      "x": 45,
+      "z": -65,
+      "buried": false,
+      "note": null
+    }
+  ],
+  "blueHole": [
+    {
+      "id": "doblones",
+      "angle": 0.3,
+      "ledge": 3,
+      "depth": -11,
+      "buried": false
+    },
+    {
+      "id": "perla",
+      "angle": 2.4,
+      "ledge": 3,
+      "depth": -11,
+      "buried": false
+    },
+    {
+      "id": "concrecion",
+      "angle": 4.4,
+      "ledge": 3,
+      "depth": -11,
+      "buried": false
+    },
+    {
+      "id": "caliz",
+      "angle": 1.2,
+      "ledge": 2,
+      "depth": -18,
+      "buried": false
+    },
+    {
+      "id": "brujula",
+      "angle": 3.6,
+      "ledge": 2,
+      "depth": -18,
+      "buried": false
+    },
+    {
+      "id": "perla_negra",
+      "angle": 0.2,
+      "ledge": 1,
+      "depth": -25,
+      "buried": false
+    },
+    {
+      "id": "lingote",
+      "angle": 2.6,
+      "ledge": 1,
+      "depth": -25,
+      "buried": true
+    },
+    {
+      "id": "esmeralda",
+      "angle": 4.6,
+      "ledge": 1,
+      "depth": -25,
+      "buried": false
+    },
+    {
+      "id": "mascara",
+      "angle": 1,
+      "ledge": 0,
+      "depth": -32,
+      "buried": false
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 // ratón y táctil (arrastrar, tocar para soltar, clic derecho para girar), teclado y mando (cursor por casillas).
 // Las posiciones y tamaños de casillas y piezas se calculan aquí (geometría dinámica); todo lo demás va en Case.uss.
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Pecio.Data;
@@ -49,6 +50,7 @@ namespace Pecio.UI
         bool dragging;
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        Dictionary<string, string> monograms = new Dictionary<string, string>();
 
         // ------------------------------------------------------------ conexión
 
@@ -57,6 +59,7 @@ namespace Pecio.UI
         {
             if (Session != null) { Session.Changed -= Render; Session.Feedback -= OnFeedback; }
             Session = session; this.noteText = noteText; this.rng = rng;
+            monograms = ItemMonograms.Build(session.Catalog.All);
             Session.Changed += Render;
             Session.Feedback += OnFeedback;
             if (root != null) Render();
@@ -247,7 +250,7 @@ namespace Pecio.UI
             if (sprite != null) icon.style.backgroundImage = new StyleBackground(sprite);
             else
             {
-                var ph = new Label(Initials(it.Def.Name)) { pickingMode = PickingMode.Ignore };
+                var ph = new Label(monograms.TryGetValue(it.Id, out var mono) ? mono : "?") { pickingMode = PickingMode.Ignore };
                 ph.AddToClassList("case-item__placeholder");
                 ph.AddToClassList(CategoryClass(it.Def.Category));
                 icon.Add(ph);
@@ -576,15 +579,6 @@ namespace Pecio.UI
                 case ItemCategory.ArtAntiques: return "cat-art";
                 default: return "cat-junk";
             }
-        }
-
-        static readonly string[] Skip = { "de", "del", "la", "el", "con", "los", "las" };
-
-        static string Initials(string name)
-        {
-            var words = name.Split(' ', '(', ')').Where(w => w.Length > 0 && !Skip.Contains(w.ToLowerInvariant())).ToArray();
-            if (words.Length == 0) return "?";
-            return words.Length == 1 ? words[0].Substring(0, Math.Min(2, words[0].Length)) : $"{words[0][0]}{words[1][0]}";
         }
     }
 }

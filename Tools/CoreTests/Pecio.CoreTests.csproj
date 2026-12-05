@@ -11,9 +11,10 @@
     <RootNamespace>Pecio.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Assets/_Pecio/Code/Runtime/Data/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Data/**/*.cs" Exclude="../../Assets/_Pecio/Code/Runtime/Data/Unity/**" />
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Inventory/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Market/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/UI/Logic/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Tests/EditMode/**/*.cs" />
   </ItemGroup>
   <ItemGroup>

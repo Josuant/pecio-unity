@@ -1,0 +1,9 @@
+{
+  "name": "Pecio.UI",
+  "rootNamespace": "Pecio.UI",
+  "references": ["Pecio.Data", "Pecio.Data.Unity", "Pecio.Inventory", "Pecio.Market", "Pecio.UI.Logic", "Unity.InputSystem"],
+  "versionDefines": [
+    { "name": "com.unity.inputsystem", "expression": "1.0.0", "define": "PECIO_INPUT_SYSTEM" }
+  ],
+  "autoReferenced": true
+}

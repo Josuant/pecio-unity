@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.Editor",
+  "rootNamespace": "Pecio.Editor",
+  "references": ["Pecio.UI", "Pecio.Data.Unity", "UnityEngine.UI"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

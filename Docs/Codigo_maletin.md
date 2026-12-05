@@ -36,3 +36,16 @@ node Tools/golden_cases.mjs ../pecio Assets/_Pecio/Code/Tests/EditMode/Golden/go
 
 - La ánfora incompleta pesa siempre 1,6 kg, tenga las piezas que tenga.
 - Vender chatarra no cuenta como pieza vendida en las estadísticas.
+
+## Pantalla del maletín (UI Toolkit)
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| `CaseSession` | `Code/Runtime/UI/Logic` (`Pecio.UI.Logic`, sin Unity) | Estado de la pantalla: seleccionar, coger, soltar con vista previa (hueco, combinar, bloqueado), girar, cursor de mando, vender, limpiar, devolver al mar, cerrar. Avisos y sonidos como eventos. |
+| `CaseView` | `Code/Runtime/UI/Case` (`Pecio.UI`) | Dibuja la sesión y le pasa la entrada. Ratón y táctil: arrastrar, tocar para soltar, clic derecho o R para girar. Teclado y mando: cruceta mueve el cursor, A coge y suelta, B cancela; X gira e Y es la acción principal si está el Input System. |
+| `UI_Case.uxml`, `Case.uss`, `PecioTheme.tss` | `UI/Uxml`, `UI/Uss` | Maqueta y estilo, con los colores del prototipo. |
+| `ItemIconSet` | `Code/Runtime/UI/Case` | Iconos por id. Mientras no existan, cada pieza se dibuja como un bloque de color por categoría con sus iniciales. |
+| `PecioJsonData` | `Code/Runtime/Data/Unity` | Los JSON como TextAssets, hasta que exista el importador a ScriptableObjects. |
+| `CaseSandbox`, `TestSceneBuilder` | `Code/Runtime/UI/Case`, `Code/Editor` | Banco de pruebas, y el menú **Pecio › Crear escena de prueba del maletín** que monta `Scenes/Test_Inventory.unity`. |
+
+Para probarla: menú **Pecio › Crear escena de prueba del maletín** y luego Play. La barra de arriba a la izquierda cambia entre maletín, Lonja, recoger una pieza que no cabe y día nuevo.

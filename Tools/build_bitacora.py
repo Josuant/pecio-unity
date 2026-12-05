@@ -175,6 +175,8 @@ AVANCE = {
     'Inventory · CombineSystem': ('En curso', NOTA_C),
     'Market · MarketService': ('En curso', 'Precios, encargos, vender, chatarra, deuda. ' + NOTA_C),
     'Market · ConcretionCleaner': ('En curso', 'Incluido en MarketService.TryClean. ' + NOTA_C),
+    'UI · CaseUI, ShopUI': ('En curso', 'CaseSession (lógica, 21 pruebas en verde con dotnet) + CaseView con UI Toolkit (UI/Uxml/UI_Case.uxml, UI/Uss/Case.uss). Falta: probar en Unity, iconos, mejoras y deuda en la Lonja'),
+    'Test_Inventory': ('En curso', 'Se genera con el menú Pecio › Crear escena de prueba del maletín'),
     'Tests · Inventory y Combine': ('En curso', 'Tests/EditMode: cuadrícula, combinar, Lonja y ~700 casos de paridad (golden_case.json). También: dotnet test Tools/CoreTests'),
 }
 for r in rows:

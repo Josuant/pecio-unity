@@ -1,0 +1,62 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="project://database/Assets/_Pecio/UI/Uss/Case.uss" />
+    <ui:VisualElement name="caseRoot" class="case-screen case-screen--hidden">
+        <ui:VisualElement name="casePanel" class="case-panel">
+            <ui:VisualElement class="case-header">
+                <ui:VisualElement class="case-titles">
+                    <ui:Label name="caseTitle" text="Maletín" class="case-title" />
+                    <ui:Label name="caseSubtitle" class="case-subtitle" />
+                </ui:VisualElement>
+                <ui:Label name="caseWeight" class="case-stat" />
+                <ui:Label name="caseValue" class="case-stat" />
+                <ui:Button name="sortButton" text="Ordenar" class="btn btn--small" />
+                <ui:Button name="closeButton" text="Cerrar" class="btn btn--small" />
+            </ui:VisualElement>
+            <ui:VisualElement class="case-body">
+                <ui:VisualElement name="gridArea" class="grid-area">
+                    <ui:VisualElement name="grid" class="grid" focusable="true" />
+                </ui:VisualElement>
+                <ui:ScrollView name="infoPanel" class="info-panel">
+                    <ui:VisualElement name="infoItem">
+                        <ui:VisualElement name="infoIcon" class="info-icon" />
+                        <ui:Label name="infoName" class="info-name" />
+                        <ui:VisualElement name="infoMeta" class="info-meta" />
+                        <ui:Label name="infoDesc" class="info-text" />
+                        <ui:VisualElement name="infoSockets" class="info-sockets" />
+                        <ui:Label name="infoHint" class="info-hint" />
+                        <ui:Label name="infoNote" class="info-note" />
+                        <ui:VisualElement name="infoActions" class="info-actions">
+                            <ui:Button name="rotateButton" text="Girar  [R]" class="btn btn--small" />
+                            <ui:Button name="readButton" text="Leer el mensaje" class="btn btn--small" />
+                            <ui:Button name="sellButton" class="btn btn--gold" />
+                            <ui:Button name="cleanButton" class="btn" />
+                            <ui:Button name="discardButton" text="Devolver al mar" class="btn btn--small btn--ghost" />
+                        </ui:VisualElement>
+                        <ui:Label name="orderLabel" class="info-order" />
+                        <ui:Label name="hoverHelp" text="Toca para seleccionarlo; arrástralo para moverlo." class="info-text info-muted" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="infoEmpty">
+                        <ui:Label name="emptyTitle" class="info-name" />
+                        <ui:Label name="emptyHelp" class="info-text info-muted" text="Toca un tesoro para ver qué puedes hacer con él. Arrástralo para moverlo y suéltalo sobre otra pieza compatible para combinarlas: gemas en la corona, perlas en el ídolo, fragmentos que encajan, doblones que se apilan. R o clic derecho lo gira. Con mando: cruceta para moverte, A para coger y soltar, X para girar, B para cancelar." />
+                        <ui:VisualElement name="sellAllBox">
+                            <ui:Label class="info-text info-muted" text="Toca un tesoro para venderlo suelto, o vende todo de una vez." />
+                            <ui:VisualElement class="info-actions">
+                                <ui:Button name="sellAllButton" class="btn" />
+                            </ui:VisualElement>
+                            <ui:Label name="sellAllWarning" class="info-hint" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+                <ui:VisualElement name="shopPanel" class="shop-panel">
+                    <ui:Label text="Encargos de hoy" class="shop-title" />
+                    <ui:Label name="demandLabel" class="shop-demand" />
+                    <ui:VisualElement name="ordersList" />
+                    <ui:Button name="junkButton" text="Vender toda la chatarra" class="btn btn--small btn--ghost" />
+                    <ui:Label name="goldLabel" class="shop-gold" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="heldLayer" class="held-layer" picking-mode="Ignore" />
+        <ui:VisualElement name="toastLayer" class="toast-layer" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

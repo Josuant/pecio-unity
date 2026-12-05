@@ -1,0 +1,6 @@
+{
+  "name": "Pecio.Data.Unity",
+  "rootNamespace": "Pecio.Data.Unity",
+  "references": ["Pecio.Data", "Pecio.Data.Json"],
+  "autoReferenced": true
+}

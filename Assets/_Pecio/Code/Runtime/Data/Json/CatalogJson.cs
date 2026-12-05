@@ -104,6 +104,10 @@ namespace Pecio.Data.Json
             return cfg;
         }
 
+        /// <summary>Notas de lore (las que guardan las botellas del mapa, por índice).</summary>
+        public static string[] LoadLoreNotes(string textsJson) =>
+            JObject.Parse(textsJson)["loreNotes"].Select(x => (string)x).ToArray();
+
         /// <summary>Carga todo desde la carpeta Data/Json.</summary>
         public static (ItemCatalog catalog, MarketConfig market) LoadFolder(string dir)
         {

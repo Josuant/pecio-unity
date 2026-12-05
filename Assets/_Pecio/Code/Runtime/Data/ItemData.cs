@@ -60,6 +60,8 @@ namespace Pecio.Data
         public float SocketedGemWeightKg = 0.1f;
 
         public IReadOnlyList<ItemDef> All => ordered;
+        public IEnumerable<SocketRule> SocketRules => sockets.Values;
+        public IEnumerable<SetRule> SetRules => sets.Values;
 
         public void Add(ItemDef d) { items.Add(d.Id, d); ordered.Add(d); }
         public void AddSocketRule(SocketRule r) => sockets.Add(r.Host, r);

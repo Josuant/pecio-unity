@@ -36,6 +36,11 @@ namespace Pecio.UI
         VisualElement root, gridArea, grid, cellsLayer, itemsLayer, ghost, cursor, heldLayer, heldElement, toastLayer;
         Label ghostLabel, title, subtitle, weightLabel, valueLabel;
         VisualElement infoItem, infoEmpty, infoIcon, infoMeta, infoSockets, sellAllBox, ordersList;
+        VisualElement upgradesBody, ordersBody, debtBody, debtFill, debtActions;
+        Button tabUpgrades, tabOrders, tabDebt, pay250, pay1000, payAll;
+        Label debtLine, debtDone;
+        readonly Dictionary<string, (Label values, VisualElement pips, Button buy, Label max)> upgradeRows = new Dictionary<string, (Label, VisualElement, Button, Label)>();
+        Upgrades builtUpgrades;
         Label infoName, infoDesc, infoHint, infoNote, orderLabel, hoverHelp, emptyTitle, sellAllWarning, demandLabel, goldLabel;
         Button rotateButton, readButton, sellButton, cleanButton, discardButton, sellAllButton;
 
@@ -48,6 +53,10 @@ namespace Pecio.UI
         Vector2 dragStart;
         int dragPointer = -1;
         bool dragging;
+        float openedAt = -1;
+
+        /// <summary>La tecla que abrió el maletín no debe cerrarlo (main.js: e.timeStamp > openT + 30).</summary>
+        bool JustOpened => Time.unscaledTime < openedAt + 0.15f;
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         Dictionary<string, string> monograms = new Dictionary<string, string>();
@@ -68,8 +77,11 @@ namespace Pecio.UI
         public void Open(CaseMode mode, ItemInstance fromWorld = null)
         {
             hovered = null; navMode = false;
+            openedAt = Time.unscaledTime;
             Session.Open(mode, fromWorld);
+            // la cuadrícula estaba oculta (display: none) y no acepta el foco hasta que el panel se vuelve a dibujar
             grid.Focus();
+            grid.schedule.Execute(() => { if (Session.IsOpen) grid.Focus(); });
         }
 
         public void Close()
@@ -95,6 +107,11 @@ namespace Pecio.UI
             infoNote = root.Q<Label>("infoNote"); orderLabel = root.Q<Label>("orderLabel"); hoverHelp = root.Q<Label>("hoverHelp");
             emptyTitle = root.Q<Label>("emptyTitle"); sellAllBox = root.Q("sellAllBox"); sellAllWarning = root.Q<Label>("sellAllWarning");
             demandLabel = root.Q<Label>("demandLabel"); goldLabel = root.Q<Label>("goldLabel"); ordersList = root.Q("ordersList");
+            upgradesBody = root.Q("upgradesBody"); ordersBody = root.Q("ordersBody"); debtBody = root.Q("debtBody");
+            debtFill = root.Q("debtFill"); debtActions = root.Q("debtActions");
+            debtLine = root.Q<Label>("debtLine"); debtDone = root.Q<Label>("debtDone");
+            tabUpgrades = root.Q<Button>("tabUpgrades"); tabOrders = root.Q<Button>("tabOrders"); tabDebt = root.Q<Button>("tabDebt");
+            pay250 = root.Q<Button>("pay250"); pay1000 = root.Q<Button>("pay1000"); payAll = root.Q<Button>("payAll");
             rotateButton = root.Q<Button>("rotateButton"); readButton = root.Q<Button>("readButton");
             sellButton = root.Q<Button>("sellButton"); cleanButton = root.Q<Button>("cleanButton");
             discardButton = root.Q<Button>("discardButton"); sellAllButton = root.Q<Button>("sellAllButton");
@@ -116,6 +133,13 @@ namespace Pecio.UI
             discardButton.clicked += () => Session?.DiscardCurrent();
             sellAllButton.clicked += () => Session?.SellAll();
             root.Q<Button>("junkButton").clicked += () => Session?.SellJunk();
+            tabUpgrades.clicked += () => Session?.SetTab(ShopTab.Upgrades);
+            tabOrders.clicked += () => Session?.SetTab(ShopTab.Orders);
+            tabDebt.clicked += () => Session?.SetTab(ShopTab.Debt);
+            pay250.clicked += () => Session?.PayDebt(250);
+            pay1000.clicked += () => Session?.PayDebt(1000);
+            payAll.clicked += () => Session?.PayDebt();
+            builtUpgrades = null; upgradeRows.Clear();
 
             grid.RegisterCallback<PointerDownEvent>(OnGridDown);
             root.RegisterCallback<PointerMoveEvent>(OnPointerMove);
@@ -123,8 +147,8 @@ namespace Pecio.UI
             root.RegisterCallback<GeometryChangedEvent>(_ => Layout());
             grid.RegisterCallback<NavigationMoveEvent>(OnNavMove);
             grid.RegisterCallback<NavigationSubmitEvent>(OnNavSubmit);
-            grid.RegisterCallback<NavigationCancelEvent>(OnNavCancel);
-            grid.RegisterCallback<KeyDownEvent>(OnKey);
+            root.RegisterCallback<NavigationCancelEvent>(OnNavCancel);   // en todo el maletín: el foco puede estar en un botón
+            root.RegisterCallback<KeyDownEvent>(OnKey);
             grid.RegisterCallback<PointerLeaveEvent>(_ => { if (Session?.Selected == null && hovered != null) { hovered = null; RefreshInfo(); } });
 
             if (Session != null) Render();
@@ -168,11 +192,19 @@ namespace Pecio.UI
             if (Session == null) return;
             var r = root.contentRect;
             if (r.width <= 0 || r.height <= 0) return;
+            int c = FitCell();
+            if (c > 0 && c != cell) { cell = c; Render(); }
+        }
+
+        /// <summary>El tamaño de casilla que cabe en la pantalla, o 0 si aún no hay medidas.</summary>
+        int FitCell()
+        {
+            var r = root.contentRect;
+            if (r.width <= 0 || r.height <= 0 || float.IsNaN(r.width)) return 0;
             bool shop = Session.Mode == CaseMode.Shop;
             float side = 320 + 24 + (shop ? 300 + 24 : 0) + 44 + 48;   // ficha, Lonja, márgenes del panel y de la pantalla
             float availW = r.width - side, availH = r.height - 48 - 44 - 90;
-            int c = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(availW / Session.Grid.Cols, availH / Session.Grid.Rows)), cellRange.x, cellRange.y);
-            if (c != cell) { cell = c; Render(); }
+            return Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(availW / Session.Grid.Cols, availH / Session.Grid.Rows)), cellRange.x, cellRange.y);
         }
 
         // ------------------------------------------------------------ dibujar
@@ -188,7 +220,7 @@ namespace Pecio.UI
             title.text = s.Mode == CaseMode.Shop ? "La Lonja de Puerto Albor" : s.Mode == CaseMode.Pickup ? "No cabe en el maletín" : "Maletín";
             subtitle.text = s.Mode == CaseMode.Pickup && s.Held != null
                 ? $"{s.Valuation.DisplayName(s.Held)}. Haz sitio: muévelo, combínalo, devuelve algo al mar o deja esta pieza en el fondo."
-                : s.Mode == CaseMode.Shop ? "Vende, cumple encargos y paga la deuda."
+                : s.Mode == CaseMode.Shop ? "Vende, mejora tu equipo, cumple encargos y paga la deuda."
                 : "Ordena tus tesoros. Las piezas combinadas valen más que por separado.";
             var all = s.Held != null ? s.Grid.Items.Append(s.Held) : s.Grid.Items;
             weightLabel.text = $"Carga {Kg(s.Valuation.TotalWeight(all))} kg";
@@ -205,6 +237,7 @@ namespace Pecio.UI
         void BuildGrid()
         {
             var g = Session.Grid;
+            if (builtCols != g.Cols || builtRows != g.Rows) { int c = FitCell(); if (c > 0) cell = c; } // el maletín creció
             gridArea.style.width = g.Cols * cell + 2;
             gridArea.style.height = g.Rows * cell + 2;
             grid.style.width = g.Cols * cell + 2;
@@ -409,6 +442,13 @@ namespace Pecio.UI
         {
             var s = Session;
             if (s.Mode != CaseMode.Shop) return;
+            foreach (var (b, t) in new[] { (tabUpgrades, ShopTab.Upgrades), (tabOrders, ShopTab.Orders), (tabDebt, ShopTab.Debt) })
+                b.EnableInClassList("shop-tab--on", s.Tab == t);
+            upgradesBody.EnableInClassList("shop-body--on", s.Tab == ShopTab.Upgrades);
+            ordersBody.EnableInClassList("shop-body--on", s.Tab == ShopTab.Orders);
+            debtBody.EnableInClassList("shop-body--on", s.Tab == ShopTab.Debt);
+            RefreshUpgrades();
+            RefreshDebt();
             demandLabel.text = $"Demanda de hoy: {CaseSession.CategoryName(s.Market.Demand).ToLowerInvariant()} se paga ×{Mult(s.Market.Config.DemandMultiplier)}.";
             ordersList.Clear();
             if (s.Market.ActiveOrders.Count == 0)
@@ -431,6 +471,67 @@ namespace Pecio.UI
                 ordersList.Add(row);
             }
             goldLabel.text = $"Tu oro: {CaseSession.Gold(s.Purse.Gold)} · Deuda: {CaseSession.Gold(s.Purse.Debt)}";
+        }
+
+        /// <summary>Las filas de mejoras se montan una vez (para no perder el foco del mando) y luego solo se actualizan.</summary>
+        void RefreshUpgrades()
+        {
+            var ups = Session.Upgrades;
+            if (ups != builtUpgrades)
+            {
+                builtUpgrades = ups; upgradeRows.Clear(); upgradesBody.Clear();
+                if (ups == null) { var l = new Label("Hoy no hay mejoras a la venta."); l.AddToClassList("info-text"); l.AddToClassList("info-muted"); upgradesBody.Add(l); }
+                else foreach (var d in ups.Defs)
+                {
+                    string id = d.Id;
+                    var row = new VisualElement(); row.AddToClassList("up-row");
+                    var text = new VisualElement(); text.AddToClassList("up-row__text");
+                    var head = new VisualElement(); head.AddToClassList("up-row__head");
+                    var name = new Label(d.Name); name.AddToClassList("up-row__name");
+                    var pips = new VisualElement(); pips.AddToClassList("pips");
+                    head.Add(name); head.Add(pips);
+                    var desc = new Label(d.Description); desc.AddToClassList("up-row__desc");
+                    var values = new Label(); values.AddToClassList("up-row__values");
+                    text.Add(head); text.Add(desc); text.Add(values);
+                    var buy = new Button(() => Session?.BuyUpgrade(id)); buy.AddToClassList("btn"); buy.AddToClassList("btn--small");
+                    var max = new Label("Al máximo"); max.AddToClassList("up-row__max");
+                    row.Add(text); row.Add(buy); row.Add(max);
+                    upgradesBody.Add(row);
+                    upgradeRows[id] = (values, pips, buy, max);
+                }
+            }
+            if (ups == null) return;
+            foreach (var d in ups.Defs)
+            {
+                var (values, pips, buy, max) = upgradeRows[d.Id];
+                int lv = ups.Level(d.Id);
+                if (pips.childCount != d.Levels.Length)
+                {
+                    pips.Clear();
+                    for (int i = 0; i < d.Levels.Length; i++) { var p = new VisualElement(); p.AddToClassList("pip"); pips.Add(p); }
+                }
+                for (int i = 0; i < pips.childCount; i++) pips[i].EnableInClassList("pip--on", i <= lv);
+                values.text = ups.Progress(d.Id);
+                bool atMax = ups.IsMax(d.Id), can = ups.CanBuy(d.Id, Session.Purse);
+                buy.EnableInClassList("hidden", atMax);
+                max.EnableInClassList("hidden", !atMax);
+                if (!atMax) buy.text = CaseSession.Gold(ups.NextCost(d.Id));
+                buy.EnableInClassList("btn--gold", can);
+                buy.SetEnabled(can);
+            }
+        }
+
+        void RefreshDebt()
+        {
+            var s = Session;
+            int debt = s.Purse.Debt, gold = s.Purse.Gold;
+            debtFill.style.width = Length.Percent((float)s.DebtPaidFraction * 100);
+            debtLine.text = $"{CaseSession.Gold(debt)} doblones pendientes";
+            debtActions.EnableInClassList("hidden", debt <= 0);
+            debtDone.EnableInClassList("hidden", debt > 0);
+            void Pay(Button b, int v) { b.text = $"Pagar {CaseSession.Gold(Math.Min(v, Math.Max(debt, 0)))}"; b.SetEnabled(gold >= Math.Min(v, debt)); }
+            Pay(pay250, 250); Pay(pay1000, 1000);
+            payAll.SetEnabled(gold > 0);
         }
 
         // ------------------------------------------------------------ ratón y táctil
@@ -532,7 +633,7 @@ namespace Pecio.UI
         void OnNavCancel(NavigationCancelEvent e)
         {
             if (Session == null) return;
-            if (!Session.Cancel()) Close();
+            if (!Session.Cancel() && !JustOpened) Close();
             e.StopPropagation();
         }
 
@@ -540,7 +641,7 @@ namespace Pecio.UI
         {
             if (Session == null) return;
             if (e.keyCode == KeyCode.R) { Session.Rotate(); e.StopPropagation(); }
-            else if (e.keyCode == KeyCode.I) { Close(); e.StopPropagation(); }
+            else if (e.keyCode == KeyCode.I) { if (!JustOpened) Close(); e.StopPropagation(); }   // Tab no: pasa el foco a los botones
         }
 
         // ------------------------------------------------------------ avisos

@@ -1,0 +1,278 @@
+// Pecio — menú «Pecio › Crear escena de inmersión»: monta Scenes/Test_Dive.unity con el fondo, el agua, la barca,
+// el buzo con su manguera, los tesoros, las botellas a la deriva, las boyas, la cámara del diorama, la luz que
+// cambia con la hora (y el farol de la barca), el HUD provisional, la carta náutica, la bitácora y el maletín (que en el puerto
+// es la Lonja).
+// Crea los materiales provisionales que falten en Art/Materials. Se puede repetir: rehace la escena y reutiliza
+// los materiales.
+using Pecio.Boat;
+using Pecio.Camera;
+using Pecio.Core;
+using Pecio.Data.Unity;
+using Pecio.Diver;
+using Pecio.Treasure;
+using Pecio.UI;
+using Pecio.World;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
+namespace Pecio.Editor
+{
+    static class DiveSceneBuilder
+    {
+        const string Root = "Assets/_Pecio/";
+        const string ScenePath = Root + "Scenes/Test_Dive.unity";
+        const string MatDir = Root + "Art/Materials/";
+
+        [MenuItem("Pecio/Crear escena de inmersión")]
+        static void Build()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            // Primero la escena: NewScene descarga lo que no esté guardado y dejaría vacías las referencias.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // el agua de fx.js: el fondo con cáusticas y absorción, la superficie y los cortes de la vitrina
+            var mSeabed = ShaderMat("M_Seabed_Agua", "Pecio/Ground");
+            var mWater = ShaderMat("M_Water", "Pecio/Water");
+            var mEarthWall = ShaderMat("M_Vitrina_Tierra", "Pecio/Ground", m => { m.SetFloat("_VertexColors", 1); m.SetFloat("_Cull", 0); m.SetFloat("_Underwater", 0); });
+            var mWaterWall = ShaderMat("M_Vitrina_Agua", "Pecio/WaterWall");
+            var mWood = Mat("M_Boat_Placeholder", Hex("#8a5a3a"), smoothness: 0.25f);
+            var mCabin = Mat("M_BoatCabin_Placeholder", Hex("#efe6d6"), smoothness: 0.2f);
+            var mSuit = Mat("M_DiverSuit_Placeholder", Hex("#3d5560"), smoothness: 0.3f);
+            var mBrass = Mat("M_DiverBrass_Placeholder", Hex("#d0a047"), smoothness: 0.7f, metallic: 0.85f);
+            var mHose = Mat("M_Hose_Placeholder", Hex("#d9a441"), smoothness: 0.3f);
+            var mTreasure = Mat("M_Treasure_Placeholder", Color.white, smoothness: 0.55f, metallic: 0.2f);
+            var mMound = Mat("M_Mound_Placeholder", Hex("#dccb9e"), smoothness: 0f);
+            var mStone = Mat("M_Stone_Placeholder", Hex("#9a968c"), smoothness: 0.1f);
+            var mGlint = Mat("M_Glint_Placeholder", new Color(1f, 0.85f, 0.56f, 1f), smoothness: 0, unlitAdditive: true);
+            var panel = Load<PanelSettings>(Root + "UI/PanelSettings_Pecio.asset");
+            var data = Load<PecioJsonData>(Root + "Data/PecioJsonData.asset");
+            if (data.placements == null || data.upgrades == null)
+            {
+                if (data.placements == null) data.placements = Load<TextAsset>(Root + "Data/Json/placements.json");
+                if (data.upgrades == null) data.upgrades = Load<TextAsset>(Root + "Data/Json/upgrades.json");
+                EditorUtility.SetDirty(data);
+                AssetDatabase.SaveAssets();
+            }
+
+            // luz de estudio (main.js: KEYOFF = (−36, 64, 26) desde el centro hacia la lámpara; z invertida)
+            var sun = new GameObject("Luz de estudio").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.95f, 0.86f);
+            sun.intensity = 1.3f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.LookRotation(-new Vector3(-36, 64, -26));
+            // la luz de contra (main.js: rim, '#ffe2bf' 1,3, desde (+25, 30, −35) hacia (0, −5, 0)): alumbra las caras
+            // de los cortes que no ve el sol; sin sombras. Va en proporción a la lámpara (1,3 frente a ~4,5 en three).
+            var rim = new GameObject("Luz de contra").AddComponent<Light>();
+            rim.type = LightType.Directional;
+            rim.color = Hex("#ffe2bf");
+            rim.intensity = 0.4f;
+            rim.shadows = LightShadows.None;
+            rim.transform.rotation = Quaternion.LookRotation(new Vector3(-25, -35, -35));
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.8f);
+            RenderSettings.ambientEquatorColor = new Color(0.45f, 0.5f, 0.52f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.22f, 0.2f);
+
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<UnityEngine.Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Hex("#d9d1c4"); // la mesa del estudio (index.html: fondo #d9d1c4)
+            cam.orthographic = true;
+            camGo.AddComponent<AudioListener>();
+            var sound = camGo.AddComponent<Pecio.Audio.AudioDirector>();
+            var dioramaCam = camGo.AddComponent<DioramaCamera>();
+
+            var seabed = new GameObject("Fondo", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            seabed.GetComponent<MeshRenderer>().sharedMaterial = mSeabed;
+            seabed.AddComponent<SeabedView>();
+
+            var water = new GameObject("Agua", typeof(MeshFilter), typeof(MeshRenderer));
+            var wr = water.GetComponent<MeshRenderer>();
+            wr.sharedMaterial = mWater; wr.shadowCastingMode = ShadowCastingMode.Off;
+            var waterView = water.AddComponent<WaterView>();
+
+            var vitrina = new GameObject("Vitrina").AddComponent<VitrinaView>();
+            Set(vitrina, "earthMaterial", mEarthWall);
+            Set(vitrina, "waterMaterial", mWaterWall);
+
+            var boat = new GameObject("Barca").AddComponent<BoatView>();
+            Set(boat, "placeholderMaterial", mWood);
+            Set(boat, "placeholderAccent", mCabin);
+            // el farol de la barca (main.js: boat.light): se enciende de noche
+            var lantern = new GameObject("Farol").AddComponent<Light>();
+            lantern.type = LightType.Point;
+            lantern.color = new Color(1f, 0.8f, 0.5f);
+            lantern.range = 9;
+            lantern.intensity = 0;
+            lantern.shadows = LightShadows.None;
+            lantern.transform.SetParent(boat.transform, false);
+            lantern.transform.localPosition = new Vector3(0, 1.6f, 0);
+
+            var hose = new GameObject("Manguera").AddComponent<LineRenderer>();
+            hose.sharedMaterial = mHose;
+            hose.widthMultiplier = 0.07f;
+            hose.numCornerVertices = 2;
+            hose.shadowCastingMode = ShadowCastingMode.On;
+            var diver = new GameObject("Buzo").AddComponent<DiverView>();
+            Set(diver, "suitMaterial", mSuit);
+            Set(diver, "brassMaterial", mBrass);
+            Set(diver, "hose", hose);
+
+            var treasures = new GameObject("Tesoros").AddComponent<TreasureView>();
+            Set(treasures, "itemMaterial", mTreasure);
+            Set(treasures, "moundMaterial", mMound);
+            Set(treasures, "glintMaterial", mGlint);
+            Set(treasures, "stoneMaterial", mStone);
+
+            var bottles = new GameObject("Botellas a la deriva").AddComponent<BottleView>();
+            Set(bottles, "material", mTreasure);
+            Set(bottles, "rippleMaterial", mGlint);
+
+            var buoys = new GameObject("Boyas").AddComponent<BuoyView>();
+            Set(buoys, "material", mTreasure);
+
+            var creatures = new GameObject("Animales").AddComponent<CreaturesView>();
+            Set(creatures, "material", mTreasure);
+
+            var effects = new GameObject("Efectos").AddComponent<EffectsView>();
+            Set(effects, "material", mGlint);
+
+            var dayLight = new GameObject("Luz del día").AddComponent<DayLightView>();
+            Set(dayLight, "sun", sun);
+            Set(dayLight, "lantern", lantern);
+            Set(dayLight, "backgroundCamera", cam);
+
+            // el maletín (y la Lonja) encima del HUD, en el mismo panel
+            var caseGo = new GameObject("Maletín");
+            var caseDoc = caseGo.AddComponent<UIDocument>();
+            caseDoc.panelSettings = panel;
+            caseDoc.visualTreeAsset = Load<VisualTreeAsset>(Root + "UI/Uxml/UI_Case.uxml");
+            caseDoc.sortingOrder = 10;
+            var caseView = caseGo.AddComponent<CaseView>();
+            Set(caseView, "icons", Load<ItemIconSet>(Root + "UI/Icons/ItemIconSet.asset"));
+
+            // la carta náutica: la pequeña abajo a la derecha y la grande con M, entre el HUD y el maletín
+            var chartGo = new GameObject("Carta náutica");
+            var chartDoc = chartGo.AddComponent<UIDocument>();
+            chartDoc.panelSettings = panel;
+            chartDoc.sortingOrder = 5;
+            var chart = chartGo.AddComponent<ChartView>();
+
+            // la bitácora (J o H), encima de la carta y debajo del maletín
+            var logGo = new GameObject("Bitácora");
+            var logDoc = logGo.AddComponent<UIDocument>();
+            logDoc.panelSettings = panel;
+            logDoc.sortingOrder = 8;
+            var logbook = logGo.AddComponent<LogbookView>();
+            Set(logbook, "icons", Load<ItemIconSet>(Root + "UI/Icons/ItemIconSet.asset"));
+
+            // Sin EventSystem: UI Toolkit lee el teclado y el mando por su cuenta y se los da al elemento con el foco
+            // (la cuadrícula del maletín). Con un EventSystem y la entrada clásica, el teclado no llega al panel.
+
+            var game = new GameObject("Inmersión");
+            var doc = game.AddComponent<UIDocument>();
+            doc.panelSettings = panel;
+            var hud = game.AddComponent<DiveHud>();
+            var dive = game.AddComponent<DiveGame>();
+            Set(dive, "boatView", boat);
+            Set(dive, "diverView", diver);
+            Set(dive, "cameraView", dioramaCam);
+            Set(dive, "waterView", waterView);
+            Set(dive, "treasureView", treasures);
+            Set(dive, "caseView", caseView);
+            Set(dive, "bottleView", bottles);
+            Set(dive, "buoyView", buoys);
+            Set(dive, "creaturesView", creatures);
+            Set(dive, "effectsView", effects);
+            Set(dive, "sound", sound);
+            Set(dive, "vitrina", vitrina);
+            Set(dive, "dayLight", dayLight);
+            Set(dive, "chartView", chart);
+            Set(dive, "logbookView", logbook);
+            Set(dive, "data", data);
+            Set(dive, "hud", hud);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Pecio] Escena creada: {ScenePath}. Dale a Play.");
+        }
+
+        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+
+        static T Load<T>(string path) where T : Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null) throw new System.InvalidOperationException("[Pecio] Falta " + path + " (crea antes la escena del maletín: Pecio › Crear escena de prueba del maletín)");
+            return asset;
+        }
+
+        /// <summary>Un material de los sombreadores de Pecio (Art/Shaders), creado la primera vez.</summary>
+        static Material ShaderMat(string name, string shader, System.Action<Material> setup = null)
+        {
+            string path = MatDir + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) { setup?.Invoke(m); EditorUtility.SetDirty(m); return m; }
+            var sh = Shader.Find(shader);
+            if (sh == null) { Debug.LogError($"[Pecio] No encuentro el sombreador {shader}."); sh = Shader.Find("Universal Render Pipeline/Lit"); }
+            m = new Material(sh) { name = name };
+            setup?.Invoke(m);
+            AssetDatabase.CreateAsset(m, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
+        }
+
+        static Material Mat(string name, Color color, float smoothness, float metallic = 0, bool transparent = false, bool unlitAdditive = false)
+        {
+            string path = MatDir + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find(unlitAdditive ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = name };
+            if (unlitAdditive)
+            {
+                // transparente y aditivo: el destello suma luz y su alfa (por pieza) dice cuánto
+                m.SetColor("_BaseColor", color);
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 2);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)BlendMode.One);
+                m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                m.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
+                m.SetFloat("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                AssetDatabase.CreateAsset(m, path);
+                return AssetDatabase.LoadAssetAtPath<Material>(path);
+            }
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Metallic", metallic);
+            if (transparent)
+            {
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 0);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)RenderQueue.Transparent;
+            }
+            AssetDatabase.CreateAsset(m, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
+        }
+
+        static void Set(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

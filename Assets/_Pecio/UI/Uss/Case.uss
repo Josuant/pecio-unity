@@ -461,8 +461,144 @@
     color: var(--brass-2);
 }
 
-.shop-panel > .btn {
+.shop-body > .btn {
     margin: 12px 0 0 0;
+}
+
+.shop-tabs {
+    flex-direction: row;
+    margin-bottom: 12px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+}
+
+.shop-tab {
+    flex-grow: 1;
+    margin: 0;
+    padding: 8px 4px;
+    border-width: 0 0 2px 0;
+    border-radius: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--mute);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.shop-tab:hover {
+    color: var(--ink);
+}
+
+.shop-tab:focus {
+    color: var(--ink);
+    background-color: rgba(236, 211, 154, 0.1);
+}
+
+.shop-tab--on {
+    color: var(--brass-2);
+    border-color: var(--brass);
+}
+
+.shop-body {
+    display: none;
+    flex-shrink: 1;
+}
+
+.shop-body--on {
+    display: flex;
+}
+
+/* mejoras */
+
+.up-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.up-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 8px;
+}
+
+.up-row__head {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.up-row__name {
+    -unity-font-style: bold;
+    margin-right: 6px;
+}
+
+.up-row__desc {
+    white-space: normal;
+    font-size: 13px;
+}
+
+.up-row__values {
+    font-size: 13px;
+    color: var(--mute);
+}
+
+.up-row__max {
+    font-size: 13px;
+    color: var(--mute);
+}
+
+.up-row > .btn {
+    margin: 0;
+    min-width: 64px;
+}
+
+.pips {
+    flex-direction: row;
+}
+
+.pip {
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--brass);
+}
+
+.pip--on {
+    background-color: var(--brass);
+}
+
+/* deuda */
+
+.debt-bar {
+    height: 14px;
+    margin: 12px 0 8px 0;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.debt-bar__fill {
+    height: 100%;
+    background-color: var(--brass);
+}
+
+.debt-line {
+    font-size: 16px;
+}
+
+.debt-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.debt-actions > .btn {
+    margin: 6px 6px 0 0;
 }
 
 /* ---------- avisos ---------- */

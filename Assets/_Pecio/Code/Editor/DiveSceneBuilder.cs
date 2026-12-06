@@ -1,10 +1,14 @@
 // Pecio — menú «Pecio › Crear escena de inmersión»: monta Scenes/Test_Dive.unity con el fondo, el agua, la barca,
-// el buzo con su manguera, la cámara del diorama, la luz y el HUD provisional. Crea los materiales provisionales que
-// falten en Art/Materials. Se puede repetir: rehace la escena y reutiliza los materiales.
+// el buzo con su manguera, los tesoros, la cámara del diorama, la luz, el HUD provisional y el maletín (que en el
+// puerto es la Lonja). Crea los materiales provisionales que falten en Art/Materials. Se puede repetir: rehace la
+// escena y reutiliza los materiales.
 using Pecio.Boat;
 using Pecio.Camera;
 using Pecio.Core;
+using Pecio.Data.Unity;
 using Pecio.Diver;
+using Pecio.Treasure;
+using Pecio.UI;
 using Pecio.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -35,7 +39,18 @@ namespace Pecio.Editor
             var mSuit = Mat("M_DiverSuit_Placeholder", Hex("#3d5560"), smoothness: 0.3f);
             var mBrass = Mat("M_DiverBrass_Placeholder", Hex("#d0a047"), smoothness: 0.7f, metallic: 0.85f);
             var mHose = Mat("M_Hose_Placeholder", Hex("#d9a441"), smoothness: 0.3f);
-            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(Root + "UI/PanelSettings_Pecio.asset");
+            var mTreasure = Mat("M_Treasure_Placeholder", Color.white, smoothness: 0.55f, metallic: 0.2f);
+            var mMound = Mat("M_Mound_Placeholder", Hex("#dccb9e"), smoothness: 0f);
+            var mStone = Mat("M_Stone_Placeholder", Hex("#9a968c"), smoothness: 0.1f);
+            var mGlint = Mat("M_Glint_Placeholder", new Color(1f, 0.85f, 0.56f, 1f), smoothness: 0, unlitAdditive: true);
+            var panel = Load<PanelSettings>(Root + "UI/PanelSettings_Pecio.asset");
+            var data = Load<PecioJsonData>(Root + "Data/PecioJsonData.asset");
+            if (data.placements == null)
+            {
+                data.placements = Load<TextAsset>(Root + "Data/Json/placements.json");
+                EditorUtility.SetDirty(data);
+                AssetDatabase.SaveAssets();
+            }
 
             // luz de estudio (main.js: KEYOFF = (−36, 64, 26) desde el centro hacia la lámpara; z invertida)
             var sun = new GameObject("Luz de estudio").AddComponent<Light>();
@@ -80,6 +95,24 @@ namespace Pecio.Editor
             Set(diver, "brassMaterial", mBrass);
             Set(diver, "hose", hose);
 
+            var treasures = new GameObject("Tesoros").AddComponent<TreasureView>();
+            Set(treasures, "itemMaterial", mTreasure);
+            Set(treasures, "moundMaterial", mMound);
+            Set(treasures, "glintMaterial", mGlint);
+            Set(treasures, "stoneMaterial", mStone);
+
+            // el maletín (y la Lonja) encima del HUD, en el mismo panel
+            var caseGo = new GameObject("Maletín");
+            var caseDoc = caseGo.AddComponent<UIDocument>();
+            caseDoc.panelSettings = panel;
+            caseDoc.visualTreeAsset = Load<VisualTreeAsset>(Root + "UI/Uxml/UI_Case.uxml");
+            caseDoc.sortingOrder = 10;
+            var caseView = caseGo.AddComponent<CaseView>();
+            Set(caseView, "icons", Load<ItemIconSet>(Root + "UI/Icons/ItemIconSet.asset"));
+
+            // Sin EventSystem: UI Toolkit lee el teclado y el mando por su cuenta y se los da al elemento con el foco
+            // (la cuadrícula del maletín). Con un EventSystem y la entrada clásica, el teclado no llega al panel.
+
             var game = new GameObject("Inmersión");
             var doc = game.AddComponent<UIDocument>();
             doc.panelSettings = panel;
@@ -89,6 +122,9 @@ namespace Pecio.Editor
             Set(dive, "diverView", diver);
             Set(dive, "cameraView", dioramaCam);
             Set(dive, "waterView", waterView);
+            Set(dive, "treasureView", treasures);
+            Set(dive, "caseView", caseView);
+            Set(dive, "data", data);
             Set(dive, "hud", hud);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -97,12 +133,36 @@ namespace Pecio.Editor
 
         static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
 
-        static Material Mat(string name, Color color, float smoothness, float metallic = 0, bool transparent = false)
+        static T Load<T>(string path) where T : Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null) throw new System.InvalidOperationException("[Pecio] Falta " + path + " (crea antes la escena del maletín: Pecio › Crear escena de prueba del maletín)");
+            return asset;
+        }
+
+        static Material Mat(string name, Color color, float smoothness, float metallic = 0, bool transparent = false, bool unlitAdditive = false)
         {
             string path = MatDir + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+            m = new Material(Shader.Find(unlitAdditive ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = name };
+            if (unlitAdditive)
+            {
+                // transparente y aditivo: el destello suma luz y su alfa (por pieza) dice cuánto
+                m.SetColor("_BaseColor", color);
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 2);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)BlendMode.One);
+                m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                m.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
+                m.SetFloat("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                AssetDatabase.CreateAsset(m, path);
+                return AssetDatabase.LoadAssetAtPath<Material>(path);
+            }
             m.SetColor("_BaseColor", color);
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);

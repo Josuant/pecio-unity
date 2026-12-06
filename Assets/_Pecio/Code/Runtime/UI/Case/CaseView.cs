@@ -48,6 +48,10 @@ namespace Pecio.UI
         Vector2 dragStart;
         int dragPointer = -1;
         bool dragging;
+        float openedAt = -1;
+
+        /// <summary>La tecla que abrió el maletín no debe cerrarlo (main.js: e.timeStamp > openT + 30).</summary>
+        bool JustOpened => Time.unscaledTime < openedAt + 0.15f;
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         Dictionary<string, string> monograms = new Dictionary<string, string>();
@@ -68,8 +72,11 @@ namespace Pecio.UI
         public void Open(CaseMode mode, ItemInstance fromWorld = null)
         {
             hovered = null; navMode = false;
+            openedAt = Time.unscaledTime;
             Session.Open(mode, fromWorld);
+            // la cuadrícula estaba oculta (display: none) y no acepta el foco hasta que el panel se vuelve a dibujar
             grid.Focus();
+            grid.schedule.Execute(() => { if (Session.IsOpen) grid.Focus(); });
         }
 
         public void Close()
@@ -123,8 +130,8 @@ namespace Pecio.UI
             root.RegisterCallback<GeometryChangedEvent>(_ => Layout());
             grid.RegisterCallback<NavigationMoveEvent>(OnNavMove);
             grid.RegisterCallback<NavigationSubmitEvent>(OnNavSubmit);
-            grid.RegisterCallback<NavigationCancelEvent>(OnNavCancel);
-            grid.RegisterCallback<KeyDownEvent>(OnKey);
+            root.RegisterCallback<NavigationCancelEvent>(OnNavCancel);   // en todo el maletín: el foco puede estar en un botón
+            root.RegisterCallback<KeyDownEvent>(OnKey);
             grid.RegisterCallback<PointerLeaveEvent>(_ => { if (Session?.Selected == null && hovered != null) { hovered = null; RefreshInfo(); } });
 
             if (Session != null) Render();
@@ -532,7 +539,7 @@ namespace Pecio.UI
         void OnNavCancel(NavigationCancelEvent e)
         {
             if (Session == null) return;
-            if (!Session.Cancel()) Close();
+            if (!Session.Cancel() && !JustOpened) Close();
             e.StopPropagation();
         }
 
@@ -540,7 +547,7 @@ namespace Pecio.UI
         {
             if (Session == null) return;
             if (e.keyCode == KeyCode.R) { Session.Rotate(); e.StopPropagation(); }
-            else if (e.keyCode == KeyCode.I) { Close(); e.StopPropagation(); }
+            else if (e.keyCode == KeyCode.I) { if (!JustOpened) Close(); e.StopPropagation(); }   // Tab no: pasa el foco a los botones
         }
 
         // ------------------------------------------------------------ avisos

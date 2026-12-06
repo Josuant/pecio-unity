@@ -130,11 +130,41 @@ const terrain = pts.map(([x, z]) => ({ x: r(x), z: r(z), height: r(W.height(x, z
 const waves = []; for (let k = 0; k < 40; k++) { const x = k * 3.7 - 70, z = 50 - k * 2.9, t = k * 1.37; waves.push({ x: r(x), z: r(z), t: r(t), h: r(waveJS(x, z, t)) }); }
 const noise = []; for (let k = 0; k < 40; k++) { const x = k * 2.71 - 50, y = 33 - k * 1.93; noise.push({ x: r(x), y: r(y), hash: W.hash2(Math.floor(x), Math.floor(y)), vnoise: r(W.vnoise(x, y)), fbm: r(W.fbm(x, y)) }); }
 
+// tesoros del fondo: la lista colocada a mano y la del Pozo Azul se leen del texto de main.js; validSpot, holeSpot y
+// spawnCommon se ejecutan tal cual con un rnd nuevo (semilla 12345). spawnItem es casi todo dibujo: aquí solo hace lo
+// que cambia el resultado, en su orden: validSpot, el giro (rnd) y la fase (rnd).
+const lit = (re) => { const m = mainSrc.match(re); if (!m) throw new Error('No encuentro la lista ' + re); return m[1]; };
+const handSrc = lit(/const TL = trenchLine;\s*(\[[\s\S]*?\])\.forEach/), holeSrc = lit(/\n(\[\['doblones', 0\.3[\s\S]*?\])\s*\.forEach/);
+const hand = new Function('STATUE_HAND', 'TL', `return ${handSrc};`)(W.STATUE_HAND, W.trenchLine);
+const hole = new Function(`return ${holeSrc};`)();
+let seed = 12345; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }, rr = (a, b) => a + (b - a) * rnd();
+const spawned = [];
+const SP = new Function('hAt', 'EDGE', 'HOLE', 'HOLE_LEDGES', 'holeR', 'inTrench', 'rnd', 'rr', 'out', `
+  ${extract('validSpot')}
+  ${extract('holeSpot')}
+  const COMMON = ${lit(/const COMMON = (\[[\s\S]*?\]);/)};
+  function spawnItem(id, x, z, o = {}) { [x, z] = validSpot(x, z); const rot = rnd() * 6.28, ph = rnd() * 10; const it = { id, x, z, y: hAt(x, z), rot, ph, buried: !!o.buried, hidden: !!o.hidden, common: !!o.common }; out.push(it); return it; }
+  ${extract('spawnCommon')}
+  return { validSpot, holeSpot, spawnItem, spawnCommon };`)(W.hAt, W.EDGE, W.HOLE, W.HOLE_LEDGES, W.holeR, W.inTrench, rnd, rr, spawned);
+for (const [id, x, z, o] of hand) { const it = SP.spawnItem(id, x, z, o); if (id === 'rubi') it.y = -7 + 0.3; }
+for (const [id, a, l, o] of hole) { const [x, z] = SP.holeSpot(a, l); SP.spawnItem(id, x, z, o); }
+SP.spawnItem('cofre', 18, W.trenchLine(18), { hidden: true, buried: true, s: 0.5 });
+for (let i = 0; i < 28; i++) SP.spawnCommon();
+const respawned = []; for (const [bx, bz] of [[-20, -14], [40, -30], [0, 0]]) { const n = spawned.length; SP.spawnCommon(bx, bz); respawned.push({ awayX: bx, awayZ: bz, made: spawned.length > n }); }
+const probes = []; for (const [x, z] of [[10, 12], [0, 0], [4.5, 2], [101, 0], [-36, -34], [78, 2], [-60, 90], [30, -59]]) { const [vx, vz] = SP.validSpot(x, z); probes.push({ x, z, vx: r(vx), vz: r(vz) }); }
+const treasures = {
+  statueHand: { x: r(W.STATUE_HAND.x), z: r(W.STATUE_HAND.z) },
+  hand: hand.map(([id, x, z, o = {}]) => ({ id, x: r(x), z: r(z), buried: !!o.buried, note: o.ex && o.ex.note !== undefined ? o.ex.note : -1 })),
+  hole: hole.map(([id, a, l, o = {}]) => ({ id, angle: a, ledge: l, buried: !!o.buried })),
+  spawned: spawned.map((s) => ({ id: s.id, x: r(s.x), y: r(s.y), z: r(s.z), rot: r(s.rot), ph: r(s.ph), buried: s.buried, hidden: s.hidden, common: s.common })),
+  respawned, probes,
+};
+
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({
   source: 'prototipo web Pecio · main.js (updateBoat, updateDiver, diveToggle), world.js, fx.js',
   start: { x: r(W.START.x), z: r(W.START.z), ang: r(W.START.ang) }, dock: { x: r(W.DOCK_PT.x), z: r(W.DOCK_PT.z) },
   upgrades: { sail: ST.UPG.sail.vals, hose: ST.UPG.hose.vals, air: ST.UPG.air.vals },
-  noise, terrain, waves, runs,
+  noise, terrain, waves, runs, treasures,
 }) + '\n');
 console.log(OUT, terrain.length, 'puntos', runs.length, 'recorridos', runs.reduce((n, x) => n + x.frames.length, 0), 'fotogramas');

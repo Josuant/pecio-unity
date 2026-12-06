@@ -64,6 +64,17 @@ namespace Pecio.World.Logic
             return d + 0.9 * Math.Sin(a * 3 + d * 0.25);
         }
 
+        /// <summary>La mano abierta del Coloso (world.js: STATUE_HAND), donde descansa el rubí, y su altura (main.js: STATUE_HAND_Y).</summary>
+        public static readonly (double X, double Z) StatueHand = StatueLocal(5.6, -1.2);
+        public const double StatueHandY = -7 + 0.3;
+
+        static (double X, double Z) StatueLocal(double lx, double lz)
+        {
+            const double sx = -36, sz = -34, yaw = 0.6;
+            double c = Math.Cos(yaw), s = Math.Sin(yaw);
+            return (sx + lx * c + lz * s, sz - lx * s + lz * c);
+        }
+
         public static double TrenchLine(double x) => -70 + 9 * Math.Sin(x * 0.05);
         public static bool InTrench(double x, double z) => x > -62 && x < 72 && Math.Abs(z - TrenchLine(x)) < 11;
 

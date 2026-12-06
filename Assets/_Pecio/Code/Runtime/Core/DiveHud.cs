@@ -1,7 +1,10 @@
-// Pecio — HUD provisional de la inmersión (UI Toolkit): aire, ráfaga, profundidad, velocidad, avisos y controles.
-// Se monta por código para no atarse todavía al diseño final del HUD (index.html), que llega con el paso 3.
+// Pecio — HUD provisional de la inmersión (UI Toolkit): aire, ráfaga, profundidad, velocidad, doblones, deuda,
+// carga, la ayuda de lo que se puede hacer ahora y los avisos. Se monta por código para no atarse todavía al
+// diseño final del HUD (index.html).
 using System.Collections.Generic;
+using Pecio.Core.Logic;
 using Pecio.Diver.Logic;
+using Pecio.UI.Logic;
 using Pecio.World.Logic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,12 +16,13 @@ namespace Pecio.Core
     {
         [SerializeField] float toastSeconds = 4.5f;
 
-        VisualElement root, airBar, airFill, gustBar, gustFill, toasts;
-        Label airLabel, info, help;
+        VisualElement root, airBar, airFill, gustBar, gustFill, loadFill, toasts;
+        Label airLabel, info, gold, debt, load, prompt, help;
         readonly List<(VisualElement el, float until)> live = new List<(VisualElement, float)>();
 
         static readonly Color Ink = new Color(0.98f, 0.95f, 0.88f), Panel = new Color(0.08f, 0.12f, 0.16f, 0.72f);
         static readonly Color AirOk = new Color(0.5f, 0.88f, 0.83f), AirLow = new Color(1f, 0.48f, 0.36f), Gust = new Color(0.95f, 0.8f, 0.45f);
+        static readonly Color GoldInk = new Color(0.97f, 0.8f, 0.4f);
 
         void OnEnable()
         {
@@ -32,25 +36,43 @@ namespace Pecio.Core
             airBar = Bar(top, out airFill, out airLabel);
             gustBar = Bar(top, out gustFill, out _);
 
+            var purse = Box(root, null, 24, 24, null);
+            purse.style.alignItems = Align.FlexEnd;
+            gold = Text(purse, 24); gold.style.color = GoldInk;
+            debt = Text(purse, 17);
+            load = Text(purse, 17);
+            var loadBar = Bar(purse, out loadFill, out _);
+            loadBar.style.width = 200; loadBar.style.height = 8;
+            loadFill.style.backgroundColor = AirOk;
+
             toasts = new VisualElement { pickingMode = PickingMode.Ignore };
             toasts.style.position = Position.Absolute; toasts.style.left = 0; toasts.style.right = 0; toasts.style.top = 120;
             toasts.style.alignItems = Align.Center;
             root.Add(toasts);
 
+            var promptRow = new VisualElement { pickingMode = PickingMode.Ignore };
+            promptRow.style.position = Position.Absolute; promptRow.style.left = 0; promptRow.style.right = 0; promptRow.style.bottom = 96;
+            promptRow.style.alignItems = Align.Center;
+            root.Add(promptRow);
+            prompt = Text(promptRow, 21);
+            prompt.style.backgroundColor = Panel;
+            prompt.style.paddingLeft = prompt.style.paddingRight = 18; prompt.style.paddingTop = prompt.style.paddingBottom = 8;
+            SetRadius(prompt, 18);
+
             var bottom = Box(root, 24, null, null, 24);
-            help = Text(bottom, 17);
-            help.text = "WASD / flechas: navegar · Shift: ráfaga · Espacio: bucear / subir · Clic: ir allí (doble: con ráfaga)\n" +
-                        "Z / X: girar la cámara · C: carta · Rueda: zoom · Botón derecho: orbitar";
+            help = Text(bottom, 16);
+            help.text = "WASD / flechas: navegar · Shift: ráfaga · Espacio: bucear / subir · E: coger, excavar, atracar · Tab o I: maletín\n" +
+                        "Clic: ir allí (doble: con ráfaga) · Z / X: girar la cámara · C: carta · Rueda: zoom · Botón derecho: orbitar";
             help.style.color = new Color(Ink.r, Ink.g, Ink.b, 0.8f);
         }
 
         public void Show(DiveGame g)
         {
-            var d = g.Diver; var b = g.Boat;
+            var d = g.Diver; var b = g.Boat; var e = g.Expedition;
             if (d.InWater)
             {
                 double depth = System.Math.Max(0, -d.Y);
-                info.text = d.State == DiverState.Down ? $"Bajando · {depth:0.0} m" : d.State == DiverState.Up ? "Subiendo" : $"Buceando · {depth:0.0} m";
+                info.text = d.State == DiverState.Down ? $"Bajando · {Num(depth)} m" : d.State == DiverState.Up ? "Subiendo" : $"Buceando · {Num(depth)} m";
                 airBar.style.display = DisplayStyle.Flex; gustBar.style.display = DisplayStyle.None;
                 float f = (float)d.AirFraction;
                 airFill.style.width = Length.Percent(f * 100);
@@ -60,32 +82,49 @@ namespace Pecio.Core
             else
             {
                 double depth = Seabed.DepthAt(b.X, b.Z);
-                string where = g.AtPort ? "En Puerto Albor" : depth >= DiverSim.MinDiveDepth ? $"Fondo {depth:0.0} m" : "Poco fondo";
-                info.text = $"{where} · {System.Math.Abs(b.V):0.0} m/s";
+                string where = g.AtPort ? "En Puerto Albor" : depth >= DiverSim.MinDiveDepth ? $"Fondo {Num(depth)} m" : "Poco fondo";
+                string lonja = !g.AtPort && e.Grid.Items.Count > 0 ? $" · Lonja a {Expedition.DistanceToDock(b):0} m" : "";
+                info.text = $"{where} · {Num(System.Math.Abs(b.V))} m/s{lonja}";
                 airBar.style.display = DisplayStyle.None; gustBar.style.display = DisplayStyle.Flex;
                 gustFill.style.width = Length.Percent((float)b.Gust * 100);
                 gustFill.style.backgroundColor = b.Tired ? new Color(0.6f, 0.55f, 0.5f) : Gust;
             }
+
+            gold.text = $"{CaseSession.Gold(e.Purse.Gold)} doblones";
+            debt.text = e.Purse.Debt > 0 ? $"Deuda {CaseSession.Gold(e.Purse.Debt)}" : "Deuda saldada";
+            double kg = e.CargoKg;
+            int n = e.Grid.Items.Count;
+            load.text = $"Carga {Num(kg)} kg · {n} {(n == 1 ? "pieza" : "piezas")}";
+            loadFill.style.width = Length.Percent((float)Clamp01(kg / 14) * 100);
+            loadFill.style.backgroundColor = kg > 10 ? AirLow : AirOk;
+
+            string p = g.CaseOpen ? "" : e.Prompt(d, b);
+            prompt.text = p;
+            prompt.style.display = string.IsNullOrEmpty(p) ? DisplayStyle.None : DisplayStyle.Flex;
 
             float now = Time.unscaledTime;
             for (int i = live.Count - 1; i >= 0; i--)
                 if (now > live[i].until) { live[i].el.RemoveFromHierarchy(); live.RemoveAt(i); }
         }
 
-        /// <summary>Un aviso que se va solo (bad: en rojo).</summary>
-        public void Toast(string msg, bool bad = false)
+        /// <summary>Un aviso que se va solo.</summary>
+        public void Toast(string msg, ToastTone tone = ToastTone.Info)
         {
-            if (toasts == null) return;
+            if (toasts == null || string.IsNullOrEmpty(msg)) return;
             foreach (var (el, _) in live) if (el is Label l && l.text == msg) return; // sin repetir el mismo a la vez
             var t = Text(toasts, 20);
             t.text = msg;
-            t.style.backgroundColor = bad ? new Color(0.45f, 0.12f, 0.1f, 0.85f) : Panel;
+            t.style.backgroundColor = tone == ToastTone.Bad ? new Color(0.45f, 0.12f, 0.1f, 0.85f) : Panel;
+            if (tone == ToastTone.Gold) { t.style.color = GoldInk; SetBorder(t, GoldInk); }
             t.style.paddingLeft = t.style.paddingRight = 16; t.style.paddingTop = t.style.paddingBottom = 8;
-            t.style.marginBottom = 6;
+            t.style.marginBottom = 6; t.style.maxWidth = 900;
             SetRadius(t, 10);
             live.Add((t, Time.unscaledTime + toastSeconds));
             while (live.Count > 3) { live[0].el.RemoveFromHierarchy(); live.RemoveAt(0); }
         }
+
+        static string Num(double v) => v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+        static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
 
         static VisualElement Box(VisualElement parent, float? left, float? top, float? right, float? bottom)
         {
@@ -130,5 +169,11 @@ namespace Pecio.Core
 
         static void SetRadius(VisualElement v, float r) =>
             v.style.borderTopLeftRadius = v.style.borderTopRightRadius = v.style.borderBottomLeftRadius = v.style.borderBottomRightRadius = r;
+
+        static void SetBorder(VisualElement v, Color c)
+        {
+            v.style.borderTopWidth = v.style.borderBottomWidth = v.style.borderLeftWidth = v.style.borderRightWidth = 1;
+            v.style.borderTopColor = v.style.borderBottomColor = v.style.borderLeftColor = v.style.borderRightColor = c;
+        }
     }
 }

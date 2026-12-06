@@ -108,6 +108,44 @@ namespace Pecio.Data.Json
         public static string[] LoadLoreNotes(string textsJson) =>
             JObject.Parse(textsJson)["loreNotes"].Select(x => (string)x).ToArray();
 
+        /// <summary>Tesoros colocados: primero los de la lista a mano y luego las repisas del Pozo Azul, en el orden del prototipo.</summary>
+        public static List<TreasurePlacement> LoadPlacements(string placementsJson)
+        {
+            var p = JObject.Parse(placementsJson);
+            var list = new List<TreasurePlacement>();
+            foreach (var e in p["handPlaced"])
+            {
+                var note = (string)e["note"];
+                list.Add(new TreasurePlacement
+                {
+                    Id = (string)e["id"], X = (double)e["x"], Z = (double)e["z"], Buried = (bool?)e["buried"] ?? false,
+                    NoteIndex = string.IsNullOrEmpty(note) ? -1 : int.Parse(note, System.Globalization.CultureInfo.InvariantCulture),
+                });
+            }
+            foreach (var e in p["blueHole"])
+                list.Add(new TreasurePlacement
+                {
+                    Id = (string)e["id"], Buried = (bool?)e["buried"] ?? false,
+                    InBlueHole = true, HoleAngle = (double)e["angle"], HoleLedge = (int)e["ledge"],
+                });
+            return list;
+        }
+
+        public static SeabedLootConfig LoadSeabedLoot(string lootJson)
+        {
+            var s = JObject.Parse(lootJson)["seabedCommon"];
+            var cfg = new SeabedLootConfig
+            {
+                BuriedChance = (double)s["buriedChance"],
+                MinHeight = (double)s["depthRange"][0],
+                MaxHeight = (double)s["depthRange"][1],
+                RespawnSeconds = (double)s["respawnSeconds"],
+                MaxAlive = (int)s["maxAlive"],
+            };
+            foreach (var w in s["weights"]) cfg.Weights.Add(((string)w["id"], (double)w["weight"]));
+            return cfg;
+        }
+
         /// <summary>Carga todo desde la carpeta Data/Json.</summary>
         public static (ItemCatalog catalog, MarketConfig market) LoadFolder(string dir)
         {

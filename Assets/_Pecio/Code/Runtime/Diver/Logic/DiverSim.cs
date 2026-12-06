@@ -36,7 +36,7 @@ namespace Pecio.Diver.Logic
         Landed = 1,
         /// <summary>Vuelve a bordo (fin de la inmersión). El aire se rellena.</summary>
         Surfaced = 2,
-        /// <summary>Se acaba el aire: «la tripulación te iza a bordo». El juego quita del maletín lo último que cogió.</summary>
+        /// <summary>Se acaba el aire: «la tripulación te iza a bordo». LostOnAscent dice qué se perdió; el juego lo quita del maletín.</summary>
         OutOfAir = 4,
         /// <summary>Queda menos del 30 % de aire (una vez por inmersión).</summary>
         LowAirWarning = 8,
@@ -93,6 +93,8 @@ namespace Pecio.Diver.Logic
         public double Bite, Vx, Vz;
         /// <summary>Tesoro al que llegó en el último Step (con DiverEvents.ReachedItem).</summary>
         public object ReachedItem;
+        /// <summary>Lo que se le cayó al subir sin aire en el último Step (con DiverEvents.OutOfAir), o null.</summary>
+        public object LostOnAscent;
 
         /// <summary>Lo que ha cogido en esta inmersión, en orden (D.last). Sin aire, se pierde el último.</summary>
         public readonly List<object> PickedThisDive = new List<object>();
@@ -148,7 +150,7 @@ namespace Pecio.Diver.Logic
         public DiverEvents Step(double dt, double t, DiverInput input, double camAzimuth, BoatSim boat, double hoseLength, double cargoKg)
         {
             var ev = DiverEvents.None;
-            ReachedItem = null;
+            ReachedItem = null; LostOnAscent = null;
             var dv = boat.Davit;
 
             if (State == DiverState.Down)
@@ -189,7 +191,7 @@ namespace Pecio.Diver.Logic
                 Y = Lerp(Y, Seabed.HeightAt(X, Z) + 0.02 + Math.Abs(Math.Sin(Walk)) * 0.06, 1 - Math.Exp(-10 * dt));
                 if (moving) Yaw = Lerp(Yaw, Math.Atan2(mx, mz), 0.2);
 
-                if (Air <= 0) { ForcedAscent(); ev |= DiverEvents.OutOfAir; }
+                if (Air <= 0) { LostOnAscent = ForcedAscent(); ev |= DiverEvents.OutOfAir; }
                 if (Air < AirMax * AirAlarm && Math.Floor(t * 1.2) != Math.Floor((t - dt) * 1.2)) ev |= DiverEvents.AirAlarm;
                 if (Air < AirMax * LowAirWarning && !Warned) { Warned = true; ev |= DiverEvents.LowAirWarning; }
             }

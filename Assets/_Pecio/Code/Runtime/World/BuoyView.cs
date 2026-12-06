@@ -46,14 +46,20 @@ namespace Pecio.World
             t.localScale = new Vector3(diameter, height / 2, diameter);
         }
 
-        /// <summary>Mece las boyas con el oleaje. La del cofre, solo con la carta unida.</summary>
-        public void Tick(double t, bool chestVisible)
+        /// <summary>
+        /// Mece las boyas con el oleaje. La del cofre, solo con la carta unida. Fuera de la vitrina (centro cenX, cenZ)
+        /// no se ven: en el prototipo las recortan los planos de fx.js.
+        /// </summary>
+        public void Tick(double t, bool chestVisible, double cenX, double cenZ)
         {
             if (buoys == null) return;
-            if (chest.gameObject.activeSelf != chestVisible) chest.gameObject.SetActive(chestVisible);
             for (int i = 0; i < buoys.Length; i++)
             {
                 var (x, z) = spots[i];
+                bool on = (buoys[i] != chest || chestVisible)
+                    && System.Math.Abs(x - cenX) < Geography.Half - 0.3 && System.Math.Abs(z - cenZ) < Geography.Half - 0.3;
+                if (buoys[i].gameObject.activeSelf != on) buoys[i].gameObject.SetActive(on);
+                if (!on) continue;
                 buoys[i].localPosition = ProtoSpace.ToUnity(x, Waves.Height(x, z, t) - 0.12, z);
                 buoys[i].localRotation = Quaternion.AngleAxis((float)(System.Math.Sin(t * 1.3 + x) * 0.1 * Mathf.Rad2Deg), Vector3.forward);
             }

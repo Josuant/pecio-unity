@@ -257,7 +257,7 @@ namespace Pecio.Core
                 var tag = Paused ? default : Expedition.PortTagFor(Boat, Diver, Cam.CenX, Cam.CenZ);
                 hud.SetPortTag(tag.Show ? ProtoSpace.ToUnity(tag.X, tag.Y, tag.Z) : (Vector3?)null, cameraView.Camera, tag.Text);
             }
-            buoyView?.Tick(Time, Expedition.MapRevealed);
+            buoyView?.Tick(Time, Expedition.MapRevealed, Cam.CenX, Cam.CenZ);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
             hud?.Show(this);
         }

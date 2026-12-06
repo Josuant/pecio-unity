@@ -71,7 +71,9 @@ La escena no lleva EventSystem: con la entrada clásica de Unity, un EventSystem
 
 El agua de `fx.js` está en `Art/Shaders` (sin probar aún en el editor): `Pecio/Ground` para el fondo y la tierra de los cortes (luz, sombras y el parche bajo el agua: azul con la profundidad, cáusticas y color de lo hondo), `Pecio/Water` para la superficie (transparencia según el fondo, Fresnel, destellos, chispas de noche, espuma en la orilla y borde de la vitrina) y `Pecio/WaterWall` para las paredes de agua. Todo lo de fuera del bloque se recorta (en `DiveGame`, «Clip To Vitrina»). Los tesoros, la barca y los animales siguen con el Lit de URP: sin cáusticas.
 
-Falta respecto al prototipo: el pase final (desenfoque tilt-shift, ACES, viñeta y grano; el rojo de peligro va como viñeta en el HUD), el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
+El pase final de `fx.js` (Post) es `StudioPostFeature` en el Universal Renderer, con el sombreador `Hidden/Pecio/StudioPost`: desenfoque tilt-shift en dos pases, exposición según la hora, ACES, gamma, saturación, viñeta y grano. Solo actúa en cámaras con `StudioPost`, que recibe de `CameraSim` el desenfoque (según la elevación y el modo foto). El rojo de peligro sigue como viñeta en el HUD. «Pecio › Configurar URP» y «Crear escena de inmersión» añaden el pase al renderer si falta.
+
+Falta respecto al prototipo: el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
 
 ## Diferencias con el prototipo (a propósito)
 

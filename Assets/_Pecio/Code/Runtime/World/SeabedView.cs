@@ -52,6 +52,14 @@ namespace Pecio.World
             var tex = new Texture2D(GN, GN, TextureFormat.RGBA32, false, false)
             { name = "Seabed colors", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             tex.SetPixels(px); tex.Apply(false, true);
+            // las alturas, para el agua (espuma en la orilla, más opaca en lo hondo): fx.js uH
+            var hts = new Texture2D(GN, GN, TextureFormat.RFloat, false, true)
+            { name = "Seabed heights", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var hp = new float[GN * GN];
+            for (int i = 0; i < hp.Length; i++) hp[i] = g[i];
+            hts.SetPixelData(hp, 0); hts.Apply(false, true);
+            WaterFx.SetHeight(hts);
+
             var r = GetComponent<MeshRenderer>();
             var mat = new Material(r.sharedMaterial) { name = r.sharedMaterial.name + " (fondo)" };
             mat.SetTexture("_BaseMap", tex);

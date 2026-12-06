@@ -34,8 +34,11 @@ namespace Pecio.Editor
             // Primero la escena: NewScene descarga lo que no esté guardado y dejaría vacías las referencias.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var mSeabed = Mat("M_Seabed", Color.white, smoothness: 0.05f);
-            var mWater = Mat("M_Water_Placeholder", new Color(0.16f, 0.55f, 0.62f, 0.45f), smoothness: 0.85f, transparent: true);
+            // el agua de fx.js: el fondo con cáusticas y absorción, la superficie y los cortes de la vitrina
+            var mSeabed = ShaderMat("M_Seabed_Agua", "Pecio/Ground");
+            var mWater = ShaderMat("M_Water", "Pecio/Water");
+            var mEarthWall = ShaderMat("M_Vitrina_Tierra", "Pecio/Ground", m => { m.SetFloat("_VertexColors", 1); m.SetFloat("_Cull", 0); });
+            var mWaterWall = ShaderMat("M_Vitrina_Agua", "Pecio/WaterWall");
             var mWood = Mat("M_Boat_Placeholder", Hex("#8a5a3a"), smoothness: 0.25f);
             var mCabin = Mat("M_BoatCabin_Placeholder", Hex("#efe6d6"), smoothness: 0.2f);
             var mSuit = Mat("M_DiverSuit_Placeholder", Hex("#3d5560"), smoothness: 0.3f);
@@ -84,6 +87,10 @@ namespace Pecio.Editor
             var wr = water.GetComponent<MeshRenderer>();
             wr.sharedMaterial = mWater; wr.shadowCastingMode = ShadowCastingMode.Off;
             var waterView = water.AddComponent<WaterView>();
+
+            var vitrina = new GameObject("Vitrina").AddComponent<VitrinaView>();
+            Set(vitrina, "earthMaterial", mEarthWall);
+            Set(vitrina, "waterMaterial", mWaterWall);
 
             var boat = new GameObject("Barca").AddComponent<BoatView>();
             Set(boat, "placeholderMaterial", mWood);
@@ -175,6 +182,7 @@ namespace Pecio.Editor
             Set(dive, "creaturesView", creatures);
             Set(dive, "effectsView", effects);
             Set(dive, "sound", sound);
+            Set(dive, "vitrina", vitrina);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);
@@ -192,6 +200,20 @@ namespace Pecio.Editor
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset == null) throw new System.InvalidOperationException("[Pecio] Falta " + path + " (crea antes la escena del maletín: Pecio › Crear escena de prueba del maletín)");
             return asset;
+        }
+
+        /// <summary>Un material de los sombreadores de Pecio (Art/Shaders), creado la primera vez.</summary>
+        static Material ShaderMat(string name, string shader, System.Action<Material> setup = null)
+        {
+            string path = MatDir + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            var sh = Shader.Find(shader);
+            if (sh == null) { Debug.LogError($"[Pecio] No encuentro el sombreador {shader}."); sh = Shader.Find("Universal Render Pipeline/Lit"); }
+            m = new Material(sh) { name = name };
+            setup?.Invoke(m);
+            AssetDatabase.CreateAsset(m, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
         }
 
         static Material Mat(string name, Color color, float smoothness, float metallic = 0, bool transparent = false, bool unlitAdditive = false)

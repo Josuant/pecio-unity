@@ -39,6 +39,9 @@ namespace Pecio.Core
         [SerializeField] CreaturesView creaturesView;
         [SerializeField] EffectsView effectsView;
         [SerializeField] AudioDirector sound;
+        [SerializeField] VitrinaView vitrina;
+        [Tooltip("Cortar el mundo en el bloque del diorama, como la vitrina del prototipo.")]
+        [SerializeField] bool clipToVitrina = true;
         [SerializeField] ChartView chartView;
         [SerializeField] LogbookView logbookView;
         [SerializeField] DiveHud hud;
@@ -228,6 +231,8 @@ namespace Pecio.Core
             if (waterView != null) waterView.Follow(Cam.CenX, Cam.CenZ, Time);
             var light = Expedition.Clock.Light;
             dayLight?.Apply(light);
+            WaterFx.Apply(Time, light, Cam.CenX, Cam.CenZ, clipToVitrina);
+            if (vitrina != null && clipToVitrina) vitrina.Tick(Cam.CenX, Cam.CenZ, Time, Cam.BaseY);
             treasureView?.Tick(Time, Cam.CenX, Cam.CenZ, light.Night);
             treasureView?.TickSonar(Time, Expedition.SonarX, Expedition.SonarZ, Expedition.SonarAge, Expedition.SonarRingSeconds);
             bottleView?.Tick(Time, Cam.CenX, Cam.CenZ);

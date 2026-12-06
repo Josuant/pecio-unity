@@ -49,6 +49,8 @@ Monta `Scenes/Test_Dive.unity` con formas provisionales. Las vistas solo leen la
 | `ChartView` | `Pecio.Core` | La carta pequeña (abajo a la derecha, gira con la cámara) y la grande con M: niebla, lugares, botellas, ✕, alfiler (clic para marcar, botón derecho para quitarlo) |
 | `LogbookView` | `Pecio.Core` | La bitácora con J o H: objetivos, lugares, catálogo de tesoros y mensajes de las botellas |
 | `CreaturesView` | `Pecio.World` | La serpiente de La Garganta, los dos koi, los bancos de peces y las gaviotas (formas provisionales) |
+| `VitrinaView` | `Pecio.World` | Los cortes de la vitrina: la tierra en estratos desde el fondo hasta la base y la columna de agua encima, en los cuatro lados del bloque |
+| `WaterFx` | `Pecio.World` | Pasa a los sombreadores el tiempo de las olas, la luz del día, el centro de la vitrina y las alturas del fondo |
 | `AudioDirector` | `Pecio.Audio` | En la cámara, junto al `AudioListener`: suma el `Synth` a la mezcla en `OnAudioFilterRead` |
 | `EffectsView` | `Pecio.Core` | Espuma de la estela y de la ráfaga, burbujas del buzo, el anillo dorado donde tocas y el anillo y la flecha sobre el buzo (rojos con poco aire) |
 | `TreasureView` | `Pecio.Treasure` | Tesoros provisionales (forma y color por pieza), montículos que encogen al excavar y destellos que parpadean, más débiles cuanto más hondo o si están enterrados |
@@ -67,7 +69,9 @@ Controles: WASD o flechas para navegar o caminar, Shift para la ráfaga, Espacio
 
 La escena no lleva EventSystem: con la entrada clásica de Unity, un EventSystem se queda el teclado y no llega al maletín. Sin él, UI Toolkit lee el teclado y el mando por su cuenta.
 
-Falta respecto al prototipo: el corte de la vitrina (solo se ve el bloque de 34 m), el agua de `fx.js` (color por profundidad y cáusticas) y el pase final (el rojo de peligro va como viñeta en el HUD), los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
+El agua de `fx.js` está en `Art/Shaders` (sin probar aún en el editor): `Pecio/Ground` para el fondo y la tierra de los cortes (luz, sombras y el parche bajo el agua: azul con la profundidad, cáusticas y color de lo hondo), `Pecio/Water` para la superficie (transparencia según el fondo, Fresnel, destellos, chispas de noche, espuma en la orilla y borde de la vitrina) y `Pecio/WaterWall` para las paredes de agua. Todo lo de fuera del bloque se recorta (en `DiveGame`, «Clip To Vitrina»). Los tesoros, la barca y los animales siguen con el Lit de URP: sin cáusticas.
+
+Falta respecto al prototipo: el pase final (desenfoque tilt-shift, ACES, viñeta y grano; el rojo de peligro va como viñeta en el HUD), el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
 
 ## Diferencias con el prototipo (a propósito)
 
@@ -87,5 +91,5 @@ Falta respecto al prototipo: el corte de la vitrina (solo se ve el bloque de 34 
 ## Pendiente
 
 - Probar en Play todo lo nuevo: la Lonja (mejoras, deuda, recibo), el día y la noche, las botellas, el sonar y la boya, las zonas y la etiqueta de la Lonja, la carta, la bitácora, los animales y el mordisco, y los efectos. Antes hay que rehacer la escena (Pecio › Crear escena de inmersión) para que tenga las vistas nuevas.
-- El agua de `fx.js` (color por profundidad, cáusticas, corte de la vitrina, pase final) y los modelos de verdad.
+- Probar en el editor los sombreadores del agua y la vitrina, el pase final de imagen y los modelos de verdad.
 - Los valores de `balance.json` (barca, ráfaga, buzo, aire) siguen como constantes en el código; `SesionTests` avisa si el JSON y el código dejan de coincidir.

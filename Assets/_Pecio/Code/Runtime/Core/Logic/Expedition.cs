@@ -52,6 +52,34 @@ namespace Pecio.Core.Logic
         public bool BottleSighted;
         /// <summary>La barca recogió una botella (ya cobrada o con su tesoro en el fondo), o null.</summary>
         public BottleCatch Bottle;
+        /// <summary>La barca entró en otra zona (la placa cambia).</summary>
+        public bool ZoneChanged;
+        /// <summary>Un lugar que se acaba de descubrir (id de Geography.Sites), o null.</summary>
+        public string Discovered;
+        /// <summary>Llegaste al rumbo marcado en la carta.</summary>
+        public bool PinReached;
+    }
+
+    /// <summary>Lo que hicieron los animales en un fotograma.</summary>
+    public struct CreatureEvents
+    {
+        /// <summary>La serpiente empieza a perseguir (gruñido y aviso, una vez por persecución).</summary>
+        public bool Growl;
+        /// <summary>La serpiente embistió al buzo.</summary>
+        public bool Bitten;
+        /// <summary>Lo que se le cayó al buzo con el mordisco (ya en el fondo), o null.</summary>
+        public WorldItem Dropped;
+        /// <summary>Aviso para el HUD (en rojo), o null.</summary>
+        public string Toast;
+    }
+
+    /// <summary>La etiqueta «Lonja» que flota sobre el muelle, o en el borde del diorama si el muelle queda fuera.</summary>
+    public struct PortTag
+    {
+        public bool Show;
+        /// <summary>Dónde va, en coordenadas del prototipo.</summary>
+        public double X, Y, Z;
+        public string Text;
     }
 
     public sealed class Expedition
@@ -77,9 +105,22 @@ namespace Pecio.Core.Logic
         public readonly HashSet<string> Found = new HashSet<string>();
         /// <summary>Logros (S.flags): "corona", "idolo", "anfora", "carta".</summary>
         public readonly HashSet<string> Flags = new HashSet<string>();
+        /// <summary>Notas de las botellas que ya has leído (S.notes), por índice.</summary>
+        public readonly SortedSet<int> NotesRead = new SortedSet<int>();
         public readonly Upgrades Upgrades;
         public readonly DayClock Clock = new DayClock();
         public readonly BottleField Bottles;
+        public readonly ZoneTracker Zones = new ZoneTracker();
+        public readonly ChartMap Chart = new ChartMap();
+        public readonly SerpentSim Serpent = new SerpentSim();
+        public readonly FishSchools Fish = new FishSchools();
+        public readonly Birds Birds = new Birds();
+        /// <summary>Lo cerca que está la serpiente cuando persigue, de 0 a 1 (main.js: danger; tiñe de rojo la pantalla).</summary>
+        public double Danger { get; private set; }
+        /// <summary>Mordiscos de la partida (S.stats.bites).</summary>
+        public int Bites { get; private set; }
+        /// <summary>Segundos de juego (main.js: T).</summary>
+        public double Time { get; private set; }
 
         public PickupOutcome LastPickup { get; private set; }
         /// <summary>Se unió la carta: el cofre está a la vista y la boya roja flota encima (S.mapRevealed).</summary>
@@ -111,6 +152,8 @@ namespace Pecio.Core.Logic
             Field = new TreasureField(Random);
             Field.Populate(placements, loot);
             Bottles = new BottleField(bottles, Field, Random);
+            Chart.Reveal(Geography.Start.X, Geography.Start.Z, ChartMap.StartRadius);
+            Chart.Reveal(Geography.PortCenter.X, Geography.PortCenter.Z, ChartMap.PortRadius);
         }
 
         /// <summary>Lo que pesa el maletín: frena la barca y al buzo.</summary>
@@ -249,13 +292,79 @@ namespace Pecio.Core.Logic
         public WorldEvents StepWorld(double dt, BoatSim boat, DiverSim diver, double cenX, double cenZ, IRandomSource marketRandom)
         {
             var ev = new WorldEvents();
+            Time += dt;
             if (Clock.Step(dt)) { Market.NewDay(marketRandom); ev.NewDay = true; }
             ev.Bottle = Bottles.Step(dt, boat.X, boat.Z, diver.State == DiverState.Boat, cenX, cenZ, out ev.BottleSighted);
             if (ev.Bottle != null && ev.Bottle.Treasure == null) Purse.Gold += ev.Bottle.Gold;
+            if (ev.Bottle?.Treasure != null) Chart.Reveal(ev.Bottle.Treasure.X, ev.Bottle.Treasure.Z, 10);
+            ev.ZoneChanged = Zones.Step(dt, Time, boat.X, boat.Z, out ev.Discovered);
+            ev.PinReached = Chart.Step(dt, boat.X, boat.Z);
             SonarWait = Math.Max(0, SonarWait - dt); SonarAge += dt;
             Field.StepSonar(dt);
             Field.StepRespawn(dt, Loot, boat.X, boat.Z);
             return ev;
+        }
+
+        /// <summary>
+        /// Un fotograma de los animales (main.js: updateCreatures): la serpiente persigue y muerde al buzo que baja a
+        /// La Garganta; los peces se apartan de él. Un mordisco quita un 35 % del aire, empuja al buzo y le hace soltar
+        /// lo último que cogió, que cae al fondo a 3 m.
+        /// </summary>
+        public CreatureEvents StepCreatures(double dt, DiverSim diver)
+        {
+            var ev = new CreatureEvents();
+            bool down = diver.State == DiverState.Dive;
+            (double X, double Y, double Z)? dpos = down ? (diver.X, diver.Y + 0.5, diver.Z) : ((double, double, double)?)null;
+            Serpent.Step(dt, dpos);
+            double close = down ? Serpent.Dist(diver.X, diver.Y + 0.5, diver.Z) : 99;
+            Danger = Damp(Danger, Serpent.Chase ? Clamp(1 - close / 10, 0.2, 1) : 0, 3, dt);
+            if (Serpent.Chase && !Serpent.Warned)
+            {
+                Serpent.Warned = true; ev.Growl = true;
+                ev.Toast = "Algo largo se mueve en la oscuridad de La Garganta…";
+            }
+            if (!Serpent.Chase) Serpent.Warned = false;
+            if (down && close < SerpentSim.BiteRange && Serpent.Cool <= 0)
+            {
+                var (ux, uz) = Serpent.Bite(diver.X, diver.Z);
+                Bites++; ev.Bitten = true;
+                diver.Air -= AirSeconds * 0.35;
+                diver.Bite = 1; diver.Vx = ux * 6; diver.Vz = uz * 6;
+                object lost = null;
+                if (diver.PickedThisDive.Count > 0) { lost = diver.PickedThisDive[diver.PickedThisDive.Count - 1]; diver.PickedThisDive.RemoveAt(diver.PickedThisDive.Count - 1); }
+                if (lost is ItemInstance it && Grid.Contains(it))
+                {
+                    Grid.Remove(it);
+                    ev.Dropped = Field.Spawn(it.Id, diver.X + ux * 3, diver.Z + uz * 3, note: it.NoteIndex, instance: it);
+                    ev.Toast = $"¡La serpiente te embiste! Se te cae {Valuation.DisplayName(it)}.";
+                }
+                else ev.Toast = "¡La serpiente te embiste! Pierdes aire.";
+            }
+            diver.Bite = Math.Max(0, diver.Bite - dt);
+            Fish.Step(Time, down ? (diver.X, diver.Z) : ((double, double)?)null);
+            Birds.Step(Time);
+            return ev;
+        }
+
+        /// <summary>Rojo en los bordes de la pantalla (main.js: uDanger): la serpiente cerca, o el aire por debajo del 20 % (latiendo).</summary>
+        public double ScreenDanger(DiverSim diver) =>
+            Danger + (diver.State == DiverState.Dive && diver.Air < AirSeconds * 0.2 ? 0.25 + 0.2 * Math.Sin(Time * 6) : 0);
+
+        /// <summary>La etiqueta de la Lonja (main.js: updatePortTag): con el buzo a bordo, fuera del puerto, y si el muelle se ve o llevas algo que vender.</summary>
+        public PortTag PortTagFor(BoatSim boat, DiverSim diver, double cenX, double cenZ)
+        {
+            var d = Geography.DockPoint;
+            double dx = d.X - cenX, dz = d.Z - cenZ, m = Math.Max(Math.Abs(dx), Math.Abs(dz));
+            bool inside = m < Geography.Half - 1;
+            var t = new PortTag { Show = diver.State == DiverState.Boat && !AtPort(boat, diver) && (inside || Grid.Items.Count > 0) };
+            if (!t.Show) return t;
+            if (inside) { t.X = d.X; t.Y = 2.4; t.Z = d.Z; t.Text = "Lonja · atraca aquí"; }
+            else
+            {
+                t.X = cenX + dx * (Geography.Half - 0.6) / m; t.Y = 1.6; t.Z = cenZ + dz * (Geography.Half - 0.6) / m;
+                t.Text = $"Lonja · {Math.Floor(DistanceToDock(boat) + 0.5):0} m"; // Math.round de JS
+            }
+            return t;
         }
 
         /// <summary>Después de comprar una mejora: el maletín crece (lo demás se lee al usarlo).</summary>

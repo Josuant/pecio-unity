@@ -1,6 +1,7 @@
 // Pecio — menú «Pecio › Crear escena de inmersión»: monta Scenes/Test_Dive.unity con el fondo, el agua, la barca,
 // el buzo con su manguera, los tesoros, las botellas a la deriva, las boyas, la cámara del diorama, la luz que
-// cambia con la hora (y el farol de la barca), el HUD provisional y el maletín (que en el puerto es la Lonja).
+// cambia con la hora (y el farol de la barca), el HUD provisional, la carta náutica, la bitácora y el maletín (que en el puerto
+// es la Lonja).
 // Crea los materiales provisionales que falten en Art/Materials. Se puede repetir: rehace la escena y reutiliza
 // los materiales.
 using Pecio.Boat;
@@ -119,6 +120,12 @@ namespace Pecio.Editor
             var buoys = new GameObject("Boyas").AddComponent<BuoyView>();
             Set(buoys, "material", mTreasure);
 
+            var creatures = new GameObject("Animales").AddComponent<CreaturesView>();
+            Set(creatures, "material", mTreasure);
+
+            var effects = new GameObject("Efectos").AddComponent<EffectsView>();
+            Set(effects, "material", mGlint);
+
             var dayLight = new GameObject("Luz del día").AddComponent<DayLightView>();
             Set(dayLight, "sun", sun);
             Set(dayLight, "lantern", lantern);
@@ -132,6 +139,21 @@ namespace Pecio.Editor
             caseDoc.sortingOrder = 10;
             var caseView = caseGo.AddComponent<CaseView>();
             Set(caseView, "icons", Load<ItemIconSet>(Root + "UI/Icons/ItemIconSet.asset"));
+
+            // la carta náutica: la pequeña abajo a la derecha y la grande con M, entre el HUD y el maletín
+            var chartGo = new GameObject("Carta náutica");
+            var chartDoc = chartGo.AddComponent<UIDocument>();
+            chartDoc.panelSettings = panel;
+            chartDoc.sortingOrder = 5;
+            var chart = chartGo.AddComponent<ChartView>();
+
+            // la bitácora (J o H), encima de la carta y debajo del maletín
+            var logGo = new GameObject("Bitácora");
+            var logDoc = logGo.AddComponent<UIDocument>();
+            logDoc.panelSettings = panel;
+            logDoc.sortingOrder = 8;
+            var logbook = logGo.AddComponent<LogbookView>();
+            Set(logbook, "icons", Load<ItemIconSet>(Root + "UI/Icons/ItemIconSet.asset"));
 
             // Sin EventSystem: UI Toolkit lee el teclado y el mando por su cuenta y se los da al elemento con el foco
             // (la cuadrícula del maletín). Con un EventSystem y la entrada clásica, el teclado no llega al panel.
@@ -149,7 +171,11 @@ namespace Pecio.Editor
             Set(dive, "caseView", caseView);
             Set(dive, "bottleView", bottles);
             Set(dive, "buoyView", buoys);
+            Set(dive, "creaturesView", creatures);
+            Set(dive, "effectsView", effects);
             Set(dive, "dayLight", dayLight);
+            Set(dive, "chartView", chart);
+            Set(dive, "logbookView", logbook);
             Set(dive, "data", data);
             Set(dive, "hud", hud);
 

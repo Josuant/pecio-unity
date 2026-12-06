@@ -20,6 +20,11 @@ namespace Pecio.World
         public static Quaternion Hull(double ang, double pitch, double roll) =>
             Yaw(ang) * Quaternion.AngleAxis((float)(-pitch * Mathf.Rad2Deg), Vector3.right) * Quaternion.AngleAxis((float)(roll * Mathf.Rad2Deg), Vector3.forward);
 
+        /// <summary>rotation (Euler XYZ) de three.js en Unity: el giro en x y en y cambia de signo al invertir z.</summary>
+        public static Quaternion Euler(double rx, double ry, double rz) =>
+            Quaternion.AngleAxis((float)(-rx * Mathf.Rad2Deg), Vector3.right) * Quaternion.AngleAxis((float)(-ry * Mathf.Rad2Deg), Vector3.up)
+            * Quaternion.AngleAxis((float)(rz * Mathf.Rad2Deg), Vector3.forward);
+
         /// <summary>Un punto local de un modelo del prototipo (x, y, z) en el local de Unity.</summary>
         public static Vector3 Local(float x, float y, float z) => new Vector3(x, y, -z);
     }

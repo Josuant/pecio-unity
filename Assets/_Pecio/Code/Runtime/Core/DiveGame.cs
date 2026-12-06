@@ -34,6 +34,10 @@ namespace Pecio.Core
         [SerializeField] BottleView bottleView;
         [SerializeField] BuoyView buoyView;
         [SerializeField] DayLightView dayLight;
+        [SerializeField] CreaturesView creaturesView;
+        [SerializeField] EffectsView effectsView;
+        [SerializeField] ChartView chartView;
+        [SerializeField] LogbookView logbookView;
         [SerializeField] DiveHud hud;
 
         [Header("Datos")]
@@ -51,12 +55,16 @@ namespace Pecio.Core
         public DiverSim Diver { get; private set; }
         public CameraSim Cam { get; private set; }
         public Expedition Expedition { get; private set; }
+        /// <summary>Espuma, burbujas y el anillo del toque (solo se ven; no cambian la partida).</summary>
+        public readonly Effects Fx = new Effects();
         public CaseSession Case { get; private set; }
         public double Time { get; private set; }
         public bool AtPort => Expedition.AtPort(Boat, Diver);
         public bool CaseOpen => Case != null && Case.IsOpen;
 
-        public bool Paused => CaseOpen || (hud != null && hud.WinShown);
+        public bool ChartOpen => chartView != null && chartView.FullOpen;
+        public bool LogOpen => logbookView != null && logbookView.IsOpen;
+        public bool Paused => CaseOpen || ChartOpen || LogOpen || (hud != null && hud.WinShown);
 
         double SailMul => Expedition.SailMultiplier;
         double HoseLength => Expedition.HoseLength;
@@ -69,7 +77,7 @@ namespace Pecio.Core
         int caseClosedFrame = -10;
         string[] notes;
         SystemRandomSource marketRandom;
-        float winAt = -1;
+        float winAt = -1, holeHintAt = -1;
 
         void Awake()
         {
@@ -93,6 +101,7 @@ namespace Pecio.Core
             Case.Discovered += it => Expedition.Found.Add(it.Id);
             Case.FlagEarned += f => hud?.Toast(Expedition.EarnFlag(f), ToastTone.Gold);
             Case.UpgradeBought += OnUpgrade;
+            Case.NoteRead += i => Expedition.NotesRead.Add(i);
             Case.DebtSettled += () => winAt = UnityEngine.Time.unscaledTime + 0.5f; // bus.win, medio segundo después
             if (caseView != null)
             {
@@ -101,6 +110,7 @@ namespace Pecio.Core
             }
             treasureView?.Bind(Expedition.Field, catalog);
             bottleView?.Bind(Expedition.Bottles);
+            chartView?.Bind(Expedition.Chart);
         }
 
         void OnUpgrade(string id)
@@ -129,6 +139,14 @@ namespace Pecio.Core
                 if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0))
                     hud.HideWin();
             }
+            else if (LogOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.JoystickButton1)) logbookView.Close();
+            }
+            else if (ChartOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton7)) chartView.CloseFull();
+            }
             else if (!CaseOpen)
             {
                 ReadButtons();
@@ -149,7 +167,21 @@ namespace Pecio.Core
             treasureView?.Tick(Time, Cam.CenX, Cam.CenZ, light.Night);
             treasureView?.TickSonar(Time, Expedition.SonarX, Expedition.SonarZ, Expedition.SonarAge, Expedition.SonarRingSeconds);
             bottleView?.Tick(Time, Cam.CenX, Cam.CenZ);
+            Fx.Step(dt, Boat, Diver, !Paused);
+            effectsView?.Tick(Fx, Diver, Time, Cam.CenX, Cam.CenZ, cameraView.Camera, Diver.Air < Diver.AirMax * 0.25);
+            creaturesView?.Tick(Expedition.Serpent, Expedition.Fish, Expedition.Birds, Expedition.Time, Cam.CenX, Cam.CenZ, light.Night);
+            chartView?.Tick(new ChartView.Frame
+            {
+                BoatX = Boat.X, BoatZ = Boat.Z, BoatAng = Boat.Ang, Az = Cam.Az, CenX = Cam.CenX, CenZ = Cam.CenZ, Time = Time,
+                Bottles = Expedition.Bottles.Bottles, Marks = Expedition.Bottles.Marks, Sites = Expedition.Zones.Discovered,
+            });
+            if (hud != null)
+            {
+                var tag = Paused ? default : Expedition.PortTagFor(Boat, Diver, Cam.CenX, Cam.CenZ);
+                hud.SetPortTag(tag.Show ? ProtoSpace.ToUnity(tag.X, tag.Y, tag.Z) : (Vector3?)null, cameraView.Camera, tag.Text);
+            }
             buoyView?.Tick(Time, Expedition.MapRevealed);
+            hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
             hud?.Show(this);
         }
 
@@ -169,10 +201,19 @@ namespace Pecio.Core
             if (CaseOpen) return;
             Expedition.StepDig(dt, InteractHeld, Diver);
             var we = Expedition.StepWorld(dt, Boat, Diver, Cam.CenX, Cam.CenZ, marketRandom);
+            var ce = Expedition.StepCreatures(dt, Diver);
             if (hud == null) return;
+            if (ce.Toast != null) hud.Toast(ce.Toast, ToastTone.Bad);
             if (we.NewDay) hud.Toast($"Amanece el día {Expedition.Clock.Day}. La Lonja tiene encargos nuevos.");
             if (we.BottleSighted) hud.Toast("Eso que flota y hace ondas es una botella: pasa por encima con la barca, sin bucear.", ToastTone.Gold);
-            if (we.Bottle != null) hud.Toast(we.Bottle.Toast, ToastTone.Gold);
+            if (we.Bottle != null) { Fx.Splash(we.Bottle.Bottle.X, we.Bottle.Bottle.Z); hud.Toast(we.Bottle.Toast, ToastTone.Gold); }
+            if (we.Discovered != null)
+            {
+                hud.Toast($"Descubierto: {Zones.Name(we.Discovered)}", ToastTone.Gold);
+                if (we.Discovered == Geography.Hole.Id) holeHintAt = UnityEngine.Time.unscaledTime + 1.8f;
+            }
+            if (we.PinReached) hud.Toast("Has llegado al rumbo que marcaste.");
+            if (holeHintAt > 0 && UnityEngine.Time.unscaledTime >= holeHintAt) { holeHintAt = -1; hud.Toast(ZoneTracker.HoleHint); }
         }
 
         void ShowWin()
@@ -191,6 +232,8 @@ namespace Pecio.Core
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleDive();
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2)) Handle(Expedition.Interact(Diver, Boat));
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1)) hud?.Toast(Expedition.Sonar(Diver, Boat));
+            if ((Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.JoystickButton7)) && chartView != null) { down = false; orbiting = false; chartView.OpenFull(); return; }
+            if ((Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H)) && logbookView != null) { down = false; orbiting = false; logbookView.Open(Logbook.Build(Expedition, notes)); return; }
             if ((Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.JoystickButton6))
                 && UnityEngine.Time.frameCount > caseClosedFrame + 1)
                 OpenCase(Expedition.CaseOpensAsShop(Boat, Diver) ? CaseMode.Shop : CaseMode.View);
@@ -213,7 +256,8 @@ namespace Pecio.Core
                 if (Input.GetMouseButtonUp(1)) orbiting = false;
             }
 
-            if (Input.GetMouseButtonDown(0)) { down = true; downPos = Input.mousePosition; }
+            // los clics sobre la carta son de la carta, no mueven la barca
+            if (Input.GetMouseButtonDown(0) && !(chartView != null && chartView.IsOver(Input.mousePosition))) { down = true; downPos = Input.mousePosition; }
             if (Input.GetMouseButtonUp(0) && down)
             {
                 down = false;
@@ -271,13 +315,15 @@ namespace Pecio.Core
                 var it = Expedition.Field.Nearest(x, z, Treasure.Logic.TreasureField.TapRadius);
                 if (it != null) { x = it.X; z = it.Z; }
                 if (!Diver.SetTarget(x, z, it, Boat, HoseLength)) hud?.Toast("La manguera no llega tan lejos.");
+                Fx.Tap(Diver.Target.X, Seabed.HeightAt(Diver.Target.X, Diver.Target.Z) + 0.08, Diver.Target.Z);
             }
             else if (Diver.State == DiverState.Boat)
             {
                 if (!new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float dist)) return;
                 var (x, z) = ProtoSpace.FromUnity(ray.GetPoint(dist));
                 if (!InBlock(x, z)) return;
-                if (!Boat.SetTarget(x, z, fast)) hud?.Toast("Ahí no hay agua para la barca.");
+                if (!Boat.SetTarget(x, z, fast)) { hud?.Toast("Ahí no hay agua para la barca."); return; }
+                Fx.Tap(x, 0.12, z);
             }
         }
 

@@ -17,7 +17,7 @@ namespace Pecio.Core
         [SerializeField] float toastSeconds = 4.5f;
 
         VisualElement root, airBar, airFill, gustBar, gustFill, loadFill, debtFill, toasts, win;
-        Label airLabel, info, clock, gold, debt, load, sonar, prompt, help, winStats;
+        Label airLabel, info, clock, zone, plate, gold, debt, load, sonar, prompt, help, winStats, portTag;
         bool sonarHelp;
         readonly List<(VisualElement el, float until)> live = new List<(VisualElement, float)>();
 
@@ -32,7 +32,19 @@ namespace Pecio.Core
             root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1;
 
+            // el rojo de los bordes (main.js: uDanger en el pase final): una viñeta hecha por código, teñida
+            vignette = new VisualElement { pickingMode = PickingMode.Ignore };
+            vignette.style.position = Position.Absolute;
+            vignette.style.left = 0; vignette.style.right = 0; vignette.style.top = 0; vignette.style.bottom = 0;
+            vignette.style.backgroundImage = new StyleBackground(VignetteTexture());
+            vignette.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
+            vignette.style.unityBackgroundImageTintColor = new Color(0.75f, 0.05f, 0.03f, 0);
+            vignette.style.display = DisplayStyle.None;
+            root.Add(vignette);
+
             var top = Box(root, 24, 24, null, null);
+            zone = Text(top, 22); zone.style.color = new Color(1f, 0.96f, 0.86f);
+            plate = Text(top, 14); plate.style.color = new Color(Ink.r, Ink.g, Ink.b, 0.7f); plate.style.marginBottom = 6;
             clock = Text(top, 15); clock.style.color = new Color(Ink.r, Ink.g, Ink.b, 0.75f);
             info = Text(top, 22);
             airBar = Bar(top, out airFill, out airLabel);
@@ -56,6 +68,17 @@ namespace Pecio.Core
             toasts.style.alignItems = Align.Center;
             root.Add(toasts);
 
+            portTag = new Label { pickingMode = PickingMode.Ignore };
+            portTag.style.position = Position.Absolute;
+            portTag.style.backgroundColor = new Color(0.94f, 0.83f, 0.57f);
+            portTag.style.color = new Color(0.16f, 0.1f, 0.03f);
+            portTag.style.fontSize = 14; portTag.style.unityFontStyleAndWeight = FontStyle.Bold;
+            portTag.style.paddingLeft = portTag.style.paddingRight = 10; portTag.style.paddingTop = portTag.style.paddingBottom = 4;
+            portTag.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
+            portTag.style.display = DisplayStyle.None;
+            SetRadius(portTag, 999);
+            root.Add(portTag);
+
             var promptRow = new VisualElement { pickingMode = PickingMode.Ignore };
             promptRow.style.position = Position.Absolute; promptRow.style.left = 0; promptRow.style.right = 0; promptRow.style.bottom = 96;
             promptRow.style.alignItems = Align.Center;
@@ -76,8 +99,8 @@ namespace Pecio.Core
         void SetHelp(bool withSonar)
         {
             sonarHelp = withSonar;
-            help.text = "WASD / flechas: navegar · Shift: ráfaga · Espacio: bucear / subir · E: coger, excavar, atracar · Tab o I: maletín" + (withSonar ? " · Q: sonar" : "") + "\n" +
-                        "Clic: ir allí (doble: con ráfaga) · Z / X: girar la cámara · C: carta · Rueda: zoom · Botón derecho: orbitar";
+            help.text = "WASD / flechas: navegar · Shift: ráfaga · Espacio: bucear / subir · E: coger, excavar, atracar · Tab o I: maletín · M: carta" + (withSonar ? " · Q: sonar" : "") + "\n" +
+                        "Clic: ir allí (doble: con ráfaga) · J: bitácora · Z / X: girar la cámara · C: vista cenital · Rueda: zoom · Botón derecho: orbitar";
         }
 
         // ---------------------------------------------------------------- recibo final (index.html: #win)
@@ -129,6 +152,8 @@ namespace Pecio.Core
         public void Show(DiveGame g)
         {
             var d = g.Diver; var b = g.Boat; var e = g.Expedition;
+            zone.text = Zones.Name(e.Zones.Current == "" ? Zones.At(b.X, b.Z) : e.Zones.Current);
+            plate.text = Zones.Plate(b.X, b.Z);
             clock.text = e.Clock.Text + (e.Clock.IsNight ? " · noche" : "");
             if (d.InWater)
             {
@@ -144,8 +169,7 @@ namespace Pecio.Core
             {
                 double depth = Seabed.DepthAt(b.X, b.Z);
                 string where = g.AtPort ? "En Puerto Albor" : depth >= DiverSim.MinDiveDepth ? $"Fondo {Num(depth)} m" : "Poco fondo";
-                string lonja = !g.AtPort && e.Grid.Items.Count > 0 ? $" · Lonja a {Expedition.DistanceToDock(b):0} m" : "";
-                info.text = $"{where} · {Num(System.Math.Abs(b.V))} m/s{lonja}";
+                info.text = $"{where} · {Num(System.Math.Abs(b.V))} m/s";
                 airBar.style.display = DisplayStyle.None; gustBar.style.display = DisplayStyle.Flex;
                 gustFill.style.width = Length.Percent((float)b.Gust * 100);
                 gustFill.style.backgroundColor = b.Tired ? new Color(0.6f, 0.55f, 0.5f) : Gust;
@@ -172,6 +196,49 @@ namespace Pecio.Core
             float now = Time.unscaledTime;
             for (int i = live.Count - 1; i >= 0; i--)
                 if (now > live[i].until) { live[i].el.RemoveFromHierarchy(); live.RemoveAt(i); }
+        }
+
+        VisualElement vignette;
+        static Texture2D vignetteTex;
+
+        /// <summary>Transparente en el centro y opaca en los bordes.</summary>
+        static Texture2D VignetteTexture()
+        {
+            if (vignetteTex != null) return vignetteTex;
+            const int n = 128;
+            vignetteTex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Viñeta" };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2 - 1, v = (y + 0.5f) / n * 2 - 1;
+                    float d = Mathf.Sqrt(u * u + v * v) / 1.4142f;
+                    float a = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 1f, d));
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+                }
+            vignetteTex.SetPixels32(px);
+            vignetteTex.Apply();
+            return vignetteTex;
+        }
+
+        /// <summary>Cuánto rojo en los bordes: 0 nada, 1 la serpiente encima (o el aire acabándose).</summary>
+        public void SetDanger(double danger)
+        {
+            if (vignette == null) return;
+            float a = Mathf.Clamp01((float)danger) * 0.85f;
+            vignette.style.display = a > 0.01f ? DisplayStyle.Flex : DisplayStyle.None;
+            vignette.style.unityBackgroundImageTintColor = new Color(0.75f, 0.05f, 0.03f, a);
+        }
+
+        /// <summary>La etiqueta de la Lonja sobre un punto de la escena (o null para esconderla).</summary>
+        public void SetPortTag(Vector3? world, UnityEngine.Camera cam, string text)
+        {
+            if (portTag == null) return;
+            bool show = world != null && cam != null && root.panel != null;
+            portTag.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return;
+            var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, world.Value, cam);
+            portTag.style.left = p.x; portTag.style.top = p.y; portTag.text = text;
         }
 
         /// <summary>Un aviso que se va solo.</summary>

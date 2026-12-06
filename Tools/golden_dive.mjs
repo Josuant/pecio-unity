@@ -20,19 +20,23 @@ function extract(name) {
   for (; i < mainSrc.length; i++) { if (mainSrc[i] === '{') depth++; else if (mainSrc[i] === '}' && --depth === 0) break; }
   return mainSrc.slice(start, i + 1);
 }
-const FUNCS = ['camBasis', 'updateBoat', 'updateDiver', 'diveToggle', 'forcedAscent'];
+const FUNCS = ['camBasis', 'updateBoat', 'updateDiver', 'diveToggle', 'forcedAscent', 'updateCamera'];
 const body = `
   let T = 0; const curZone = ''; const updateHUD = () => {};
   const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+  let baseY = -7, baseT = -7, baseClock = 0; const CEN = new THREE.Vector3(B.x, 0, B.z);
   ${FUNCS.map(extract).join('\n')}
-  return { setT: (v) => { T = v; }, ${FUNCS.join(', ')} };`;
+  return { setT: (v) => { T = v; }, cam: () => ({ CEN, baseY, baseT }), ${FUNCS.join(', ')} };`;
+// lo que updateCamera mueve y que es solo dibujo (agua, posproceso, paredes, zócalo, luces): acepta cualquier cosa
+const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, set: () => true });
 
 function world({ cargoKg = 0, ups = {} } = {}) {
   // lo que la vista guarda en main.js; aquí, lo mínimo para que el código corra igual
   const S = ST.S; S.mode = 'play'; Object.assign(S.ups, { case: 0, hose: 0, air: 0, sonar: 0, sail: 0 }, ups); S.stats.dives = 0;
   const B = { x: W.START.x, z: W.START.z, ang: W.START.ang, v: 0, y: 0, roll: 0, pitch: 0, bump: 0, wake: 0, gust: 1, gustCd: 0, boost: 0, tired: false, spray: 0 };
   const D = { st: 'boat', x: 0, y: 0, z: 0, air: 45, walk: 0, last: [], vx: 0, vz: 0, bub: 0, bite: 0 };
-  const camS = { az: Math.PI / 4 };
+  const camS = { cut: 0, deep: 1, dz: 1, az: Math.PI / 4, azT: Math.PI / 4, el: 0.74, elT: 0.74, zoom: 1, zoomT: 1, cen: false, photo: false };
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 20, 260);
   const K = {}; let input = { x: 0, y: 0 };
   // casco: g (posición y rumbo) → body (cabeceo y balanceo) → davit, como en models.js
   const g = new THREE.Group(), hull = new THREE.Group(), davit = new THREE.Object3D(); g.add(hull); hull.add(davit);
@@ -52,14 +56,17 @@ function world({ cargoKg = 0, ups = {} } = {}) {
     toast: (m) => events.push('toast:' + m),
     WI: [], pickup: (it) => events.push('pickup:' + it.id), dig: null, Inv: { items: [] },
     spawnItem: () => {}, itemName: (it) => it.id,
+    cam, aspect: 16 / 9, HALF: W.HALF, WIN: W.WIN, holeR: W.holeR, smooth: W.smooth, KEYOFF: new THREE.Vector3(-36, 64, 26),
+    water: any, post: any, renderer: any, setClip: any, walls: any, plinth: any, trim: any, floor: any, floorU: any, plaque: any, key: any, rim: any, dust: any,
   };
   const names = Object.keys(env);
   const fns = new Function(...names, body)(...names.map((n) => env[n]));
-  return { S, B, D, camS, diver, fns, events, setInput: (x, y, shift = false) => { input = { x, y }; K.ShiftLeft = shift; } };
+  return { S, B, D, camS, cam, diver, fns, events, setInput: (x, y, shift = false) => { input = { x, y }; K.ShiftLeft = shift; } };
 }
 
 const r = (v) => +v.toPrecision(15);
 const boatState = (B) => ({ x: r(B.x), z: r(B.z), ang: r(B.ang), v: r(B.v), y: r(B.y), roll: r(B.roll), pitch: r(B.pitch), bump: r(B.bump), gust: r(B.gust), gustCd: r(B.gustCd), boost: r(B.boost), tired: !!B.tired, goto: !!B.goto });
+const camState = (w) => { const c = w.camS, k = w.fns.cam(); return { az: r(c.az), el: r(c.el), zoom: r(c.zoom), cut: r(c.cut), dz: r(c.dz), deep: r(c.deep), cenX: r(k.CEN.x), cenZ: r(k.CEN.z), baseY: r(k.baseY), baseT: r(k.baseT), px: r(w.cam.position.x), py: r(w.cam.position.y), pz: r(w.cam.position.z), half: r(w.cam.top) }; };
 const diverState = (D, diver) => ({ st: D.st, x: r(D.x), y: r(D.y), z: r(D.z), air: r(D.air), walk: r(D.walk), yaw: r(diver.g.rotation.y), warned: !!D.warned, goto: !!D.goto });
 
 // Un guion: tramos de [segundos, x, y, shift] o acciones ('dive', {goto}). dt fijo de 1/60, y algún tramo a 0,05.
@@ -67,16 +74,19 @@ function run(name, script, opts = {}) {
   const w = world(opts); const frames = []; let T = 0, f = 0;
   const step = (dt) => {
     T += dt; w.fns.setT(T); w.events.length = 0;
-    w.fns.updateBoat(dt); w.fns.updateDiver(dt);
+    w.fns.updateBoat(dt); w.fns.updateDiver(dt); w.fns.updateCamera(dt);
     f++;
-    if (f % 10 === 0 || w.events.length) frames.push({ f, t: r(T), boat: boatState(w.B), diver: diverState(w.D, w.diver), events: [...w.events] });
+    if (f % 10 === 0 || w.events.length) frames.push({ f, t: r(T), boat: boatState(w.B), diver: diverState(w.D, w.diver), camera: camState(w), events: [...w.events] });
   };
   const steps = [];
   for (const s of script) {
     if (s.dive) { w.events.length = 0; w.fns.diveToggle(); steps.push({ atFrame: f, action: 'dive', events: [...w.events], diver: diverState(w.D, w.diver) }); continue; }
     if (s.boatGoto) { w.B.goto = { ...s.boatGoto }; steps.push({ atFrame: f, action: 'boatGoto', ...s.boatGoto }); continue; }
     if (s.diverGoto) { const D = w.D; w.D.goto = { x: s.diverGoto.x, z: s.diverGoto.z, it: null, t: Math.hypot(s.diverGoto.x - D.x, s.diverGoto.z - D.z) / 1.6 + 1.5 }; steps.push({ atFrame: f, action: 'diverGoto', ...s.diverGoto }); continue; }
-    if (s.camAz !== undefined) { w.camS.az = s.camAz; steps.push({ atFrame: f, action: 'camAz', az: s.camAz }); continue; }
+    if (s.camRotate) { w.camS.azT += s.camRotate * Math.PI / 2; steps.push({ atFrame: f, action: 'camRotate', dir: s.camRotate }); continue; }
+    if (s.camView) { w.camS.cen = !w.camS.cen; w.camS.elT = w.camS.cen ? 1.45 : 0.74; steps.push({ atFrame: f, action: 'camView' }); continue; }
+    if (s.camWheel) { w.camS.zoomT = W.clamp(w.camS.zoomT * (s.camWheel > 0 ? 0.9 : 1.1), 0.7, 1.9); steps.push({ atFrame: f, action: 'camWheel', deltaY: s.camWheel }); continue; }
+    if (s.camAz !== undefined) { w.camS.az = w.camS.azT = s.camAz; steps.push({ atFrame: f, action: 'camAz', az: s.camAz }); continue; }
     if (s.teleport) { Object.assign(w.B, s.teleport); steps.push({ atFrame: f, action: 'teleport', ...s.teleport }); continue; }
     const [secs, x, y, shift = false, dt = 1 / 60] = s.hold;
     w.setInput(x, y, shift);
@@ -105,6 +115,9 @@ runs.push(run('manguera corta', [deep, { hold: [0.5, 0, 0] }, { dive: true }, { 
 runs.push(run('manguera larga y bomba', [deep, { hold: [0.5, 0, 0] }, { dive: true }, { hold: [2.5, 0, 0] }, { hold: [8, 0, 1] }], { ups: { hose: 2, air: 1 }, cargoKg: 6 }));
 runs.push(run('sin aire', [deep, { hold: [0.5, 0, 0] }, { dive: true }, { hold: [3, 0, 0] }, { hold: [40, 0.3, 1, false, 0.05] }, { hold: [8, 0, 0] }]));
 runs.push(run('Pozo Azul, hondo', [{ teleport: { x: 78, z: 2, ang: 0, v: 0 } }, { hold: [0.5, 0, 0] }, { dive: true }, { hold: [14, 0, 0] }, { hold: [30, 0, 0, false, 0.05] }]));
+// cámara
+runs.push(run('cámara: girar, carta y zoom', [{ hold: [2, 0, 1] }, { camRotate: 1 }, { hold: [2, 0.4, 1, true] }, { camView: true }, { hold: [2, 0, 1] }, { camWheel: -1 }, { camWheel: -1 }, { hold: [1.5, 0, 0] }, { camView: true }, { camRotate: -1 }, { camRotate: -1 }, { camWheel: 1 }, { hold: [2, 0, 0, false, 0.05] }]));
+runs.push(run('cámara: recorrido largo y hondo', [{ boatGoto: { x: 60, z: 2, fast: true } }, { hold: [25, 0, 0, false, 0.05] }, { teleport: { x: 70, z: 8, ang: 1.2, v: 0 } }, { hold: [3, 0, 0] }]));
 runs.push(run('destino del buzo', [deep, { hold: [0.5, 0, 0] }, { dive: true }, { hold: [2.5, 0, 0] }, { diverGoto: { x: -33, z: -22 } }, { hold: [4, 0, 0] }, { diverGoto: { x: -45, z: -24 } }, { hold: [8, 0, 0] }]));
 
 // relieve y olas: puntos repartidos por todo el mapa y por los sitios especiales

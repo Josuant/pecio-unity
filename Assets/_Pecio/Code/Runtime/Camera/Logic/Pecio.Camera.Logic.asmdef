@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.Camera.Logic",
+  "rootNamespace": "Pecio.Camera.Logic",
+  "references": ["Pecio.World.Logic"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

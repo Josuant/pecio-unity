@@ -8,6 +8,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pecio.Boat.Logic;
+using Pecio.Camera.Logic;
 using Pecio.Diver.Logic;
 using Pecio.World.Logic;
 
@@ -90,7 +91,8 @@ namespace Pecio.Tests
 
             var boat = BoatSim.AtStart();
             var diver = new DiverSim();
-            double camAz = Math.PI / 4, t = 0;
+            var cam = new CameraSim(boat.X, boat.Z);
+            double t = 0;
             int f = 0;
             var frames = run["frames"].ToDictionary(x => (int)x["f"]);
             int compared = 0;
@@ -121,7 +123,16 @@ namespace Pecio.Tests
                         break;
                     }
                     case "camAz":
-                        camAz = (double)s["az"];
+                        cam.Az = cam.AzT = (double)s["az"];
+                        break;
+                    case "camRotate":
+                        cam.Rotate((int)s["dir"]);
+                        break;
+                    case "camView":
+                        cam.ToggleView();
+                        break;
+                    case "camWheel":
+                        cam.Wheel((double)s["deltaY"]);
                         break;
                     case "teleport":
                         if (s["x"] != null) boat.X = (double)s["x"];
@@ -138,7 +149,12 @@ namespace Pecio.Tests
                         {
                             t += dt;
                             var be = boat.Step(dt, t, bin, new BoatContext { DiverAboard = diver.State == DiverState.Boat, CargoKg = cargo, SailMultiplier = sail });
-                            var de = diver.Step(dt, t, din, camAz, boat, hose, cargo);
+                            var de = diver.Step(dt, t, din, cam.Az, boat, hose, cargo);
+                            cam.Step(dt, new CameraFocus
+                            {
+                                BoatX = boat.X, BoatZ = boat.Z, BoatAng = boat.Ang, BoatV = boat.V, BoatBoost = boat.Boost,
+                                DiverInWater = diver.InWater, DiverX = diver.X, DiverZ = diver.Z,
+                            });
                             f++;
                             if (!frames.TryGetValue(f, out var fr))
                             {
@@ -148,6 +164,7 @@ namespace Pecio.Tests
                             string at = $"fotograma {f}";
                             AssertBoat(fr["boat"], boat, at);
                             AssertDiver(fr["diver"], diver, at);
+                            AssertCamera(fr["camera"], cam, at);
                             var jsEv = fr["events"].Select(e => Map((string)e)).Where(e => e != null).OrderBy(e => e, StringComparer.Ordinal).ToList();
                             Assert.That(Mapped(be, de), Is.EqualTo(jsEv), $"{run["name"]}: eventos en el {at}");
                             compared++;
@@ -166,6 +183,15 @@ namespace Pecio.Tests
             N("bump", s.Bump); N("gust", s.Gust); N("gustCd", s.GustCd); N("boost", s.Boost);
             Assert.That(s.Tired, Is.EqualTo((bool)b["tired"]), $"barca.tired en el {at}");
             Assert.That(s.Target != null, Is.EqualTo((bool)b["goto"]), $"barca.goto en el {at}");
+        }
+
+        static void AssertCamera(JToken c, CameraSim s, string at)
+        {
+            void N(string k, double v) => Assert.That(v, Is.EqualTo((double)c[k]).Within(Tol), $"cámara.{k} en el {at}");
+            N("az", s.Az); N("el", s.El); N("zoom", s.Zoom); N("cut", s.Cut); N("dz", s.Dz); N("deep", s.Deep);
+            N("cenX", s.CenX); N("cenZ", s.CenZ); N("baseY", s.BaseY); N("baseT", s.BaseT);
+            var p = s.Position; N("px", p.X); N("py", p.Y); N("pz", p.Z);
+            N("half", s.HalfHeight(16.0 / 9));
         }
 
         static void AssertDiver(JToken d, DiverSim s, string at)

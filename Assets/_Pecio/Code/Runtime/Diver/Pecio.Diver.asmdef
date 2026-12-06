@@ -1,0 +1,6 @@
+{
+  "name": "Pecio.Diver",
+  "rootNamespace": "Pecio.Diver",
+  "references": ["Pecio.World", "Pecio.World.Logic", "Pecio.Boat.Logic", "Pecio.Diver.Logic"],
+  "autoReferenced": true
+}

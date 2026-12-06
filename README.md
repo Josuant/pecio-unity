@@ -6,6 +6,7 @@ Juego de buceo en busca de tesoros, con vista isométrica de diorama en corte. E
 - `Assets/_Pecio/Data/Json/`: datos exportados del prototipo.
 - `Assets/_Pecio/Code/`: código C#. La lógica del maletín y la Lonja está explicada en `Docs/Codigo_maletin.md`.
 - `Docs/`: la bitácora de insumos y las notas técnicas.
+- `Reference/PrototipoWeb/`: el código del prototipo web en three.js (solo referencia, fuera de `Assets/`). Su `README.md` dice qué hay en cada archivo y a qué parte de Unity corresponde.
 - `Tools/`: el exportador del prototipo, los casos de referencia, la bitácora y las pruebas fuera de Unity.
 
 Para correr las pruebas sin Unity:

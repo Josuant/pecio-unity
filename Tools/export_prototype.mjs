@@ -1,11 +1,12 @@
 // Exporta los datos del prototipo web (three.js) a JSON para importarlos en Unity.
 // Uso: node tools/export_prototype.mjs <ruta-al-prototipo> <carpeta-de-salida>
-import fs from 'fs'; import path from 'path';
-const [, , SRC = '/home/user/pecio', OUT = 'Assets/_Pecio/Data/Json'] = process.argv;
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+const mod = (...p) => import(pathToFileURL(path.resolve(...p)).href); // funciona en Windows y con rutas relativas
+const [, , SRC = 'Reference/PrototipoWeb', OUT = 'Assets/_Pecio/Data/Json'] = process.argv;
 globalThis.document = { querySelector: () => null }; globalThis.addEventListener = () => {};
-const items = await import(path.join(SRC, 'js/items.js'));
-const state = await import(path.join(SRC, 'js/state.js'));
-const world = await import(path.join(SRC, 'js/world.js'));
+const items = await mod(SRC, 'js/items.js');
+const state = await mod(SRC, 'js/state.js');
+const world = await mod(SRC, 'js/world.js');
 const mainSrc = fs.readFileSync(path.join(SRC, 'js/main.js'), 'utf8');
 const itemsSrc = fs.readFileSync(path.join(SRC, 'js/items.js'), 'utf8');
 fs.mkdirSync(OUT, { recursive: true });

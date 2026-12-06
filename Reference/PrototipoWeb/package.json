@@ -1,0 +1,9 @@
+{
+  "name": "pecio-prototipo-web",
+  "private": true,
+  "type": "module",
+  "description": "Solo para las herramientas de Tools/ (exportador y casos de referencia), que importan los módulos del prototipo con Node.",
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}

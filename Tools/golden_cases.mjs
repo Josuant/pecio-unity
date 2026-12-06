@@ -1,10 +1,11 @@
 // Genera casos de referencia con la lógica del prototipo (items.js) para que las pruebas de C# den
 // exactamente los mismos números. Uso: node Tools/golden_cases.mjs <ruta-al-prototipo> <archivo-de-salida>
-import fs from 'fs'; import path from 'path';
-const [, , SRC = '/home/user/pecio', OUT = 'Assets/_Pecio/Code/Tests/EditMode/Golden/golden_case.json'] = process.argv;
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+const mod = (...p) => import(pathToFileURL(path.resolve(...p)).href); // funciona en Windows y con rutas relativas
+const [, , SRC = 'Reference/PrototipoWeb', OUT = 'Assets/_Pecio/Code/Tests/EditMode/Golden/golden_case.json'] = process.argv;
 globalThis.document = { querySelector: () => null }; globalThis.addEventListener = () => {};
-const I = await import(path.join(SRC, 'js/items.js'));
-const { S } = await import(path.join(SRC, 'js/state.js'));
+const I = await mod(SRC, 'js/items.js');
+const { S } = await mod(SRC, 'js/state.js');
 
 const CAT = { oro: 'GoldSilver', gemas: 'GemsPearls', arte: 'ArtAntiques', basura: 'Junk' };
 const spec = (id, ex = {}) => ({ id, count: ex.count || 0, gems: ex.g || [], parts: ex.parts || [] });

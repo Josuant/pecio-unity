@@ -63,7 +63,6 @@ namespace Pecio.Editor
             var mHose = Mat("M_Hose_Placeholder", Hex("#d9a441"), smoothness: 0.3f);
             var mTreasure = Mat("M_Treasure_Placeholder", Color.white, smoothness: 0.55f, metallic: 0.2f);
             var mMound = Mat("M_Mound_Placeholder", Hex("#dccb9e"), smoothness: 0f);
-            var mStone = Mat("M_Stone_Placeholder", Hex("#9a968c"), smoothness: 0.1f);
             var mGlint = Mat("M_Glint_Placeholder", new Color(1f, 0.85f, 0.56f, 1f), smoothness: 0, unlitAdditive: true);
             var panel = Load<PanelSettings>(Root + "UI/PanelSettings_Pecio.asset");
             var data = Load<PecioJsonData>(Root + "Data/PecioJsonData.asset");
@@ -159,7 +158,6 @@ namespace Pecio.Editor
             Set(treasures, "itemMaterial", mTreasure);
             Set(treasures, "moundMaterial", mMound);
             Set(treasures, "glintMaterial", mGlint);
-            Set(treasures, "stoneMaterial", mStone);
 
             var bottles = new GameObject("Botellas a la deriva").AddComponent<BottleView>();
             Set(bottles, "material", mTreasure);
@@ -174,9 +172,12 @@ namespace Pecio.Editor
             var effects = new GameObject("Efectos").AddComponent<EffectsView>();
             Set(effects, "material", mGlint);
 
-            // el faro de Puerto Albor (world.js: faro, linterna y haz)
+            // el decorado: el arrecife del fondo, Puerto Albor, las columnas, el Coloso y el pecio (world.js: buildScatter, buildDecor)
+            var decor = new GameObject("Decorado").AddComponent<DecorView>();
+            Set(decor, "material", ShaderMat("M_Decor", "Pecio/Decor", m => m.enableInstancing = true));
+
+            // la luz del faro de Puerto Albor (world.js: linterna y haz; la torre va con el decorado)
             var lighthouse = new GameObject("Faro de Puerto Albor").AddComponent<LighthouseView>();
-            Set(lighthouse, "material", ShaderMat("M_Faro", "Universal Render Pipeline/Lit", m => m.SetFloat("_Smoothness", 0.2f)));
             Set(lighthouse, "lampMaterial", ShaderMat("M_Faro_Linterna", "Universal Render Pipeline/Lit", m =>
             {
                 m.SetColor("_BaseColor", Hex("#fff2c4"));
@@ -238,6 +239,7 @@ namespace Pecio.Editor
             Set(dive, "studio", studio);
             Set(dive, "plaque", plaque);
             Set(dive, "lighthouse", lighthouse);
+            Set(dive, "decor", decor);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

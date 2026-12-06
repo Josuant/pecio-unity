@@ -18,7 +18,6 @@ namespace Pecio.Treasure
         [SerializeField] Material moundMaterial;
         [Tooltip("Sin luz y aditivo: el destello.")]
         [SerializeField] Material glintMaterial;
-        [SerializeField] Material stoneMaterial;
 
         sealed class Entry
         {
@@ -63,16 +62,6 @@ namespace Pecio.Treasure
             model.SetParent(root, false);
             model.localScale = Vector3.one * (float)(it.Scale / TreasureField.DefaultScale);
             BuildModel(it.Id, model);
-
-            // en la mano del Coloso, que todavía no está en escena: un pedestal provisional hasta el fondo
-            float floor = (float)Seabed.HeightAt(it.X, it.Z);
-            if (it.Y - floor > 0.5f)
-            {
-                var stone = Part(PrimitiveType.Cube, "Pedestal provisional", root, stoneMaterial, Color.white);
-                float h = (float)it.Y - floor;
-                stone.localPosition = new Vector3(0, -h / 2, 0);
-                stone.localScale = new Vector3(0.9f, h, 0.9f);
-            }
 
             var mound = Part(PrimitiveType.Sphere, "Montículo", root, moundMaterial, Color.white);
             mound.localScale = new Vector3(1.4f, 0.42f, 1.4f);

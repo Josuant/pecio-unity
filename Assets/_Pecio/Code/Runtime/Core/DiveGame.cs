@@ -46,6 +46,8 @@ namespace Pecio.Core
         [SerializeField] PlaqueView plaque;
         [Tooltip("El faro de Puerto Albor: su linterna y el haz que gira de noche.")]
         [SerializeField] LighthouseView lighthouse;
+        [Tooltip("El decorado del mundo: arrecife, puerto, columnas, Coloso y pecio.")]
+        [SerializeField] DecorView decor;
         [Tooltip("Cortar el mundo en el bloque del diorama, como la vitrina del prototipo.")]
         [SerializeField] bool clipToVitrina = true;
         [SerializeField] ChartView chartView;
@@ -276,6 +278,7 @@ namespace Pecio.Core
             }
             buoyView?.Tick(Time, Expedition.MapRevealed, Cam.CenX, Cam.CenZ);
             if (lighthouse != null) lighthouse.Tick(Time, light.Night, Cam.CenX, Cam.CenZ);
+            if (decor != null) decor.Tick(Cam.CenX, Cam.CenZ, clipToVitrina);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
             hud?.Show(this);
         }

@@ -7,8 +7,8 @@ namespace Pecio.World.Logic
 {
     public static class Lighthouse
     {
-        /// <summary>Al lado del puerto: PORT + (3,2, 3,6).</summary>
-        public static readonly double X = Geography.Port.X + 3.2, Z = Geography.Port.Z + 3.6;
+        /// <summary>Al lado del puerto: el centro de la isla del puerto (PORT, no el sitio «port») + (3,2, 3,6).</summary>
+        public static readonly double X = Geography.PortCenter.X + 3.2, Z = Geography.PortCenter.Z + 3.6;
 
         /// <summary>Pie de la torre (un poco hundido en la isla).</summary>
         public static double BaseY => Seabed.HeightAt(X, Z) - 0.1;

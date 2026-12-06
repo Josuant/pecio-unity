@@ -47,8 +47,8 @@ namespace Pecio.Tests
         [Test]
         public void FaroDePuertoAlbor()
         {
-            Assert.That(Lighthouse.X, Is.EqualTo(7.2).Within(1e-9));
-            Assert.That(Lighthouse.Z, Is.EqualTo(9.6).Within(1e-9));
+            Assert.That(Lighthouse.X, Is.EqualTo(13.2).Within(1e-9));
+            Assert.That(Lighthouse.Z, Is.EqualTo(15.6).Within(1e-9));
             Assert.That(Lighthouse.BaseY, Is.GreaterThan(0), "en tierra, en la isla del puerto");
             Assert.That(Zones.At(Lighthouse.X, Lighthouse.Z), Is.EqualTo("port"));
             Assert.That(Lighthouse.BeamOpacity(0), Is.EqualTo(0), "de día no hay haz");

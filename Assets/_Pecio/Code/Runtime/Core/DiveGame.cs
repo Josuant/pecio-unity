@@ -3,6 +3,8 @@
 // el reloj del día, las botellas y el sonar, abre el maletín (o la Lonja en el puerto) y traduce los eventos a
 // avisos del HUD. Al saldar la deuda enseña el recibo final.
 using System;
+using Pecio.Audio;
+using Pecio.Audio.Logic;
 using Pecio.Boat;
 using Pecio.Boat.Logic;
 using Pecio.Camera;
@@ -36,6 +38,7 @@ namespace Pecio.Core
         [SerializeField] DayLightView dayLight;
         [SerializeField] CreaturesView creaturesView;
         [SerializeField] EffectsView effectsView;
+        [SerializeField] AudioDirector sound;
         [SerializeField] ChartView chartView;
         [SerializeField] LogbookView logbookView;
         [SerializeField] DiveHud hud;
@@ -99,7 +102,7 @@ namespace Pecio.Core
             };
             Case.DroppedToWorld += it => Expedition.DropToWorld(it, Diver, Boat);
             Case.Discovered += it => Expedition.Found.Add(it.Id);
-            Case.FlagEarned += f => hud?.Toast(Expedition.EarnFlag(f), ToastTone.Gold);
+            Case.FlagEarned += f => { var msg = Expedition.EarnFlag(f); if (msg != null) { hud?.Toast(msg, ToastTone.Gold); Sound(Sfx.Bell); } };
             Case.UpgradeBought += OnUpgrade;
             Case.NoteRead += i => Expedition.NotesRead.Add(i);
             Case.DebtSettled += () => winAt = UnityEngine.Time.unscaledTime + 0.5f; // bus.win, medio segundo después
@@ -114,11 +117,13 @@ namespace Pecio.Core
             if (caseView != null)
             {
                 caseView.Bind(Case, i => i >= 0 && i < notes.Length ? notes[i] : null, marketRandom);
+                caseView.Sfx += s => { var m = CaseSound(s); if (m.HasValue) Sound(m.Value); };
                 caseView.Closed += () => { caseClosedFrame = UnityEngine.Time.frameCount; Expedition.Tel.Log("case_close"); };
             }
             treasureView?.Bind(Expedition.Field, catalog);
             bottleView?.Bind(Expedition.Bottles);
             chartView?.Bind(Expedition.Chart);
+            if (chartView != null) chartView.PinChanged += () => Sound(Sfx.Click);
             if (logbookView != null)
             {
                 logbookView.ReportRequested += ShowReport;
@@ -157,6 +162,7 @@ namespace Pecio.Core
         void Start()
         {
             Expedition.Tel.Log("start");
+            Sound(Sfx.Bell);
             hud?.Toast("Puerto Albor. WASD o flechas para navegar, Shift para la ráfaga, Espacio para bucear.");
             hud?.Toast($"El astillero Medusa espera {CaseSession.Gold(Expedition.Purse.Debt)} doblones. Busca destellos en el fondo y vende en la Lonja.");
         }
@@ -226,6 +232,14 @@ namespace Pecio.Core
             treasureView?.TickSonar(Time, Expedition.SonarX, Expedition.SonarZ, Expedition.SonarAge, Expedition.SonarRingSeconds);
             bottleView?.Tick(Time, Cam.CenX, Cam.CenZ);
             Fx.Step(dt, Boat, Diver, !Paused);
+            if (Fx.BubbleSound) Sound(Sfx.Bubble);
+            if (sound != null)
+            {
+                sound.Wind(Paused ? 0 : Boat.Boost);
+                sound.Under(Diver.InWater);
+                sound.SetMood(new Mood { Under = Diver.InWater, Depth = Diver.InWater ? -Diver.Y : 0, Night = Expedition.Clock.IsNight });
+            }
+            if (Input.GetKeyDown(KeyCode.N) && sound != null) hud?.Toast(sound.ToggleMute() ? "Sonido apagado (N)" : "Sonido encendido (N)");
             effectsView?.Tick(Fx, Diver, Time, Cam.CenX, Cam.CenZ, cameraView.Camera, Diver.Air < Diver.AirMax * 0.25);
             creaturesView?.Tick(Expedition.Serpent, Expedition.Fish, Expedition.Birds, Expedition.Time, Cam.CenX, Cam.CenZ, light.Night);
             chartView?.Tick(new ChartView.Frame
@@ -257,21 +271,43 @@ namespace Pecio.Core
             Announce(be, de);
             if ((de & DiverEvents.ReachedItem) != 0) Handle(Expedition.Reached(Diver.ReachedItem, Diver));
             if (CaseOpen) return;
-            Expedition.StepDig(dt, InteractHeld && !Cam.Photo, Diver);
+            if (Expedition.StepDig(dt, InteractHeld && !Cam.Photo, Diver) != null) Sound(Sfx.Pick);
+            else if (Expedition.Field.Digging != null && UnityEngine.Random.value < dt * 8) Sound(Sfx.Dig);
             var we = Expedition.StepWorld(dt, Boat, Diver, Cam.CenX, Cam.CenZ, marketRandom);
             var ce = Expedition.StepCreatures(dt, Diver);
             if (hud == null) return;
+            if (ce.Growl) Sound(Sfx.Growl);
+            if (ce.Bitten) Sound(Sfx.Bite);
             if (ce.Toast != null) hud.Toast(ce.Toast, ToastTone.Bad);
             if (we.NewDay) hud.Toast($"Amanece el día {Expedition.Clock.Day}. La Lonja tiene encargos nuevos.");
             if (we.BottleSighted) hud.Toast("Eso que flota y hace ondas es una botella: pasa por encima con la barca, sin bucear.", ToastTone.Gold);
-            if (we.Bottle != null) { Fx.Splash(we.Bottle.Bottle.X, we.Bottle.Bottle.Z); hud.Toast(we.Bottle.Toast, ToastTone.Gold); }
+            if (we.Bottle != null) { Sound(Sfx.Splash); Sound(we.Bottle.Treasure != null ? Sfx.Pick : Sfx.Coin); Fx.Splash(we.Bottle.Bottle.X, we.Bottle.Bottle.Z); hud.Toast(we.Bottle.Toast, ToastTone.Gold); }
             if (we.Discovered != null)
             {
                 hud.Toast($"Descubierto: {Zones.Name(we.Discovered)}", ToastTone.Gold);
+                Sound(Sfx.Bell);
                 if (we.Discovered == Geography.Hole.Id) holeHintAt = UnityEngine.Time.unscaledTime + 1.8f;
             }
-            if (we.PinReached) hud.Toast("Has llegado al rumbo que marcaste.");
+            if (we.PinReached) { hud.Toast("Has llegado al rumbo que marcaste."); Sound(Sfx.Bell); }
             if (holeHintAt > 0 && UnityEngine.Time.unscaledTime >= holeHintAt) { holeHintAt = -1; hud.Toast(ZoneTracker.HoleHint); }
+        }
+
+        void Sound(Sfx s) { if (sound != null) sound.Play(s); }
+
+        /// <summary>Los sonidos del maletín (items.js: bus.sfx).</summary>
+        static Sfx? CaseSound(CaseSfx s)
+        {
+            switch (s)
+            {
+                case CaseSfx.Click: return Sfx.Click;
+                case CaseSfx.Place: return Sfx.Place;
+                case CaseSfx.Combine: return Sfx.Combine;
+                case CaseSfx.Coin: return Sfx.Coin;
+                case CaseSfx.Sell: return Sfx.Sell;
+                case CaseSfx.Deny: return Sfx.Deny;
+                case CaseSfx.Upgrade: return Sfx.Upgrade;
+                default: return null;
+            }
         }
 
         /// <summary>P: modo foto (main.js: togglePhoto).</summary>
@@ -291,6 +327,7 @@ namespace Pecio.Core
             if (CaseOpen) caseView.Close();
             down = false; orbiting = false;
             var p = Expedition.Purse;
+            Sound(Sfx.Bell);
             hud?.ShowWin(Expedition.Clock.Day, Expedition.Dives, p.Sold, p.Earned);
         }
 
@@ -300,10 +337,15 @@ namespace Pecio.Core
         {
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleDive();
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2)) Handle(Expedition.Interact(Diver, Boat));
-            if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1)) hud?.Toast(Expedition.Sonar(Diver, Boat));
+            if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1))
+            {
+                var msg = Expedition.Sonar(Diver, Boat);
+                if (msg != null && Expedition.SonarAge == 0) Sound(Sfx.Ping);
+                hud?.Toast(msg);
+            }
             if (Input.GetKeyDown(KeyCode.P)) { TogglePhoto(); return; }
-            if ((Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.JoystickButton7)) && chartView != null) { down = false; orbiting = false; chartView.OpenFull(); Expedition.Tel.Log("map"); return; }
-            if ((Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H)) && logbookView != null) { down = false; orbiting = false; logbookView.Open(Logbook.Build(Expedition, notes)); return; }
+            if ((Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.JoystickButton7)) && chartView != null) { down = false; orbiting = false; chartView.OpenFull(); Expedition.Tel.Log("map"); Sound(Sfx.Click); return; }
+            if ((Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H)) && logbookView != null) { down = false; orbiting = false; logbookView.Open(Logbook.Build(Expedition, notes)); Sound(Sfx.Click); return; }
             if ((Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.JoystickButton6))
                 && UnityEngine.Time.frameCount > caseClosedFrame + 1)
                 OpenCase(Expedition.CaseOpensAsShop(Boat, Diver) ? CaseMode.Shop : CaseMode.View);
@@ -313,6 +355,7 @@ namespace Pecio.Core
             if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.JoystickButton3))
             {
                 Cam.ToggleView();
+                Sound(Sfx.Click);
                 hud?.Toast(Cam.Cen ? "Vista cenital: la carta náutica" : "Vista diorama");
             }
             float wheel = Input.mouseScrollDelta.y;
@@ -344,9 +387,10 @@ namespace Pecio.Core
         {
             switch (Diver.Toggle(Boat, AirMax))
             {
-                case DiveToggleResult.Started: Expedition.CountDive(Boat); break;
-                case DiveToggleResult.TooFast: hud?.Toast("Frena para echar el ancla."); break;
-                case DiveToggleResult.TooShallow: hud?.Toast("Aquí hay muy poco fondo para bucear."); break;
+                case DiveToggleResult.Started: Expedition.CountDive(Boat); Sound(Sfx.Splash); break;
+                case DiveToggleResult.Ascending: Sound(Sfx.Bubble); break;
+                case DiveToggleResult.TooFast: hud?.Toast("Frena para echar el ancla."); Sound(Sfx.Deny); break;
+                case DiveToggleResult.TooShallow: hud?.Toast("Aquí hay muy poco fondo para bucear."); Sound(Sfx.Deny); break;
             }
         }
 
@@ -355,11 +399,12 @@ namespace Pecio.Core
             switch (r)
             {
                 case InteractResult.PickedUp:
+                    Sound(Sfx.Pick);
                     var o = Expedition.LastPickup;
                     if (o.Stored) hud?.Toast(o.Toast, o.Gold ? ToastTone.Gold : ToastTone.Info);
                     else OpenCase(CaseMode.Pickup, o.Item);
                     break;
-                case InteractResult.OpenShop: OpenCase(CaseMode.Shop); break;
+                case InteractResult.OpenShop: OpenCase(CaseMode.Shop); Sound(Sfx.Bell); break;
                 case InteractResult.TooFastToDock: hud?.Toast("Frena para atracar."); break;
             }
         }
@@ -400,7 +445,9 @@ namespace Pecio.Core
 
         void Announce(BoatEvents be, DiverEvents de)
         {
-            if ((de & DiverEvents.Surfaced) != 0) Expedition.EndDive(Diver);
+            if ((de & DiverEvents.Surfaced) != 0) { Expedition.EndDive(Diver); Sound(Sfx.Splash); }
+            if ((be & BoatEvents.Grounded) != 0) Sound(Sfx.Bump);
+            if ((de & DiverEvents.AirAlarm) != 0) Sound(Sfx.Warn);
             if ((be & BoatEvents.GustStarted) != 0) Expedition.Tel.Log("gust");
             if (hud == null) return;
             if ((be & BoatEvents.Grounded) != 0) hud.Toast("¡Encallas! Da marcha atrás (S).");

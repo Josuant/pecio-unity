@@ -1,6 +1,6 @@
 {
   "name": "Pecio.Core",
   "rootNamespace": "Pecio.Core",
-  "references": ["Pecio.Data", "Pecio.Data.Unity", "Pecio.Inventory", "Pecio.Market", "Pecio.UI", "Pecio.UI.Logic", "Pecio.World", "Pecio.World.Logic", "Pecio.Boat", "Pecio.Boat.Logic", "Pecio.Diver", "Pecio.Diver.Logic", "Pecio.Camera", "Pecio.Camera.Logic", "Pecio.Treasure", "Pecio.Treasure.Logic", "Pecio.Core.Logic"],
+  "references": ["Pecio.Data", "Pecio.Data.Unity", "Pecio.Inventory", "Pecio.Market", "Pecio.UI", "Pecio.UI.Logic", "Pecio.World", "Pecio.World.Logic", "Pecio.Boat", "Pecio.Boat.Logic", "Pecio.Diver", "Pecio.Diver.Logic", "Pecio.Camera", "Pecio.Camera.Logic", "Pecio.Treasure", "Pecio.Treasure.Logic", "Pecio.Core.Logic", "Pecio.Audio", "Pecio.Audio.Logic"],
   "autoReferenced": true
 }

@@ -73,6 +73,7 @@ namespace Pecio.Editor
             cam.backgroundColor = new Color(0.11f, 0.14f, 0.17f);
             cam.orthographic = true;
             camGo.AddComponent<AudioListener>();
+            var sound = camGo.AddComponent<Pecio.Audio.AudioDirector>();
             var dioramaCam = camGo.AddComponent<DioramaCamera>();
 
             var seabed = new GameObject("Fondo", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
@@ -173,6 +174,7 @@ namespace Pecio.Editor
             Set(dive, "buoyView", buoys);
             Set(dive, "creaturesView", creatures);
             Set(dive, "effectsView", effects);
+            Set(dive, "sound", sound);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

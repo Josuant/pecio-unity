@@ -51,6 +51,8 @@ namespace Pecio.Core.Logic
 
         /// <summary>Dónde se tocó la pantalla para mandar a la barca o al buzo, y hace cuánto.</summary>
         public double TapX, TapY, TapZ, TapT = 9;
+        /// <summary>En el último Step salió una burbuja que suena (una de cada siete, más o menos).</summary>
+        public bool BubbleSound { get; private set; }
 
         public Effects(int seed = 9090) { rnd = new ProtoRandom(seed); }
 
@@ -74,6 +76,7 @@ namespace Pecio.Core.Logic
         public void Step(double dt, BoatSim b, DiverSim d, bool playing = true)
         {
             TapT += dt;
+            BubbleSound = false;
             wake -= dt; spray -= dt;
             if (playing)
             {
@@ -97,6 +100,7 @@ namespace Pecio.Core.Logic
                     {
                         bub = rnd.Range(0.08, 0.3);
                         Bubbles.Spawn(d.X + rnd.Range(-0.1, 0.1), d.Y + 0.95, d.Z + rnd.Range(-0.1, 0.1), rnd.Range(0.6, 1.4), 99);
+                        BubbleSound = rnd.Next() < 0.15;
                     }
                 }
             }

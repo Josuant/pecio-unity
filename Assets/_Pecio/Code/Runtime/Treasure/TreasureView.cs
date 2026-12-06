@@ -118,6 +118,10 @@ namespace Pecio.Treasure
             {
                 var it = kv.Key; var e = kv.Value;
                 bool inWin = System.Math.Abs(it.X - cenX) < Geography.Half - 0.3 && System.Math.Abs(it.Z - cenZ) < Geography.Half - 0.3;
+                // fuera de la vitrina no se ve (en el prototipo lo recortan los planos de fx.js)
+                bool inBlock = System.Math.Abs(it.X - cenX) < Geography.Half && System.Math.Abs(it.Z - cenZ) < Geography.Half;
+                bool rootOn = !it.Hidden && inBlock;
+                if (e.Root.gameObject.activeSelf != rootOn) e.Root.gameObject.SetActive(rootOn);
                 bool show = !it.Hidden && inWin;
                 if (e.Glint.gameObject.activeSelf != show) e.Glint.gameObject.SetActive(show);
                 if (!show) continue;

@@ -37,7 +37,7 @@ namespace Pecio.Editor
             // el agua de fx.js: el fondo con cáusticas y absorción, la superficie y los cortes de la vitrina
             var mSeabed = ShaderMat("M_Seabed_Agua", "Pecio/Ground");
             var mWater = ShaderMat("M_Water", "Pecio/Water");
-            var mEarthWall = ShaderMat("M_Vitrina_Tierra", "Pecio/Ground", m => { m.SetFloat("_VertexColors", 1); m.SetFloat("_Cull", 0); });
+            var mEarthWall = ShaderMat("M_Vitrina_Tierra", "Pecio/Ground", m => { m.SetFloat("_VertexColors", 1); m.SetFloat("_Cull", 0); m.SetFloat("_Underwater", 0); });
             var mWaterWall = ShaderMat("M_Vitrina_Agua", "Pecio/WaterWall");
             var mWood = Mat("M_Boat_Placeholder", Hex("#8a5a3a"), smoothness: 0.25f);
             var mCabin = Mat("M_BoatCabin_Placeholder", Hex("#efe6d6"), smoothness: 0.2f);
@@ -65,6 +65,14 @@ namespace Pecio.Editor
             sun.intensity = 1.3f;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.LookRotation(-new Vector3(-36, 64, -26));
+            // la luz de contra (main.js: rim, '#ffe2bf' 1,3, desde (+25, 30, −35) hacia (0, −5, 0)): alumbra las caras
+            // de los cortes que no ve el sol; sin sombras. Va en proporción a la lámpara (1,3 frente a ~4,5 en three).
+            var rim = new GameObject("Luz de contra").AddComponent<Light>();
+            rim.type = LightType.Directional;
+            rim.color = Hex("#ffe2bf");
+            rim.intensity = 0.4f;
+            rim.shadows = LightShadows.None;
+            rim.transform.rotation = Quaternion.LookRotation(new Vector3(-25, -35, -35));
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.8f);
             RenderSettings.ambientEquatorColor = new Color(0.45f, 0.5f, 0.52f);
@@ -73,7 +81,7 @@ namespace Pecio.Editor
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<UnityEngine.Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.11f, 0.14f, 0.17f);
+            cam.backgroundColor = Hex("#d9d1c4"); // la mesa del estudio (index.html: fondo #d9d1c4)
             cam.orthographic = true;
             camGo.AddComponent<AudioListener>();
             var sound = camGo.AddComponent<Pecio.Audio.AudioDirector>();
@@ -190,6 +198,7 @@ namespace Pecio.Editor
             Set(dive, "hud", hud);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
             Debug.Log($"[Pecio] Escena creada: {ScenePath}. Dale a Play.");
         }
 
@@ -207,7 +216,7 @@ namespace Pecio.Editor
         {
             string path = MatDir + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m != null) return m;
+            if (m != null) { setup?.Invoke(m); EditorUtility.SetDirty(m); return m; }
             var sh = Shader.Find(shader);
             if (sh == null) { Debug.LogError($"[Pecio] No encuentro el sombreador {shader}."); sh = Shader.Find("Universal Render Pipeline/Lit"); }
             m = new Material(sh) { name = name };

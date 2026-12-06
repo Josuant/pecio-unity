@@ -16,7 +16,7 @@
                 <ui:VisualElement name="gridArea" class="grid-area">
                     <ui:VisualElement name="grid" class="grid" focusable="true" />
                 </ui:VisualElement>
-                <ui:ScrollView name="infoPanel" class="info-panel">
+                <ui:ScrollView name="infoPanel" class="info-panel" mode="Vertical" horizontal-scroller-visibility="Hidden">
                     <ui:VisualElement name="infoItem">
                         <ui:VisualElement name="infoIcon" class="info-icon" />
                         <ui:Label name="infoName" class="info-name" />

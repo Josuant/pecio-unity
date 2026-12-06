@@ -22,6 +22,9 @@ namespace Pecio.Editor
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
+            // Primero la escena: NewScene descarga los objetos recién creados y dejaría vacías las referencias a los assets.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
             var data = Ensure<PecioJsonData>(Root + "Data/PecioJsonData.asset", d =>
             {
                 d.items = Load<TextAsset>(Root + "Data/Json/items.json");
@@ -39,8 +42,6 @@ namespace Pecio.Editor
                 p.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
                 p.match = 0.5f;
             });
-
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
             var go = new GameObject("Maletín");
             var doc = go.AddComponent<UIDocument>();
@@ -73,7 +74,7 @@ namespace Pecio.Editor
             init?.Invoke(asset);
             AssetDatabase.CreateAsset(asset, path);
             AssetDatabase.SaveAssets();
-            return asset;
+            return AssetDatabase.LoadAssetAtPath<T>(path);
         }
 
         static T Load<T>(string path) where T : Object

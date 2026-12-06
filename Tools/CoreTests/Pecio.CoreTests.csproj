@@ -1,6 +1,6 @@
 <!-- Corre las pruebas de la lógica del maletín fuera de Unity (CI, o sin abrir el editor):
      dotnet test Tools/CoreTests
-     Compila el mismo código que Unity: Runtime/Data, Inventory, Market y Tests/EditMode. -->
+     Compila el mismo código que Unity: Runtime/Data, Inventory, Market, las carpetas Logic (UI, mundo, barca, buzo) y Tests/EditMode. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -15,6 +15,9 @@
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Inventory/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Market/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Runtime/UI/Logic/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/World/Logic/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Boat/Logic/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Diver/Logic/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Tests/EditMode/**/*.cs" />
   </ItemGroup>
   <ItemGroup>

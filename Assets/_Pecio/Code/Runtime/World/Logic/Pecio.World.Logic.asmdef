@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.World.Logic",
+  "rootNamespace": "Pecio.World.Logic",
+  "references": [],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

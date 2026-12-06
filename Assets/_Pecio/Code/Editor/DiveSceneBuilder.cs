@@ -39,6 +39,23 @@ namespace Pecio.Editor
             var mWater = ShaderMat("M_Water", "Pecio/Water");
             var mEarthWall = ShaderMat("M_Vitrina_Tierra", "Pecio/Ground", m => { m.SetFloat("_VertexColors", 1); m.SetFloat("_Cull", 0); m.SetFloat("_Underwater", 0); });
             var mWaterWall = ShaderMat("M_Vitrina_Agua", "Pecio/WaterWall");
+            // el estudio (main.js: floorMat, plinth, trim)
+            var mFloor = ShaderMat("M_Estudio_Mesa", "Pecio/StudioFloor", m => m.SetColor("_BaseColor", Hex("#d4cabb")));
+            var mWalnut = ShaderMat("M_Estudio_Nogal", "Universal Render Pipeline/Complex Lit", m =>
+            {
+                m.SetColor("_BaseColor", Hex("#3b2415"));
+                m.SetFloat("_Smoothness", 0.5f);
+                m.SetFloat("_ClearCoat", 1);
+                m.SetFloat("_ClearCoatMask", 0.8f);
+                m.SetFloat("_ClearCoatSmoothness", 0.75f);
+                m.EnableKeyword("_CLEARCOAT");
+            });
+            var mTrim = ShaderMat("M_Estudio_Laton", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetColor("_BaseColor", Hex("#c9a35a"));
+                m.SetFloat("_Metallic", 0.9f);
+                m.SetFloat("_Smoothness", 0.7f);
+            });
             var mWood = Mat("M_Boat_Placeholder", Hex("#8a5a3a"), smoothness: 0.25f);
             var mCabin = Mat("M_BoatCabin_Placeholder", Hex("#efe6d6"), smoothness: 0.2f);
             var mSuit = Mat("M_DiverSuit_Placeholder", Hex("#3d5560"), smoothness: 0.3f);
@@ -101,6 +118,11 @@ namespace Pecio.Editor
             var vitrina = new GameObject("Vitrina").AddComponent<VitrinaView>();
             Set(vitrina, "earthMaterial", mEarthWall);
             Set(vitrina, "waterMaterial", mWaterWall);
+
+            var studio = new GameObject("Estudio").AddComponent<StudioView>();
+            Set(studio, "floorMaterial", mFloor);
+            Set(studio, "walnutMaterial", mWalnut);
+            Set(studio, "trimMaterial", mTrim);
 
             var boat = new GameObject("Barca").AddComponent<BoatView>();
             Set(boat, "placeholderMaterial", mWood);
@@ -193,6 +215,7 @@ namespace Pecio.Editor
             Set(dive, "effectsView", effects);
             Set(dive, "sound", sound);
             Set(dive, "vitrina", vitrina);
+            Set(dive, "studio", studio);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

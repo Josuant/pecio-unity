@@ -40,6 +40,8 @@ namespace Pecio.Core
         [SerializeField] EffectsView effectsView;
         [SerializeField] AudioDirector sound;
         [SerializeField] VitrinaView vitrina;
+        [Tooltip("La mesa y el zócalo de nogal: acompañan a la vitrina.")]
+        [SerializeField] StudioView studio;
         [Tooltip("Cortar el mundo en el bloque del diorama, como la vitrina del prototipo.")]
         [SerializeField] bool clipToVitrina = true;
         [SerializeField] ChartView chartView;
@@ -234,6 +236,8 @@ namespace Pecio.Core
             if (cameraView.Post != null) cameraView.Post.Apply(Cam, light.Bright);
             WaterFx.Apply(Time, light, Cam.CenX, Cam.CenZ, clipToVitrina);
             if (vitrina != null && clipToVitrina) vitrina.Tick(Cam.CenX, Cam.CenZ, Time, Cam.BaseY);
+            if (studio != null) studio.gameObject.SetActive(clipToVitrina);
+            if (studio != null && clipToVitrina) studio.Tick(Cam.CenX, Cam.CenZ, Cam.BaseY);
             treasureView?.Tick(Time, Cam.CenX, Cam.CenZ, light.Night);
             treasureView?.TickSonar(Time, Expedition.SonarX, Expedition.SonarZ, Expedition.SonarAge, Expedition.SonarRingSeconds);
             bottleView?.Tick(Time, Cam.CenX, Cam.CenZ);

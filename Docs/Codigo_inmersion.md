@@ -73,7 +73,9 @@ El agua de `fx.js` está en `Art/Shaders` (sin probar aún en el editor): `Pecio
 
 El pase final de `fx.js` (Post) es `StudioPostFeature` en el Universal Renderer, con el sombreador `Hidden/Pecio/StudioPost`: desenfoque tilt-shift en dos pases, exposición según la hora, ACES, gamma, saturación, viñeta y grano. Solo actúa en cámaras con `StudioPost`, que recibe de `CameraSim` el desenfoque (según la elevación y el modo foto). El rojo de peligro sigue como viñeta en el HUD. «Pecio › Configurar URP» y «Crear escena de inmersión» añaden el pase al renderer si falta.
 
-Falta respecto al prototipo: el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
+La mesa y el zócalo de nogal (main.js: floor, plinth, trim) son `StudioView`: un zócalo de nogal barnizado (Complex Lit con capa de barniz) de 1,8 m con un filo de latón, sobre una mesa `Pecio/StudioFloor` con la sombra suave del zócalo y el fundido a oscuro lejos del bloque. Siguen al centro y bajan con `CameraSim.BaseY`, como la vitrina.
+
+Falta respecto al prototipo: la placa de latón con el nombre de la zona, el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
 
 ## Diferencias con el prototipo (a propósito)
 

@@ -190,6 +190,9 @@ namespace Pecio.Core
 
         // ---------------------------------------------------------------- cada fotograma
 
+        /// <summary>Esconde la carta pequeña (modo foto).</summary>
+        public void SetMiniVisible(bool on) { if (mini != null) mini.visible = on; }
+
         public void Tick(Frame frame)
         {
             if (map == null || mini == null) return;

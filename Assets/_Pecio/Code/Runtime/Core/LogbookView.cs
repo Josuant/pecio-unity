@@ -18,11 +18,19 @@ namespace Pecio.Core
         static readonly Color Ink = new Color(0.95f, 0.93f, 0.89f), Mute = new Color(0.79f, 0.76f, 0.7f), Brass = new Color(0.93f, 0.83f, 0.6f),
             Walnut = new Color(0.16f, 0.11f, 0.08f, 0.97f), Line = new Color(0.93f, 0.83f, 0.6f, 0.3f), Done = new Color(0.5f, 0.88f, 0.83f);
 
-        VisualElement root, overlay;
+        VisualElement root, overlay, report;
+        Label reportText, reportNote;
+        Button reportCopy;
         ScrollView body;
         Dictionary<string, string> monograms;
 
         public bool IsOpen => overlay != null && overlay.style.display == DisplayStyle.Flex;
+        public bool ReportOpen => report != null && report.style.display == DisplayStyle.Flex;
+
+        /// <summary>Se pulsó «Informe de la sesión» (telemetry.js: openReport). El juego lo prepara y llama a ShowReport.</summary>
+        public event System.Action ReportRequested;
+        /// <summary>Se pulsó «Copiar informe»: el juego copia el JSON y devuelve el aviso.</summary>
+        public event System.Func<string> CopyRequested;
 
         void OnEnable()
         {
@@ -49,17 +57,64 @@ namespace Pecio.Core
             var titles = new VisualElement(); titles.style.flexGrow = 1;
             titles.Add(Text("Bitácora", 28, Brass));
             titles.Add(Text("Lo que has visto, lo que te falta y lo que dicen las botellas.", 15, Mute));
+            var rep = new Button(() => ReportRequested?.Invoke()) { text = "Informe de la sesión" };
+            Pill(rep); rep.style.marginRight = 8;
+            head.Add(titles); head.Add(rep);
             var close = new Button(Close) { text = "Cerrar (Esc)" };
             close.style.fontSize = 15; close.style.color = Ink; close.style.backgroundColor = new Color(1, 1, 1, 0.06f);
             close.style.paddingLeft = close.style.paddingRight = 14; close.style.paddingTop = close.style.paddingBottom = 6;
             Round(close, 10); Border(close, 1, Line);
-            head.Add(titles); head.Add(close);
+            head.Add(close);
             card.Add(head);
 
             body = new ScrollView(ScrollViewMode.Vertical);
             body.style.flexShrink = 1;
             card.Add(body);
+
+            // el informe de la sesión, encima de la bitácora (index.html: #rep)
+            report = new VisualElement();
+            report.style.position = Position.Absolute; report.style.left = 0; report.style.right = 0; report.style.top = 0; report.style.bottom = 0;
+            report.style.alignItems = Align.Center; report.style.justifyContent = Justify.Center;
+            report.style.backgroundColor = new Color(0.04f, 0.03f, 0.02f, 0.7f);
+            report.style.display = DisplayStyle.None;
+            overlay.Add(report);
+            var rcard = new VisualElement();
+            rcard.style.backgroundColor = Walnut; rcard.style.width = Length.Percent(70); rcard.style.maxWidth = 820;
+            rcard.style.paddingLeft = rcard.style.paddingRight = 24; rcard.style.paddingTop = rcard.style.paddingBottom = 18;
+            Round(rcard, 16); Border(rcard, 1, Line);
+            report.Add(rcard);
+            rcard.Add(Text("Informe de la sesión", 24, Brass));
+            reportText = Text("", 15, Ink);
+            reportText.style.marginTop = 10; reportText.style.marginBottom = 10;
+            reportText.selection.isSelectable = true;
+            rcard.Add(reportText);
+            reportNote = Text("", 13, Mute);
+            rcard.Add(reportNote);
+            var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.justifyContent = Justify.FlexEnd; row.style.marginTop = 12;
+            reportCopy = new Button(() => { var msg = CopyRequested?.Invoke(); if (msg != null) reportCopy.text = msg; }) { text = "Copiar informe" };
+            Pill(reportCopy); reportCopy.style.marginRight = 8;
+            var rclose = new Button(CloseReport) { text = "Cerrar" };
+            Pill(rclose);
+            row.Add(reportCopy); row.Add(rclose);
+            rcard.Add(row);
         }
+
+        static void Pill(Button b)
+        {
+            b.style.fontSize = 15; b.style.color = Ink; b.style.backgroundColor = new Color(1, 1, 1, 0.06f);
+            b.style.paddingLeft = b.style.paddingRight = 14; b.style.paddingTop = b.style.paddingBottom = 6;
+            Round(b, 10); Border(b, 1, Line);
+        }
+
+        /// <summary>Enseña el resumen; «note» dice dónde se guardó el JSON.</summary>
+        public void ShowReport(string text, string note)
+        {
+            if (report == null) return;
+            reportText.text = text; reportNote.text = note; reportCopy.text = "Copiar informe";
+            report.style.display = DisplayStyle.Flex;
+        }
+
+        public void CloseReport() { if (report != null) report.style.display = DisplayStyle.None; }
 
         public void Open(Logbook log)
         {
@@ -68,7 +123,7 @@ namespace Pecio.Core
             overlay.style.display = DisplayStyle.Flex;
         }
 
-        public void Close() { if (overlay != null) overlay.style.display = DisplayStyle.None; }
+        public void Close() { CloseReport(); if (overlay != null) overlay.style.display = DisplayStyle.None; }
 
         void Render(Logbook log)
         {

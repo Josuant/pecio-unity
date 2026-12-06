@@ -21,6 +21,7 @@
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Camera/Logic/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Treasure/Logic/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Runtime/Core/Logic/**/*.cs" />
+    <Compile Include="../../Assets/_Pecio/Code/Runtime/Audio/Logic/**/*.cs" />
     <Compile Include="../../Assets/_Pecio/Code/Tests/EditMode/**/*.cs" />
   </ItemGroup>
   <ItemGroup>

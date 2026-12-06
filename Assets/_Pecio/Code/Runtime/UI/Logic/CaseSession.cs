@@ -86,6 +86,14 @@ namespace Pecio.UI.Logic
         public event Action<string> UpgradeBought;
         /// <summary>La deuda llega a cero por primera vez (bus.win).</summary>
         public event Action DebtSettled;
+        /// <summary>Se engastó una gema o se unieron piezas: la pieza resultante (TEL 'combine').</summary>
+        public event Action<ItemInstance> Combined;
+        /// <summary>Se limpió una concreción en la Lonja: lo que había dentro (TEL 'clean').</summary>
+        public event Action<ItemInstance> Cleaned;
+        /// <summary>Se pagó parte de la deuda: cuánto (TEL 'pay').</summary>
+        public event Action<int> DebtPaid;
+        /// <summary>El jugador devolvió una pieza al mar a propósito (TEL 'drop'; DroppedToWorld también avisa de lo que no cupo).</summary>
+        public event Action<ItemInstance> Discarded;
 
         public CaseSession(ItemCatalog catalog, InventoryGrid grid, Valuation valuation, CombineSystem combine, MarketService market, Purse purse)
         {
@@ -239,6 +247,7 @@ namespace Pecio.UI.Logic
                         Say(CaseSfx.Combine, r.Result.Id == "idolo" ? "El ídolo abre los ojos." : $"¡{Valuation.DisplayName(r.Result)}! Su valor se dispara.", ToastTone.Gold);
                     }
                     else Say(CaseSfx.Combine, $"{Catalog.Get(r.Consumed).Name} engastado. Tasación: {Gold(Valuation.ValueOf(r.Result))}", ToastTone.Gold);
+                    Combined?.Invoke(r.Result);
                     break;
                 case CombineKind.Set:
                     Discovered?.Invoke(r.Result);
@@ -248,6 +257,7 @@ namespace Pecio.UI.Logic
                         Say(CaseSfx.Combine, $"{r.Result.Def.Name}: ¡pieza completa!", ToastTone.Gold);
                     }
                     else Say(CaseSfx.Combine, "Las piezas encajan. Falta una.", ToastTone.Gold);
+                    Combined?.Invoke(r.Result);
                     break;
             }
             if (Held != null) { CursorX = Clamp(CursorX, 0, Grid.Cols - Held.FootW); CursorY = Clamp(CursorY, 0, Grid.Rows - Held.FootH); }
@@ -400,6 +410,7 @@ namespace Pecio.UI.Logic
             if (Mode != CaseMode.Shop || Purse.Debt <= 0) return;
             int v = MarketService.PayDebt(Purse, amount <= 0 ? int.MaxValue : amount);
             if (v <= 0) { Deny("No tienes oro para pagar."); return; }
+            DebtPaid?.Invoke(v);
             Say(CaseSfx.Coin, Purse.Debt > 0 ? $"Pagas {Gold(v)} al astillero Medusa. Quedan {Gold(Purse.Debt)}." : $"Pagas {Gold(v)} al astillero Medusa.", ToastTone.Gold);
             Changed?.Invoke();
             if (Purse.Debt <= 0 && !DebtCleared) { DebtCleared = true; DebtSettled?.Invoke(); }
@@ -423,6 +434,7 @@ namespace Pecio.UI.Logic
             else if (Grid.TryPlace(found, px, py, false) || Grid.AutoPlace(found)) Selected = found;
             else { Held = found; heldFromWorld = true; }
             Discovered?.Invoke(found);
+            Cleaned?.Invoke(found);
 
             if (found.Def.Category == ItemCategory.Junk) Say(CaseSfx.Deny, $"Dentro había… {found.Def.Name.ToLowerInvariant()}.", ToastTone.Bad);
             else Say(CaseSfx.Combine, $"¡Dentro había: {Valuation.DisplayName(found)}!", ToastTone.Gold);
@@ -439,6 +451,7 @@ namespace Pecio.UI.Logic
             if (Valuation.ValueOf(it) >= DiscardConfirmValue && DiscardArmed != it) { DiscardArmed = it; Changed?.Invoke(); return; }
             Detach(it);
             DiscardArmed = null;
+            Discarded?.Invoke(it);
             DroppedToWorld?.Invoke(it);
             Say(CaseSfx.Click, $"{Valuation.DisplayName(it)} vuelve al fondo.");
             Changed?.Invoke();

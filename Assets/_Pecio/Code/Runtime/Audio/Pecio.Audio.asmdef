@@ -1,0 +1,6 @@
+{
+  "name": "Pecio.Audio",
+  "rootNamespace": "Pecio.Audio",
+  "references": ["Pecio.Audio.Logic"],
+  "autoReferenced": true
+}

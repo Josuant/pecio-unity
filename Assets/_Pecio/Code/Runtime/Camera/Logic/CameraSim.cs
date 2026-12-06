@@ -42,6 +42,28 @@ namespace Pecio.Camera.Logic
         /// <summary>C: alterna diorama y vista cenital.</summary>
         public void ToggleView() { Cen = !Cen; ElT = Cen ? ElevationChart : ElevationDiorama; }
 
+        /// <summary>En el modo foto la cámara baja hasta aquí (más rasante que al orbitar jugando).</summary>
+        public const double PhotoElevationMin = 0.25;
+
+        /// <summary>
+        /// P: entra o sale del modo foto (main.js: togglePhoto). Al salir, el giro vuelve al cuarto más cercano y la
+        /// altura a la de la vista en curso.
+        /// </summary>
+        public void TogglePhoto()
+        {
+            Photo = !Photo;
+            if (Photo) return;
+            AzT = Math.Floor((AzT - Math.PI / 4) / (Math.PI / 2) + 0.5) * (Math.PI / 2) + Math.PI / 4; // Math.round de JS
+            ElT = Cen ? ElevationChart : ElevationDiorama;
+        }
+
+        /// <summary>Arrastre en el modo foto (cualquier botón): dx, dy en píxeles desde donde empezó.</summary>
+        public void PhotoDrag(double startAz, double startEl, double dxPixels, double dyPixels)
+        {
+            AzT = startAz - dxPixels * 0.006;
+            ElT = Clamp(startEl + dyPixels * 0.004, PhotoElevationMin, ElevationChart);
+        }
+
         /// <summary>Rueda del ratón: deltaY &gt; 0 aleja.</summary>
         public void Wheel(double deltaY) => ZoomT = Clamp(ZoomT * (deltaY > 0 ? 0.9 : 1.1), ZoomMin, ZoomMax);
 

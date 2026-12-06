@@ -103,14 +103,48 @@ namespace Pecio.Core
             Case.UpgradeBought += OnUpgrade;
             Case.NoteRead += i => Expedition.NotesRead.Add(i);
             Case.DebtSettled += () => winAt = UnityEngine.Time.unscaledTime + 0.5f; // bus.win, medio segundo después
+            var tel = Expedition.Tel;
+            Case.Sold += (it, q) => tel.Log("sell", ("id", it.Id), ("price", q.Price), ("order", q.Order?.Id), ("demand", q.DemandApplied));
+            Case.Combined += it => tel.Log("combine", ("id", it.Id), ("v", Expedition.Valuation.ValueOf(it)));
+            Case.Cleaned += _ => tel.Log("clean");
+            Case.Discarded += it => tel.Log("drop", ("id", it.Id));
+            Case.UpgradeBought += id => tel.Log("upgrade", ("k", id), ("lvl", Expedition.Upgrades.Level(id)),
+                ("cost", Expedition.Upgrades.Def(id).Costs[Expedition.Upgrades.Level(id) - 1]));
+            Case.DebtPaid += v => tel.Log("pay", ("v", v));
             if (caseView != null)
             {
                 caseView.Bind(Case, i => i >= 0 && i < notes.Length ? notes[i] : null, marketRandom);
-                caseView.Closed += () => caseClosedFrame = UnityEngine.Time.frameCount;
+                caseView.Closed += () => { caseClosedFrame = UnityEngine.Time.frameCount; Expedition.Tel.Log("case_close"); };
             }
             treasureView?.Bind(Expedition.Field, catalog);
             bottleView?.Bind(Expedition.Bottles);
             chartView?.Bind(Expedition.Chart);
+            if (logbookView != null)
+            {
+                logbookView.ReportRequested += ShowReport;
+                logbookView.CopyRequested += () => { GUIUtility.systemCopyBuffer = lastReportJson ?? ""; return "Copiado"; };
+            }
+        }
+
+        string lastReportJson;
+
+        /// <summary>El informe de la sesión (telemetry.js: reportText): lo enseña, lo guarda en JSON y lo deja listo para copiar.</summary>
+        void ShowReport()
+        {
+            var tel = Expedition.Tel;
+            var sum = tel.Report(Expedition.Clock.Day, Expedition.Purse.Gold, Expedition.Purse.Debt, Case.DebtCleared);
+            lastReportJson = tel.ReportJson(sum);
+            string note;
+            try
+            {
+                var dir = System.IO.Path.Combine(Application.persistentDataPath, "Informes");
+                System.IO.Directory.CreateDirectory(dir);
+                var path = System.IO.Path.Combine(dir, $"pecio_{DateTime.Now:yyyyMMdd_HHmmss}.json");
+                System.IO.File.WriteAllText(path, lastReportJson);
+                note = $"Guardado en {path}";
+            }
+            catch (Exception e) { note = $"No se pudo guardar: {e.Message}"; }
+            logbookView.ShowReport(Telemetry.ReportText(sum), note);
         }
 
         void OnUpgrade(string id)
@@ -122,6 +156,7 @@ namespace Pecio.Core
 
         void Start()
         {
+            Expedition.Tel.Log("start");
             hud?.Toast("Puerto Albor. WASD o flechas para navegar, Shift para la ráfaga, Espacio para bucear.");
             hud?.Toast($"El astillero Medusa espera {CaseSession.Gold(Expedition.Purse.Debt)} doblones. Busca destellos en el fondo y vende en la Lonja.");
         }
@@ -130,6 +165,10 @@ namespace Pecio.Core
         {
             double dt = Math.Min(UnityEngine.Time.deltaTime, 0.05);
             Time += dt;
+            var tel = Expedition.Tel;
+            tel.Advance(UnityEngine.Time.unscaledDeltaTime);
+            if (Input.anyKeyDown) tel.Input();
+            tel.StepSnapshot(UnityEngine.Time.unscaledDeltaTime, Expedition.Purse.Gold, Expedition.Purse.Debt, Expedition.CaseValue);
 
             if (winAt >= 0 && UnityEngine.Time.unscaledTime >= winAt) ShowWin();
 
@@ -141,7 +180,26 @@ namespace Pecio.Core
             }
             else if (LogOpen)
             {
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.JoystickButton1)) logbookView.Close();
+                if (logbookView.ReportOpen) { if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton1)) logbookView.CloseReport(); }
+                else if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.JoystickButton1)) logbookView.Close();
+            }
+            else if (Cam.Photo)
+            {
+                // el mundo sigue (se puede navegar), pero sin HUD ni acciones; arrastrar gira la cámara libremente
+                if (Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton1)) TogglePhoto();
+                else
+                {
+                    if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)) { orbiting = true; orbitStart = Input.mousePosition; orbitAz = Cam.AzT; orbitEl = Cam.ElT; }
+                    if (orbiting)
+                    {
+                        var d = Input.mousePosition - orbitStart;
+                        Cam.PhotoDrag(orbitAz, orbitEl, d.x, -d.y);
+                        if (Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1)) orbiting = false;
+                    }
+                    float wheel = Input.mouseScrollDelta.y;
+                    if (wheel != 0) Cam.Wheel(-wheel);
+                    Simulate(dt);
+                }
             }
             else if (ChartOpen)
             {
@@ -199,7 +257,7 @@ namespace Pecio.Core
             Announce(be, de);
             if ((de & DiverEvents.ReachedItem) != 0) Handle(Expedition.Reached(Diver.ReachedItem, Diver));
             if (CaseOpen) return;
-            Expedition.StepDig(dt, InteractHeld, Diver);
+            Expedition.StepDig(dt, InteractHeld && !Cam.Photo, Diver);
             var we = Expedition.StepWorld(dt, Boat, Diver, Cam.CenX, Cam.CenZ, marketRandom);
             var ce = Expedition.StepCreatures(dt, Diver);
             if (hud == null) return;
@@ -216,9 +274,20 @@ namespace Pecio.Core
             if (holeHintAt > 0 && UnityEngine.Time.unscaledTime >= holeHintAt) { holeHintAt = -1; hud.Toast(ZoneTracker.HoleHint); }
         }
 
+        /// <summary>P: modo foto (main.js: togglePhoto).</summary>
+        void TogglePhoto()
+        {
+            Cam.TogglePhoto();
+            down = false; orbiting = false;
+            hud?.SetPhoto(Cam.Photo);
+            chartView?.SetMiniVisible(!Cam.Photo);
+            Expedition.Tel.Log(Cam.Photo ? "photo_on" : "photo_off");
+        }
+
         void ShowWin()
         {
             winAt = -1;
+            Expedition.Tel.Log("win");
             if (CaseOpen) caseView.Close();
             down = false; orbiting = false;
             var p = Expedition.Purse;
@@ -232,7 +301,8 @@ namespace Pecio.Core
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleDive();
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2)) Handle(Expedition.Interact(Diver, Boat));
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1)) hud?.Toast(Expedition.Sonar(Diver, Boat));
-            if ((Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.JoystickButton7)) && chartView != null) { down = false; orbiting = false; chartView.OpenFull(); return; }
+            if (Input.GetKeyDown(KeyCode.P)) { TogglePhoto(); return; }
+            if ((Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.JoystickButton7)) && chartView != null) { down = false; orbiting = false; chartView.OpenFull(); Expedition.Tel.Log("map"); return; }
             if ((Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H)) && logbookView != null) { down = false; orbiting = false; logbookView.Open(Logbook.Build(Expedition, notes)); return; }
             if ((Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.JoystickButton6))
                 && UnityEngine.Time.frameCount > caseClosedFrame + 1)
@@ -274,7 +344,7 @@ namespace Pecio.Core
         {
             switch (Diver.Toggle(Boat, AirMax))
             {
-                case DiveToggleResult.Started: Expedition.CountDive(); break;
+                case DiveToggleResult.Started: Expedition.CountDive(Boat); break;
                 case DiveToggleResult.TooFast: hud?.Toast("Frena para echar el ancla."); break;
                 case DiveToggleResult.TooShallow: hud?.Toast("Aquí hay muy poco fondo para bucear."); break;
             }
@@ -300,6 +370,7 @@ namespace Pecio.Core
             Expedition.Field.CancelDig();
             down = false; orbiting = false;
             caseView.Open(mode, fromWorld);
+            Expedition.Tel.Log("case_open", ("m", mode == CaseMode.Shop ? "shop" : mode == CaseMode.Pickup ? "pickup" : "view"));
         }
 
         /// <summary>Clic o toque en el diorama: la barca navega hasta allí, o el buzo camina hasta allí (o hasta el tesoro).</summary>
@@ -329,6 +400,8 @@ namespace Pecio.Core
 
         void Announce(BoatEvents be, DiverEvents de)
         {
+            if ((de & DiverEvents.Surfaced) != 0) Expedition.EndDive(Diver);
+            if ((be & BoatEvents.GustStarted) != 0) Expedition.Tel.Log("gust");
             if (hud == null) return;
             if ((be & BoatEvents.Grounded) != 0) hud.Toast("¡Encallas! Da marcha atrás (S).");
             if ((be & BoatEvents.HitEdge) != 0) hud.Toast("Más allá, el diorama termina.");

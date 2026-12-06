@@ -113,6 +113,8 @@ namespace Pecio.Core.Logic
         public readonly ZoneTracker Zones = new ZoneTracker();
         public readonly ChartMap Chart = new ChartMap();
         public readonly SerpentSim Serpent = new SerpentSim();
+        /// <summary>El registro de la sesión de pruebas (TEL).</summary>
+        public readonly Telemetry Tel;
         public readonly FishSchools Fish = new FishSchools();
         public readonly Birds Birds = new Birds();
         /// <summary>Lo cerca que está la serpiente cuando persigue, de 0 a 1 (main.js: danger; tiñe de rojo la pantalla).</summary>
@@ -152,6 +154,7 @@ namespace Pecio.Core.Logic
             Field = new TreasureField(Random);
             Field.Populate(placements, loot);
             Bottles = new BottleField(bottles, Field, Random);
+            Tel = new Telemetry(() => Clock.Day, () => $"{Clock.Hour:00}:{Clock.Minute:00}");
             Chart.Reveal(Geography.Start.X, Geography.Start.Z, ChartMap.StartRadius);
             Chart.Reveal(Geography.PortCenter.X, Geography.PortCenter.Z, ChartMap.PortRadius);
         }
@@ -213,6 +216,8 @@ namespace Pecio.Core.Logic
             var inst = wi.Instance as ItemInstance;
             if (inst == null) { inst = Factory.Create(wi.Id); inst.NoteIndex = wi.NoteIndex; }
             bool isNew = Found.Add(wi.Id);
+            if (wi.FromBottle) Tel.Log("pickup", ("id", wi.Id), ("z", Zones.Current), ("bm", 1));
+            else Tel.Log("pickup", ("id", wi.Id), ("z", Zones.Current));
             diver.PickedThisDive.Add(inst);
 
             var o = new PickupOutcome { Item = inst, IsNew = isNew };
@@ -268,7 +273,16 @@ namespace Pecio.Core.Logic
         }
 
         /// <summary>El buzo empieza a bajar: una inmersión más.</summary>
-        public void CountDive() => Dives++;
+        public void CountDive(BoatSim boat = null)
+        {
+            Dives++;
+            double depth = boat == null ? 0 : Math.Floor(Seabed.DepthAt(boat.X, boat.Z) * 10 + 0.5) / 10;
+            Tel.Log("dive_start", ("depth", depth), ("z", Zones.Current));
+        }
+
+        /// <summary>El buzo vuelve a bordo: cuánto duró, cuántas piezas trajo y por qué subió.</summary>
+        public void EndDive(DiverSim diver) =>
+            Tel.Log("dive_end", ("dur", Tel.DiveSeconds), ("n", diver.PickedThisDive.Count), ("why", diver.Why == AscentReason.Air ? "air" : "up"));
 
         /// <summary>
         /// Q: un pulso del sonar desde la barca (o desde el buzo, si está abajo). Hace latir los tesoros cercanos.
@@ -293,11 +307,13 @@ namespace Pecio.Core.Logic
         {
             var ev = new WorldEvents();
             Time += dt;
-            if (Clock.Step(dt)) { Market.NewDay(marketRandom); ev.NewDay = true; }
+            if (Clock.Step(dt)) { Market.NewDay(marketRandom); ev.NewDay = true; Tel.Log("day"); }
             ev.Bottle = Bottles.Step(dt, boat.X, boat.Z, diver.State == DiverState.Boat, cenX, cenZ, out ev.BottleSighted);
-            if (ev.Bottle != null && ev.Bottle.Treasure == null) Purse.Gold += ev.Bottle.Gold;
+            if (ev.Bottle != null && ev.Bottle.Treasure == null) { Purse.Gold += ev.Bottle.Gold; Tel.Log("bottle", ("r", "gold"), ("g", ev.Bottle.Gold)); }
+            if (ev.Bottle?.Treasure != null) Tel.Log("bottle", ("r", "map"), ("id", ev.Bottle.Treasure.Id));
             if (ev.Bottle?.Treasure != null) Chart.Reveal(ev.Bottle.Treasure.X, ev.Bottle.Treasure.Z, 10);
             ev.ZoneChanged = Zones.Step(dt, Time, boat.X, boat.Z, out ev.Discovered);
+            if (ev.ZoneChanged) Tel.Log("zone", ("z", World.Logic.Zones.Name(Zones.Current)));
             ev.PinReached = Chart.Step(dt, boat.X, boat.Z);
             SonarWait = Math.Max(0, SonarWait - dt); SonarAge += dt;
             Field.StepSonar(dt);
@@ -327,7 +343,7 @@ namespace Pecio.Core.Logic
             if (down && close < SerpentSim.BiteRange && Serpent.Cool <= 0)
             {
                 var (ux, uz) = Serpent.Bite(diver.X, diver.Z);
-                Bites++; ev.Bitten = true;
+                Bites++; ev.Bitten = true; Tel.Log("bite");
                 diver.Air -= AirSeconds * 0.35;
                 diver.Bite = 1; diver.Vx = ux * 6; diver.Vz = uz * 6;
                 object lost = null;

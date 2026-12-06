@@ -200,6 +200,30 @@ namespace Pecio.Core
 
         VisualElement vignette;
         static Texture2D vignetteTex;
+        Label photoHint;
+
+        /// <summary>
+        /// Modo foto (index.html: body.photo): esconde el HUD y deja abajo el aviso de cómo se usa. La viñeta de peligro
+        /// sigue, como el pase final del prototipo.
+        /// </summary>
+        public void SetPhoto(bool on)
+        {
+            if (root == null) return;
+            if (photoHint == null)
+            {
+                photoHint = new Label("Modo foto · arrastra para girar · rueda para el zoom · P o Escape para salir") { pickingMode = PickingMode.Ignore };
+                photoHint.style.position = Position.Absolute; photoHint.style.bottom = 20; photoHint.style.left = Length.Percent(50);
+                photoHint.style.translate = new Translate(Length.Percent(-50), 0);
+                photoHint.style.backgroundColor = new Color(0.08f, 0.1f, 0.12f, 0.72f); photoHint.style.color = Ink;
+                photoHint.style.fontSize = 15;
+                photoHint.style.paddingLeft = photoHint.style.paddingRight = 18; photoHint.style.paddingTop = photoHint.style.paddingBottom = 8;
+                SetRadius(photoHint, 999);
+                root.Add(photoHint);
+            }
+            foreach (var child in root.Children())
+                if (child != vignette && child != photoHint) child.visible = !on;
+            photoHint.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        }
 
         /// <summary>Transparente en el centro y opaca en los bordes.</summary>
         static Texture2D VignetteTexture()

@@ -120,6 +120,13 @@ namespace Pecio.Editor
             Set(vitrina, "waterMaterial", mWaterWall);
 
             var studio = new GameObject("Estudio").AddComponent<StudioView>();
+            var plaque = studio.gameObject.AddComponent<PlaqueView>();
+            Set(plaque, "basePanel", panel);
+            Set(plaque, "material", ShaderMat("M_Estudio_Placa", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetFloat("_Metallic", 0.6f);
+                m.SetFloat("_Smoothness", 0.65f);
+            }));
             Set(studio, "floorMaterial", mFloor);
             Set(studio, "walnutMaterial", mWalnut);
             Set(studio, "trimMaterial", mTrim);
@@ -216,6 +223,7 @@ namespace Pecio.Editor
             Set(dive, "sound", sound);
             Set(dive, "vitrina", vitrina);
             Set(dive, "studio", studio);
+            Set(dive, "plaque", plaque);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

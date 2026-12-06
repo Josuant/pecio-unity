@@ -75,7 +75,9 @@ El pase final de `fx.js` (Post) es `StudioPostFeature` en el Universal Renderer,
 
 La mesa y el zócalo de nogal (main.js: floor, plinth, trim) son `StudioView`: un zócalo de nogal barnizado (Complex Lit con capa de barniz) de 1,8 m con un filo de latón, sobre una mesa `Pecio/StudioFloor` con la sombra suave del zócalo y el fundido a oscuro lejos del bloque. Siguen al centro y bajan con `CameraSim.BaseY`, como la vitrina.
 
-Falta respecto al prototipo: la placa de latón con el nombre de la zona, el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
+La placa de latón (main.js: plaque, drawPlaque) es `PlaqueView`: UI Toolkit dibuja en una textura de 1024 × 128 el degradado de latón, el marco, los remaches, el nombre de la zona en mayúsculas (Georgia del sistema, en lugar de Marcellus) y la línea de profundidad y coordenadas. Va en la cara del zócalo que mira a la cámara y se reescribe solo al cambiar de zona, como en el prototipo.
+
+Falta respecto al prototipo: el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
 
 ## Diferencias con el prototipo (a propósito)
 

@@ -1,6 +1,7 @@
 // Pecio — bucle de la inmersión (main.js: frame, entrada, clickMove, interact y avisos). Lee el teclado, el mando
-// y el ratón, avanza BoatSim, DiverSim y CameraSim en ese orden, deja a Expedition coger, excavar, perder y atracar,
-// abre el maletín (o la Lonja en el puerto) y traduce los eventos a avisos del HUD.
+// y el ratón, avanza BoatSim, DiverSim y CameraSim en ese orden, deja a Expedition coger, excavar, perder, atracar,
+// el reloj del día, las botellas y el sonar, abre el maletín (o la Lonja en el puerto) y traduce los eventos a
+// avisos del HUD. Al saldar la deuda enseña el recibo final.
 using System;
 using Pecio.Boat;
 using Pecio.Boat.Logic;
@@ -30,6 +31,9 @@ namespace Pecio.Core
         [SerializeField] WaterView waterView;
         [SerializeField] TreasureView treasureView;
         [SerializeField] CaseView caseView;
+        [SerializeField] BottleView bottleView;
+        [SerializeField] BuoyView buoyView;
+        [SerializeField] DayLightView dayLight;
         [SerializeField] DiveHud hud;
 
         [Header("Datos")]
@@ -37,17 +41,10 @@ namespace Pecio.Core
         [Tooltip("Semilla del azar: dónde salen los tesoros sueltos y los encargos del día.")]
         [SerializeField] int seed = 12345;
 
-        [Header("Partida (provisional, hasta tener GameState)")]
-        [Tooltip("Mejoras de state.js (UPG): velas ×1 / ×1,25 / ×1,5")]
-        [SerializeField, Range(0, 2)] int sailLevel;
-        [Tooltip("Manguera: 8 / 11 / 14 m")]
-        [SerializeField, Range(0, 2)] int hoseLevel;
-        [Tooltip("Bomba de aire: 45 / 70 / 100 s")]
-        [SerializeField, Range(0, 2)] int airLevel;
-        [Tooltip("Maletín de cuero: 6×5, 8×5, 8×6, 10×6")]
-        [SerializeField] Vector2Int caseSize = new Vector2Int(6, 5);
+        [Header("Pruebas")]
+        [Tooltip("Doblones de más al empezar, para probar las mejoras y la deuda sin bucear tanto.")]
+        [SerializeField] int extraGold;
 
-        static readonly double[] Sail = { 1, 1.25, 1.5 }, Hose = { 8, 11, 14 }, Air = { 45, 70, 100 };
         const string OutOfAir = "Te quedas sin aire y la tripulación te iza a bordo.";
 
         public BoatSim Boat { get; private set; }
@@ -59,9 +56,11 @@ namespace Pecio.Core
         public bool AtPort => Expedition.AtPort(Boat, Diver);
         public bool CaseOpen => Case != null && Case.IsOpen;
 
-        double SailMul => Sail[sailLevel];
-        double HoseLength => Hose[hoseLevel];
-        double AirMax => Air[airLevel];
+        public bool Paused => CaseOpen || (hud != null && hud.WinShown);
+
+        double SailMul => Expedition.SailMultiplier;
+        double HoseLength => Expedition.HoseLength;
+        double AirMax => Expedition.AirSeconds;
 
         // ratón: clic corto = ir allí; doble clic = con ráfaga; botón derecho arrastrado = girar la cámara
         Vector3 downPos; bool down;
@@ -70,29 +69,45 @@ namespace Pecio.Core
         int caseClosedFrame = -10;
         string[] notes;
         SystemRandomSource marketRandom;
+        float winAt = -1;
 
         void Awake()
         {
             Boat = BoatSim.AtStart();
-            Diver = new DiverSim { AirMax = AirMax, Air = AirMax };
             Cam = new CameraSim(Boat.X, Boat.Z);
 
             var catalog = data.LoadCatalog();
             notes = data.LoadLoreNotes();
-            Expedition = new Expedition(catalog, data.LoadMarket(), data.LoadSeabedLoot(), data.LoadPlacements(), caseSize.x, caseSize.y, seed);
+            Expedition = new Expedition(catalog, data.LoadMarket(), data.LoadSeabedLoot(), data.LoadPlacements(), seed: seed,
+                upgrades: data.upgrades != null ? data.LoadUpgrades() : null, bottles: data.LoadDriftBottles());
+            Expedition.Purse.Gold += extraGold;
+            Diver = new DiverSim { AirMax = AirMax, Air = AirMax };
             marketRandom = new SystemRandomSource(seed);
             Expedition.Market.NewDay(marketRandom);
 
-            Case = new CaseSession(catalog, Expedition.Grid, Expedition.Valuation, Expedition.Combine, Expedition.Market, Expedition.Purse);
+            Case = new CaseSession(catalog, Expedition.Grid, Expedition.Valuation, Expedition.Combine, Expedition.Market, Expedition.Purse)
+            {
+                Upgrades = Expedition.Upgrades,
+            };
             Case.DroppedToWorld += it => Expedition.DropToWorld(it, Diver, Boat);
             Case.Discovered += it => Expedition.Found.Add(it.Id);
             Case.FlagEarned += f => hud?.Toast(Expedition.EarnFlag(f), ToastTone.Gold);
+            Case.UpgradeBought += OnUpgrade;
+            Case.DebtSettled += () => winAt = UnityEngine.Time.unscaledTime + 0.5f; // bus.win, medio segundo después
             if (caseView != null)
             {
                 caseView.Bind(Case, i => i >= 0 && i < notes.Length ? notes[i] : null, marketRandom);
                 caseView.Closed += () => caseClosedFrame = UnityEngine.Time.frameCount;
             }
             treasureView?.Bind(Expedition.Field, catalog);
+            bottleView?.Bind(Expedition.Bottles);
+        }
+
+        void OnUpgrade(string id)
+        {
+            Expedition.ApplyUpgrades();
+            // la bomba nueva ya cuenta a bordo; abajo, en la próxima inmersión
+            if (!Diver.InWater) { Diver.AirMax = AirMax; Diver.Air = AirMax; }
         }
 
         void Start()
@@ -106,11 +121,18 @@ namespace Pecio.Core
             double dt = Math.Min(UnityEngine.Time.deltaTime, 0.05);
             Time += dt;
 
-            // con el maletín abierto la partida se para (main.js: S.mode === 'case'); la cámara sigue
-            if (!CaseOpen)
+            if (winAt >= 0 && UnityEngine.Time.unscaledTime >= winAt) ShowWin();
+
+            // con el maletín abierto o el recibo final la partida se para (main.js: S.mode 'case' | 'win'); la cámara sigue
+            if (hud != null && hud.WinShown)
+            {
+                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0))
+                    hud.HideWin();
+            }
+            else if (!CaseOpen)
             {
                 ReadButtons();
-                if (!CaseOpen) Simulate(dt);
+                if (!Paused) Simulate(dt);
             }
             Cam.Step(dt, new CameraFocus
             {
@@ -122,7 +144,12 @@ namespace Pecio.Core
             diverView.Apply(Diver, Boat.Davit);
             cameraView.Apply(Cam);
             if (waterView != null) waterView.Follow(Cam.CenX, Cam.CenZ, Time);
-            treasureView?.Tick(Time, Cam.CenX, Cam.CenZ);
+            var light = Expedition.Clock.Light;
+            dayLight?.Apply(light);
+            treasureView?.Tick(Time, Cam.CenX, Cam.CenZ, light.Night);
+            treasureView?.TickSonar(Time, Expedition.SonarX, Expedition.SonarZ, Expedition.SonarAge, Expedition.SonarRingSeconds);
+            bottleView?.Tick(Time, Cam.CenX, Cam.CenZ);
+            buoyView?.Tick(Time, Expedition.MapRevealed);
             hud?.Show(this);
         }
 
@@ -141,7 +168,20 @@ namespace Pecio.Core
             if ((de & DiverEvents.ReachedItem) != 0) Handle(Expedition.Reached(Diver.ReachedItem, Diver));
             if (CaseOpen) return;
             Expedition.StepDig(dt, InteractHeld, Diver);
-            Expedition.Field.StepRespawn(dt, Expedition.Loot, Boat.X, Boat.Z);
+            var we = Expedition.StepWorld(dt, Boat, Diver, Cam.CenX, Cam.CenZ, marketRandom);
+            if (hud == null) return;
+            if (we.NewDay) hud.Toast($"Amanece el día {Expedition.Clock.Day}. La Lonja tiene encargos nuevos.");
+            if (we.BottleSighted) hud.Toast("Eso que flota y hace ondas es una botella: pasa por encima con la barca, sin bucear.", ToastTone.Gold);
+            if (we.Bottle != null) hud.Toast(we.Bottle.Toast, ToastTone.Gold);
+        }
+
+        void ShowWin()
+        {
+            winAt = -1;
+            if (CaseOpen) caseView.Close();
+            down = false; orbiting = false;
+            var p = Expedition.Purse;
+            hud?.ShowWin(Expedition.Clock.Day, Expedition.Dives, p.Sold, p.Earned);
         }
 
         static bool InteractHeld => Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.JoystickButton2);
@@ -150,6 +190,7 @@ namespace Pecio.Core
         {
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleDive();
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2)) Handle(Expedition.Interact(Diver, Boat));
+            if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1)) hud?.Toast(Expedition.Sonar(Diver, Boat));
             if ((Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.JoystickButton6))
                 && UnityEngine.Time.frameCount > caseClosedFrame + 1)
                 OpenCase(Expedition.CaseOpensAsShop(Boat, Diver) ? CaseMode.Shop : CaseMode.View);
@@ -189,6 +230,7 @@ namespace Pecio.Core
         {
             switch (Diver.Toggle(Boat, AirMax))
             {
+                case DiveToggleResult.Started: Expedition.CountDive(); break;
                 case DiveToggleResult.TooFast: hud?.Toast("Frena para echar el ancla."); break;
                 case DiveToggleResult.TooShallow: hud?.Toast("Aquí hay muy poco fondo para bucear."); break;
             }

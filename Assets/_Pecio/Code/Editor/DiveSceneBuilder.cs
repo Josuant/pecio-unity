@@ -1,7 +1,8 @@
 // Pecio — menú «Pecio › Crear escena de inmersión»: monta Scenes/Test_Dive.unity con el fondo, el agua, la barca,
-// el buzo con su manguera, los tesoros, la cámara del diorama, la luz, el HUD provisional y el maletín (que en el
-// puerto es la Lonja). Crea los materiales provisionales que falten en Art/Materials. Se puede repetir: rehace la
-// escena y reutiliza los materiales.
+// el buzo con su manguera, los tesoros, las botellas a la deriva, las boyas, la cámara del diorama, la luz que
+// cambia con la hora (y el farol de la barca), el HUD provisional y el maletín (que en el puerto es la Lonja).
+// Crea los materiales provisionales que falten en Art/Materials. Se puede repetir: rehace la escena y reutiliza
+// los materiales.
 using Pecio.Boat;
 using Pecio.Camera;
 using Pecio.Core;
@@ -45,9 +46,10 @@ namespace Pecio.Editor
             var mGlint = Mat("M_Glint_Placeholder", new Color(1f, 0.85f, 0.56f, 1f), smoothness: 0, unlitAdditive: true);
             var panel = Load<PanelSettings>(Root + "UI/PanelSettings_Pecio.asset");
             var data = Load<PecioJsonData>(Root + "Data/PecioJsonData.asset");
-            if (data.placements == null)
+            if (data.placements == null || data.upgrades == null)
             {
-                data.placements = Load<TextAsset>(Root + "Data/Json/placements.json");
+                if (data.placements == null) data.placements = Load<TextAsset>(Root + "Data/Json/placements.json");
+                if (data.upgrades == null) data.upgrades = Load<TextAsset>(Root + "Data/Json/upgrades.json");
                 EditorUtility.SetDirty(data);
                 AssetDatabase.SaveAssets();
             }
@@ -84,6 +86,15 @@ namespace Pecio.Editor
             var boat = new GameObject("Barca").AddComponent<BoatView>();
             Set(boat, "placeholderMaterial", mWood);
             Set(boat, "placeholderAccent", mCabin);
+            // el farol de la barca (main.js: boat.light): se enciende de noche
+            var lantern = new GameObject("Farol").AddComponent<Light>();
+            lantern.type = LightType.Point;
+            lantern.color = new Color(1f, 0.8f, 0.5f);
+            lantern.range = 9;
+            lantern.intensity = 0;
+            lantern.shadows = LightShadows.None;
+            lantern.transform.SetParent(boat.transform, false);
+            lantern.transform.localPosition = new Vector3(0, 1.6f, 0);
 
             var hose = new GameObject("Manguera").AddComponent<LineRenderer>();
             hose.sharedMaterial = mHose;
@@ -100,6 +111,18 @@ namespace Pecio.Editor
             Set(treasures, "moundMaterial", mMound);
             Set(treasures, "glintMaterial", mGlint);
             Set(treasures, "stoneMaterial", mStone);
+
+            var bottles = new GameObject("Botellas a la deriva").AddComponent<BottleView>();
+            Set(bottles, "material", mTreasure);
+            Set(bottles, "rippleMaterial", mGlint);
+
+            var buoys = new GameObject("Boyas").AddComponent<BuoyView>();
+            Set(buoys, "material", mTreasure);
+
+            var dayLight = new GameObject("Luz del día").AddComponent<DayLightView>();
+            Set(dayLight, "sun", sun);
+            Set(dayLight, "lantern", lantern);
+            Set(dayLight, "backgroundCamera", cam);
 
             // el maletín (y la Lonja) encima del HUD, en el mismo panel
             var caseGo = new GameObject("Maletín");
@@ -124,6 +147,9 @@ namespace Pecio.Editor
             Set(dive, "waterView", waterView);
             Set(dive, "treasureView", treasures);
             Set(dive, "caseView", caseView);
+            Set(dive, "bottleView", bottles);
+            Set(dive, "buoyView", buoys);
+            Set(dive, "dayLight", dayLight);
             Set(dive, "data", data);
             Set(dive, "hud", hud);
 

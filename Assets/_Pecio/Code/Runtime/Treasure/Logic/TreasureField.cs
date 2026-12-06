@@ -30,6 +30,10 @@ namespace Pecio.Treasure.Logic
         public object Instance;
         /// <summary>Tamaño del montículo mientras se excava (1 entero, 0 deshecho).</summary>
         public double MoundScale = 1;
+        /// <summary>Segundos que le quedan al eco del sonar (el destello late).</summary>
+        public double Sonar;
+        /// <summary>Lo señalaba el mapa de una botella.</summary>
+        public bool FromBottle;
 
         public override string ToString() => $"{Id} ({X:0.##}, {Z:0.##}){(Buried ? " enterrado" : "")}{(Hidden ? " oculto" : "")}";
     }
@@ -44,6 +48,8 @@ namespace Pecio.Treasure.Logic
         /// <summary>Cogiste un tesoro suelto: el siguiente aparece como mucho en estos segundos.</summary>
         public const double RespawnAfterPickup = 10;
         public const double DefaultScale = 0.62;
+        /// <summary>Alcance del sonar y cuánto dura el eco (main.js: sonar).</summary>
+        public const double SonarRadius = 26, SonarEcho = 8;
 
         readonly List<WorldItem> items = new List<WorldItem>();
         readonly ProtoRandom rnd;
@@ -188,6 +194,20 @@ namespace Pecio.Treasure.Logic
         }
 
         /// <summary>Saca el cofre a la vista (al unir la carta).</summary>
+        /// <summary>Pulso del sonar: los tesoros visibles a menos de «radius» laten unos segundos. Devuelve cuántos.</summary>
+        public int Ping(double x, double z, double radius = SonarRadius, double seconds = SonarEcho)
+        {
+            int n = 0;
+            foreach (var it in items)
+                if (!it.Hidden && Hypot(it.X - x, it.Z - z) < radius) { it.Sonar = seconds; n++; }
+            return n;
+        }
+
+        public void StepSonar(double dt)
+        {
+            foreach (var it in items) if (it.Sonar > 0) it.Sonar = Math.Max(0, it.Sonar - dt);
+        }
+
         public void Reveal(WorldItem it)
         {
             if (it == null || !it.Hidden) return;

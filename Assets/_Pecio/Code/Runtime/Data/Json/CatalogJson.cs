@@ -146,6 +146,41 @@ namespace Pecio.Data.Json
             return cfg;
         }
 
+        /// <summary>Las botellas a la deriva (loot.json: driftBottles) con sus frases (texts.json: bottleNotes).</summary>
+        public static DriftBottleConfig LoadDriftBottles(string lootJson, string textsJson)
+        {
+            var b = JObject.Parse(lootJson)["driftBottles"];
+            return new DriftBottleConfig
+            {
+                Alive = (int)b["alive"],
+                SpawnMin = (double)b["spawnDistance"][0], SpawnMax = (double)b["spawnDistance"][1],
+                DriftSpeed = (double)b["driftSpeed"],
+                PickupRadius = (double)b["pickupRadius"],
+                MapChance = (double)b["mapChance"],
+                MapTreasures = b["mapTreasures"].Select(x => (string)x).ToArray(),
+                MapMin = (double)b["mapDistance"][0], MapMax = (double)b["mapDistance"][1],
+                BuriedChance = (double)b["buriedChance"],
+                GoldMin = (int)b["goldRange"][0], GoldMax = (int)b["goldRange"][1],
+                Notes = JObject.Parse(textsJson)["bottleNotes"].Select(x => (string)x).ToArray(),
+            };
+        }
+
+        /// <summary>Las mejoras de la Lonja (upgrades.json), en el orden en que se muestran.</summary>
+        public static List<UpgradeDef> LoadUpgrades(string upgradesJson)
+        {
+            var list = new List<UpgradeDef>();
+            foreach (var u in JObject.Parse(upgradesJson)["upgrades"])
+                list.Add(new UpgradeDef
+                {
+                    Id = (string)u["id"],
+                    Name = (string)u["name"],
+                    Description = (string)u["description"],
+                    Levels = u["levels"].Select(l => l is JArray a ? a.Select(v => (double)v).ToArray() : new[] { (double)l }).ToArray(),
+                    Costs = u["costs"].Select(c => (int)c).ToArray(),
+                });
+            return list;
+        }
+
         /// <summary>Carga todo desde la carpeta Data/Json.</summary>
         public static (ItemCatalog catalog, MarketConfig market) LoadFolder(string dir)
         {

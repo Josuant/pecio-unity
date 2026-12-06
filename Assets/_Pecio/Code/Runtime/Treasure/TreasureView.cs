@@ -1,5 +1,6 @@
 // Pecio — los tesoros del fondo en escena: un modelo provisional por pieza (forma y color según el tesoro),
-// el montículo de arena de los enterrados y el destello que los delata (main.js: spawnItem y updateItems).
+// el montículo de arena de los enterrados y el destello que los delata, más fuerte de noche y latiendo con el eco del
+// sonar, y el anillo del sonar que se abre sobre el agua (main.js: spawnItem, updateItems, sonarRing).
 // Lee TreasureField; los modelos de verdad (models.js: itemModel) llegarán con el arte.
 using System.Collections.Generic;
 using Pecio.Data;
@@ -31,7 +32,8 @@ namespace Pecio.Treasure
         ItemCatalog catalog;
         MaterialPropertyBlock mpb;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        static readonly Color GlintColor = new Color(1f, 0.85f, 0.56f);
+        static readonly Color GlintColor = new Color(1f, 0.85f, 0.56f), SonarColor = new Color(0.56f, 0.97f, 1f);
+        MeshRenderer sonarRing;
 
         public void Bind(TreasureField f, ItemCatalog c)
         {
@@ -104,10 +106,14 @@ namespace Pecio.Treasure
 
         // ---------------------------------------------------------------- cada fotograma
 
-        /// <summary>Destellos y vaivén (main.js: updateItems). cenX/cenZ: centro del bloque del diorama.</summary>
-        public void Tick(double t, double cenX, double cenZ)
+        /// <summary>
+        /// Destellos y vaivén (main.js: updateItems). cenX/cenZ: centro del bloque del diorama; night: cuánto es de noche
+        /// (0–1), que aviva y enfría los destellos.
+        /// </summary>
+        public void Tick(double t, double cenX, double cenZ, double night = 0)
         {
             if (field == null) return;
+            var tint = new Color(1, (float)(0.96 - night * 0.2), (float)(0.85 + night * 0.15));
             foreach (var kv in entries)
             {
                 var it = kv.Key; var e = kv.Value;
@@ -117,12 +123,13 @@ namespace Pecio.Treasure
                 if (!show) continue;
 
                 double depth = -it.Y;
-                double vis = (it.Buried ? 0.15 : 1) * (1 - Smooth(4, 12, depth) * 0.6);
+                double vis = (it.Buried ? 0.15 : 1) * (1 - Smooth(4, 12, depth) * 0.6) + night * 0.4;
                 double tw = System.Math.Pow(System.Math.Max(0, System.Math.Sin(t * 1.7 + it.Phase)), 6);
-                float opacity = (float)Clamp(tw * vis, 0, 1);
+                double so = it.Sonar > 0 ? 0.6 + 0.4 * System.Math.Sin(t * 8) : 0;
+                float opacity = (float)Clamp(tw * vis + so, 0, 1);
                 e.Glint.position = ProtoSpace.ToUnity(it.X, it.Y + 0.55, it.Z);
-                e.Glint.localScale = Vector3.one * (float)(0.7 + tw * 0.8) * 0.32f;
-                mpb.SetColor(BaseColor, new Color(GlintColor.r, GlintColor.g, GlintColor.b, opacity));
+                e.Glint.localScale = Vector3.one * (float)(0.7 + tw * 0.8 + so * 0.6) * 0.32f;
+                mpb.SetColor(BaseColor, new Color(GlintColor.r * tint.r, GlintColor.g * tint.g, GlintColor.b * tint.b, opacity));
                 e.GlintRenderer.SetPropertyBlock(mpb);
 
                 if (!it.Buried)
@@ -132,6 +139,24 @@ namespace Pecio.Treasure
                     e.Root.position = p;
                 }
             }
+        }
+
+        /// <summary>El anillo del sonar: se abre desde (x, z) y se apaga en 2,6 s (main.js: sonarRing).</summary>
+        public void TickSonar(double t, double x, double z, double age, double fadeSeconds = 2.6)
+        {
+            if (sonarRing == null)
+            {
+                if (glintMaterial == null) return;
+                sonarRing = ProtoMeshes.MeshObject("Anillo del sonar", transform, ProtoMeshes.Ring(0.94f, 1f, 72), glintMaterial);
+            }
+            bool show = age < fadeSeconds;
+            if (sonarRing.gameObject.activeSelf != show) sonarRing.gameObject.SetActive(show);
+            if (!show) return;
+            sonarRing.transform.localPosition = ProtoSpace.ToUnity(x, Waves.Height(x, z, t) + 0.05, z);
+            sonarRing.transform.localScale = Vector3.one * (float)(1 + age * 9);
+            mpb ??= new MaterialPropertyBlock();
+            mpb.SetColor(BaseColor, new Color(SonarColor.r, SonarColor.g, SonarColor.b, (float)((1 - age / fadeSeconds) * 0.8)));
+            sonarRing.SetPropertyBlock(mpb);
         }
 
         // ---------------------------------------------------------------- modelos provisionales

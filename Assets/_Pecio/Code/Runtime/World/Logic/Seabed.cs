@@ -58,6 +58,11 @@ namespace Pecio.World.Logic
             Start = (PortCenter.X + dx * 17.5, PortCenter.Z + dz * 17.5, Math.Atan2(dx, dz));
         }
 
+        /// <summary>Las boyas del puerto, a los lados del muelle (world.js: addBuoy).</summary>
+        public static (double X, double Z)[] PortBuoys => new[] { (DockPoint.X - 3.5, DockPoint.Z + 2.5), (DockPoint.X + 2.5, DockPoint.Z - 3.5) };
+        /// <summary>La boya roja sobre el cofre de La Garganta: aparece al unir la carta (world.js: xBuoy).</summary>
+        public static (double X, double Z) ChestBuoy => (18 + 1.5, TrenchLine(18) + 1.5);
+
         public static double HoleR(double x, double z)
         {
             double d = Hypot(x - Hole.X, z - Hole.Z), a = Math.Atan2(z - Hole.Z, x - Hole.X);

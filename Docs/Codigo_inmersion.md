@@ -1,15 +1,16 @@
-# Barca, buzo, relieve y tesoros en C#
+# Barca, buzo, relieve, tesoros y Lonja en C#
 
 C# puro, sin Unity (`noEngineReferences`), como el maletín. Es el bucle de `main.js` portado tal cual: la vista de Unity (modelos, manguera, burbujas, estela, sonidos y avisos) solo lee este estado y reacciona a sus eventos.
 
 | Ensamblado | Carpeta | Qué hace | En el prototipo |
 |---|---|---|---|
-| `Pecio.World.Logic` | `Code/Runtime/World/Logic` | `Geography` (islas, lugares, fosa, Pozo Azul, puerto, salida; ruido y `Height`), `Seabed` (rejilla de 1 m y `HeightAt`, la altura exacta de la malla), `Waves` (la ola del agua), `PMath` | `world.js`: `hash2`, `vnoise`, `fbm`, `height`, `HG`, `hAt`; `fx.js`: `waveJS` |
+| `Pecio.World.Logic` | `Code/Runtime/World/Logic` | `Geography` (islas, lugares, fosa, Pozo Azul, puerto, salida, boyas; ruido y `Height`), `Seabed` (rejilla de 1 m y `HeightAt`, la altura exacta de la malla), `Waves` (la ola del agua), `DayClock` (el reloj del día y la luz de cada hora), `PMath` | `world.js`: `hash2`, `vnoise`, `fbm`, `height`, `HG`, `hAt`, `addBuoy`; `fx.js`: `waveJS`; `main.js`: `S.clock`, `DAY`, `applyDay` |
+| `Pecio.Market` (ya estaba) | `Code/Runtime/Market` | Ahora también `Upgrades`: el nivel de cada mejora, lo que cuesta la siguiente y lo que da (maletín, manguera, aire, sonar, velas) | `state.js`: `UPG`, `S.ups`, `upVal` |
 | `Pecio.Boat.Logic` | `Code/Runtime/Boat/Logic` | `BoatSim`: avance, freno, marcha atrás, giro, ráfaga, carga, velas, encallar, borde del mapa, balanceo con las olas, destino tocado, pescante | `main.js`: `updateBoat`, destino de `clickMove` |
 | `Pecio.Camera.Logic` | `Code/Runtime/Camera/Logic` | `CameraSim`: azimut y elevación con suavizado, giros de 90°, vista cenital, zoom, órbita, centro que sigue a la barca (o a barca y buzo), base que baja con el fondo, más campo al bucear y en aguas hondas, corte en el Pozo Azul | `main.js`: `updateCamera`, `toggleView`, rueda, Z/X |
 | `Pecio.Diver.Logic` | `Code/Runtime/Diver/Logic` | `DiverSim`: bajar, caminar atado a la manguera, aire (más gasto cuanto más hondo), avisos, subir a mano o sin aire (pierde lo último), destino tocado | `main.js`: `diveToggle`, `updateDiver`, `forcedAscent`, destino de `clickMove` |
-| `Pecio.Treasure.Logic` | `Code/Runtime/Treasure/Logic` | `TreasureField`: los tesoros del fondo. Dónde caen (`ValidSpot`, repisas del Pozo Azul), los colocados a mano, el cofre oculto, los sueltos al azar y su reposición, el más cercano, excavar montículos | `main.js`: `validSpot`, `spawnItem`, `holeSpot`, `spawnCommon`, `nearestItem`, `dig`, `respawnT` |
-| `Pecio.Core.Logic` | `Code/Runtime/Core/Logic` | `Expedition`: une el fondo con el maletín, la bolsa y la Lonja. Coger (al maletín o, si no cabe, a la mano), excavar, perder lo último sin aire, devolver al mar, atracar, el cofre al unir la carta, la línea de ayuda | `main.js`: `interact`, `pickup`, `forcedAscent`, `bus.dropToWorld`, `bus.onCarta`, `updatePrompt`, `S.atPort` |
+| `Pecio.Treasure.Logic` | `Code/Runtime/Treasure/Logic` | `TreasureField`: los tesoros del fondo. Dónde caen (`ValidSpot`, repisas del Pozo Azul), los colocados a mano, el cofre oculto, los sueltos al azar y su reposición, el más cercano, excavar montículos, el eco del sonar. `BottleField`: las botellas a la deriva y las ✕ de sus mapas | `main.js`: `validSpot`, `spawnItem`, `holeSpot`, `spawnCommon`, `nearestItem`, `dig`, `respawnT`, `sonar`, `seaSpot`, `spawnBottle`, `updateBottles`, `catchBottle`, `MARKS` |
+| `Pecio.Core.Logic` | `Code/Runtime/Core/Logic` | `Expedition`: une el fondo con el maletín, la bolsa y la Lonja. Coger (al maletín o, si no cabe, a la mano), excavar, perder lo último sin aire, devolver al mar, atracar, el cofre (y la boya) al unir la carta, la línea de ayuda. Además, cada fotograma del mundo (`StepWorld`): el reloj y los encargos del día nuevo, las botellas, el sonar y la reposición; las mejoras compradas y las inmersiones | `main.js`: `interact`, `pickup`, `forcedAscent`, `bus.dropToWorld`, `bus.onCarta`, `updatePrompt`, `S.atPort`, `sonar`, `frame`; `items.js`: `resizeInv` |
 
 Los datos salen de `Data/Json`: `placements.json` (tesoros colocados), `loot.json` · `seabedCommon` (los sueltos), y el catálogo, la Lonja y las notas como en el maletín. El azar es el del prototipo (`ProtoRandom`, el Park-Miller de `world.js`).
 
@@ -21,6 +22,8 @@ Cada fotograma: `boat.Step(...)`, `diver.Step(...)` y `camera.Step(...)`, en ese
 - **Relieve, ruido y olas**: 821 puntos por todo el mapa, los lugares y las orillas, más 40 de ruido y 40 de olas.
 - **18 recorridos con guion**, con la cámara en todos: arrancar, ráfaga hasta agotarla, carga y velas, marcha atrás, encallar, destino tocado, borde del mapa, bajar con la barca rápida o en poco fondo, caminar y subir, manguera corta y larga, quedarse sin aire, el Pozo Azul, el destino del buzo, girar la cámara, la carta y el zoom, y un recorrido largo hasta aguas hondas. Se comparan barca, buzo, cámara (azimut, elevación, zoom, corte, centro, base, posición y encuadre) y eventos en 1.318 fotogramas, con un margen de 1e-7.
 - `world.json` tiene la misma geografía que el código.
+
+`LonjaTests` prueba lo de la Lonja y el mundo con los valores del prototipo: las mejoras de `upgrades.json` (costes, niveles y cómo se leen), comprarlas en la Lonja (el maletín crece sin perder nada), pagar la deuda (250, 1.000 o todo lo posible, y el recibo final una sola vez), el reloj (hora, noche, amanecer con encargos nuevos) y la luz de cada hora, las botellas (tres a la vista, lejos y en aguas hondas, a la deriva, recogerlas solo con el buzo a bordo, mapa o monedas, la ✕ que se borra al coger el tesoro, el primer aviso), el sonar (sin mejora, ecos, recarga y el cofre que no delata hasta unir la carta) y las boyas. Las botellas y el sonar no tienen golden: el prototipo usa `Math.random` para decidir si hay mapa.
 
 `TreasureTests` compara la colocación de los tesoros con el prototipo. El generador lee la lista de `main.js` y ejecuta `validSpot`, `holeSpot` y `spawnCommon` con la semilla 12345. Las 79 piezas (38 a mano, 9 del Pozo Azul, el cofre, 28 sueltas y 3 repuestas) salen en el mismo sitio, con el mismo giro y la misma fase, en el mismo orden. También comprueba que `placements.json` es esa lista; solo cambia el redondeo a centímetros, y el rubí sigue en la mano del Coloso. El resto se prueba a mano: coger, no caber, botellas con nota, excavar manteniendo E o al llegar tocando, perder lo último sin aire, devolver al mar, la carta que descubre el cofre y atracar en la Lonja.
 
@@ -37,9 +40,12 @@ Monta `Scenes/Test_Dive.unity` con formas provisionales. Las vistas solo leen la
 | Componente | Ensamblado | Qué hace |
 |---|---|---|
 | `DiveGame` | `Pecio.Core` | Bucle: entrada (teclado, mando, ratón), `Step` de barca, buzo y cámara, avisos |
-| `DiveHud` | `Pecio.Core` | HUD provisional: aire, ráfaga, profundidad, velocidad, doblones, deuda, carga, distancia a la Lonja, la ayuda de lo que se puede hacer y los avisos |
+| `DiveHud` | `Pecio.Core` | HUD provisional: día y hora, aire, ráfaga, profundidad, velocidad, doblones, deuda (con su barra), carga, sonar, distancia a la Lonja, la ayuda de lo que se puede hacer, los avisos y el recibo final al saldar la deuda |
 | `TreasureView` | `Pecio.Treasure` | Tesoros provisionales (forma y color por pieza), montículos que encogen al excavar y destellos que parpadean, más débiles cuanto más hondo o si están enterrados |
-| `CaseView` | `Pecio.UI` | El maletín de siempre: con Tab o I fuera del puerto, en modo recogida si algo no cabe, y como Lonja al atracar |
+| `CaseView` | `Pecio.UI` | El maletín de siempre: con Tab o I fuera del puerto, en modo recogida si algo no cabe, y como Lonja al atracar, con tres pestañas: Mejoras, Encargos y Deuda |
+| `BottleView` | `Pecio.Treasure` | Botellas provisionales que se mecen, sus ondas y las ✕ rojas de los mapas sobre el agua |
+| `BuoyView` | `Pecio.World` | Las boyas del puerto y la roja del cofre, que sale al unir la carta |
+| `DayLightView` | `Pecio.World` | La luz según la hora: color e intensidad de la lámpara, luz ambiente, fondo y el farol de la barca, que se enciende de noche |
 | `SeabedView` | `Pecio.World` | Malla del fondo (misma rejilla y triangulación que `Seabed.HeightAt`) con los colores de `tcol` en una textura |
 | `WaterView` | `Pecio.World` | Superficie del mar que sigue al bloque y ondula con `Waves.Height` |
 | `BoatView` · `DiverView` | `Pecio.Boat` · `Pecio.Diver` | Modelos de cajas con las medidas del prototipo; piernas y manguera |
@@ -47,7 +53,7 @@ Monta `Scenes/Test_Dive.unity` con formas provisionales. Las vistas solo leen la
 
 `ProtoSpace` pasa de las coordenadas del prototipo (three.js, mano derecha) a las de Unity invirtiendo z, para que la imagen sea la misma que en el navegador. Las simulaciones siguen en coordenadas del prototipo.
 
-Controles: WASD o flechas para navegar o caminar, Shift para la ráfaga, Espacio para bucear o subir, E para coger, excavar (mantener) o atracar en la Lonja, Tab o I para el maletín (I o Escape lo cierran), clic para ir a un punto o a un tesoro (doble clic: con ráfaga), Z y X para girar la cámara, C para la carta, la rueda para el zoom y el botón derecho para orbitar. Con el maletín abierto la partida se para.
+Controles: WASD o flechas para navegar o caminar, Shift para la ráfaga, Espacio para bucear o subir, E para coger, excavar (mantener) o atracar en la Lonja, Q para el sonar (cuando se compra), Tab o I para el maletín (I o Escape lo cierran), clic para ir a un punto o a un tesoro (doble clic: con ráfaga), Z y X para girar la cámara, C para la carta, la rueda para el zoom y el botón derecho para orbitar. Con el maletín abierto o el recibo final la partida se para (el reloj también). En `DiveGame`, «Doblones de más» da oro al empezar para probar las mejoras y la deuda.
 
 La escena no lleva EventSystem: con la entrada clásica de Unity, un EventSystem se queda el teclado y no llega al maletín. Sin él, UI Toolkit lee el teclado y el mando por su cuenta.
 
@@ -59,12 +65,16 @@ Falta respecto al prototipo: el corte de la vitrina (solo se ve el bloque de 34 
 - La comba de la manguera se queda apoyada sobre el fondo; en el prototipo se metía bajo la arena.
 - Lo que pasa al quedarse sin aire o llegar a un tesoro tocado (quitar la pieza del maletín y dejarla en el fondo, desenterrar, recoger) lo decide `Expedition` con los eventos `OutOfAir` (y `LostOnAscent`) y `ReachedItem`: `DiverSim` no conoce el inventario.
 - Los tesoros sueltos salen con el azar recién sembrado (12345). En el prototipo el mismo azar ya se había gastado montando el decorado, así que el reparto concreto es otro, aunque con las mismas reglas.
+- Las ✕ de los mapas de las botellas flotan sobre el agua, encima del tesoro, porque aún no está la carta donde las pone el prototipo.
+- Si no encuentra sitio para una botella, el prototipo lo vuelve a intentar sin parar en el mismo fotograma; aquí lo intenta una vez por botella que falte y sigue en el siguiente.
+- Pagar la deuda da un aviso («Pagas 250 al astillero Medusa. Quedan…») y comprar sin oro dice cuánto falta; en el prototipo los botones solo se apagaban.
+- La luz del día escala la luz que ya tiene la escena (a las 8:38, la hora de salida, queda igual) en vez de copiar las intensidades de three.js. El agua, las cáusticas y la exposición aún no cambian con la hora.
 - Tab abre el maletín pero no lo cierra: dentro, Tab pasa el foco a los botones (para teclado y mando). Se cierra con I, Escape o «Cerrar».
 
 ## Pendiente
 
-- En la Lonja: pagar la deuda y comprar mejoras (las mejoras de la partida aún son campos de `DiveGame`).
-- Las botellas a la deriva (oro o un mapa con una ✕), el sonar, el paso de los días (encargos nuevos) y la boya roja del cofre.
+- Probar en Play lo de la Lonja (mejoras, deuda, recibo), el día y la noche, las botellas, el sonar y la boya. Antes hay que rehacer la escena (Pecio › Crear escena de inmersión) para que tenga las vistas nuevas.
+- La carta náutica (minimapa con niebla, las ✕ y las botellas), la bitácora, el modo foto, las criaturas y el sonido.
 
 - El mordisco de la serpiente: `DiverSim` ya aplica el empujón (`Bite`, `Vx`, `Vz`), pero falta portar las criaturas que lo ponen.
 - Los valores de `balance.json` (barca, ráfaga, buzo, aire) están como constantes en el código; todavía no se leen del JSON.

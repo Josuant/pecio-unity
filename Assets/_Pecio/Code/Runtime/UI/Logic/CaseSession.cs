@@ -23,7 +23,10 @@ namespace Pecio.UI.Logic
         { Kind = kind; X = x; Y = y; W = w; H = h; Target = target; }
     }
 
-    public enum CaseSfx { None, Click, Place, Combine, Coin, Sell, Deny }
+    public enum CaseSfx { None, Click, Place, Combine, Coin, Sell, Deny, Upgrade }
+
+    /// <summary>Pestañas de la Lonja (items.js: tab 'up' | 'ord' | 'debt'). Se abre en Mejoras, como en el prototipo.</summary>
+    public enum ShopTab { Upgrades, Orders, Debt }
     public enum ToastTone { Info, Gold, Bad }
 
     public readonly struct CaseFeedback
@@ -57,6 +60,11 @@ namespace Pecio.UI.Logic
         public int CursorY { get; private set; }
         public bool SellAllArmed { get; private set; }
         public ItemInstance DiscardArmed { get; private set; }
+        public ShopTab Tab { get; private set; } = ShopTab.Upgrades;
+        /// <summary>Las mejoras que vende la Lonja. Sin ellas (null), la pestaña sale vacía.</summary>
+        public Upgrades Upgrades;
+        /// <summary>Ya se saldó la deuda (S.won): el aviso de victoria sale una sola vez.</summary>
+        public bool DebtCleared { get; private set; }
 
         // de dónde salió la pieza de la mano, para devolverla
         bool heldFromWorld;
@@ -74,6 +82,10 @@ namespace Pecio.UI.Logic
         public event Action<ItemInstance> Discovered;
         public event Action<ItemInstance, PriceQuote> Sold;
         public event Action<int> NoteRead;
+        /// <summary>Se compró una mejora (su id). El maletín ya tiene su tamaño nuevo.</summary>
+        public event Action<string> UpgradeBought;
+        /// <summary>La deuda llega a cero por primera vez (bus.win).</summary>
+        public event Action DebtSettled;
 
         public CaseSession(ItemCatalog catalog, InventoryGrid grid, Valuation valuation, CombineSystem combine, MarketService market, Purse purse)
         {
@@ -353,6 +365,48 @@ namespace Pecio.UI.Logic
             Say(CaseSfx.Coin, $"Chatarra vendida: +{Gold(sum)}", ToastTone.Gold);
             Changed?.Invoke();
         }
+
+        // ---------------------------------------------------------------- Lonja: pestañas, mejoras y deuda
+
+        public void SetTab(ShopTab tab)
+        {
+            if (Tab == tab) return;
+            Tab = tab;
+            Say(CaseSfx.Click);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Compra el siguiente nivel de una mejora. La del maletín lo agranda al momento.</summary>
+        public void BuyUpgrade(string id)
+        {
+            if (Mode != CaseMode.Shop || Upgrades == null) return;
+            var d = Upgrades.Def(id);
+            if (d == null || Upgrades.IsMax(id)) return;
+            int cost = Upgrades.NextCost(id);
+            if (!Upgrades.TryBuy(id, Purse)) { Deny($"Te faltan {Gold(cost - Purse.Gold)} doblones."); return; }
+            if (id == Upgrades.Case)
+            {
+                var (c, r) = Upgrades.CaseSize;
+                foreach (var o in Grid.Resize(c, r)) DroppedToWorld?.Invoke(o); // solo crece: no debería sobrar nada
+            }
+            Say(CaseSfx.Upgrade, $"{d.Name} mejorado.", ToastTone.Gold);
+            UpgradeBought?.Invoke(id);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Paga la deuda: una cantidad fija (250, 1.000) o, con 0, todo lo posible.</summary>
+        public void PayDebt(int amount = 0)
+        {
+            if (Mode != CaseMode.Shop || Purse.Debt <= 0) return;
+            int v = MarketService.PayDebt(Purse, amount <= 0 ? int.MaxValue : amount);
+            if (v <= 0) { Deny("No tienes oro para pagar."); return; }
+            Say(CaseSfx.Coin, Purse.Debt > 0 ? $"Pagas {Gold(v)} al astillero Medusa. Quedan {Gold(Purse.Debt)}." : $"Pagas {Gold(v)} al astillero Medusa.", ToastTone.Gold);
+            Changed?.Invoke();
+            if (Purse.Debt <= 0 && !DebtCleared) { DebtCleared = true; DebtSettled?.Invoke(); }
+        }
+
+        /// <summary>Lo pagado de la deuda inicial, de 0 a 1 (la barra de la Lonja y del HUD).</summary>
+        public double DebtPaidFraction => Market.Config.Debt > 0 ? Math.Max(0, Math.Min(1, 1 - (double)Purse.Debt / Market.Config.Debt)) : 1;
 
         public bool CanClean => Mode == CaseMode.Shop && Current != null && Current.Id == Market.Config.CleaningItem;
 

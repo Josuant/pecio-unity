@@ -1,5 +1,7 @@
 // Pecio — dónde hay tesoros en el fondo. Fuente: Data/Json/placements.json (los colocados a mano y las repisas
-// del Pozo Azul) y loot.json · seabedCommon (los que aparecen sueltos por el mapa). Sin dependencias de Unity.
+// del Pozo Azul), loot.json · seabedCommon (los que aparecen sueltos por el mapa) y driftBottles (las botellas a la
+// deriva). Sin dependencias de Unity.
+using System;
 using System.Collections.Generic;
 
 namespace Pecio.Data
@@ -28,5 +30,27 @@ namespace Pecio.Data
         public double MinHeight = -9.5, MaxHeight = -1.4;
         public double RespawnSeconds = 35;
         public int MaxAlive = 28;
+    }
+
+    /// <summary>Botellas a la deriva (loot.json: driftBottles; main.js: spawnBottle, updateBottles, catchBottle).</summary>
+    public sealed class DriftBottleConfig
+    {
+        /// <summary>Cuántas flotan a la vez.</summary>
+        public int Alive = 3;
+        /// <summary>A qué distancia de la barca aparecen.</summary>
+        public double SpawnMin = 30, SpawnMax = 75;
+        public double DriftSpeed = 0.35;
+        /// <summary>Se recogen al pasar por encima con la barca, a menos de esto.</summary>
+        public double PickupRadius = 2.6;
+        /// <summary>Probabilidad de que lleve un mapa (si no, monedas).</summary>
+        public double MapChance = 0.72;
+        public string[] MapTreasures = Array.Empty<string>();
+        /// <summary>A qué distancia de la botella queda el tesoro del mapa.</summary>
+        public double MapMin = 14, MapMax = 45;
+        public double BuriedChance = 0.6;
+        /// <summary>Monedas: de 40 a 120, de diez en diez.</summary>
+        public int GoldMin = 40, GoldMax = 120;
+        /// <summary>Frases de las botellas con mapa (texts.json: bottleNotes).</summary>
+        public string[] Notes = Array.Empty<string>();
     }
 }

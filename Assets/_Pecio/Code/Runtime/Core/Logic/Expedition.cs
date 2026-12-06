@@ -1,6 +1,7 @@
-// Pecio — la partida de buceo sin Unity: el maletín, la bolsa y la Lonja junto con los tesoros del fondo
-// (main.js: interact, pickup, forcedAscent, bus.dropToWorld, bus.onCarta, updatePrompt y S.atPort).
-// DiveGame lee el teclado y dibuja; lo que pasa al coger, excavar, perder o atracar se decide aquí.
+// Pecio — la partida de buceo sin Unity: el maletín, la bolsa, la Lonja y las mejoras junto con los tesoros del
+// fondo, las botellas a la deriva, el sonar y el reloj del día (main.js: interact, pickup, forcedAscent,
+// bus.dropToWorld, bus.onCarta, sonar, catchBottle, frame → newDay, updatePrompt y S.atPort).
+// DiveGame lee el teclado y dibuja; lo que pasa al coger, excavar, perder, atracar o navegar se decide aquí.
 using System;
 using System.Collections.Generic;
 using Pecio.Boat.Logic;
@@ -42,12 +43,25 @@ namespace Pecio.Core.Logic
         public bool Gold;
     }
 
+    /// <summary>Lo que pasó en el mundo en un fotograma (fuera del buzo y la barca).</summary>
+    public struct WorldEvents
+    {
+        /// <summary>Amaneció un día nuevo: la Lonja ya tiene encargos nuevos.</summary>
+        public bool NewDay;
+        /// <summary>La primera botella entró en el bloque del diorama.</summary>
+        public bool BottleSighted;
+        /// <summary>La barca recogió una botella (ya cobrada o con su tesoro en el fondo), o null.</summary>
+        public BottleCatch Bottle;
+    }
+
     public sealed class Expedition
     {
         /// <summary>A menos de esto del muelle y con el buzo a bordo, estás en el puerto.</summary>
         public const double PortRadius = 5;
         /// <summary>Más rápido que esto no se atraca ni se abre la Lonja.</summary>
         public const double MaxDockSpeed = 1.2;
+        /// <summary>Segundos entre pulsos del sonar (balance.json: sonar.cooldown) y lo que dura el anillo.</summary>
+        public const double SonarCooldown = 6, SonarRingSeconds = 2.6;
 
         public readonly ItemCatalog Catalog;
         public readonly ItemFactory Factory;
@@ -63,14 +77,30 @@ namespace Pecio.Core.Logic
         public readonly HashSet<string> Found = new HashSet<string>();
         /// <summary>Logros (S.flags): "corona", "idolo", "anfora", "carta".</summary>
         public readonly HashSet<string> Flags = new HashSet<string>();
+        public readonly Upgrades Upgrades;
+        public readonly DayClock Clock = new DayClock();
+        public readonly BottleField Bottles;
 
         public PickupOutcome LastPickup { get; private set; }
+        /// <summary>Se unió la carta: el cofre está a la vista y la boya roja flota encima (S.mapRevealed).</summary>
+        public bool MapRevealed { get; private set; }
+        /// <summary>Inmersiones de la partida (S.stats.dives).</summary>
+        public int Dives { get; private set; }
 
+        /// <summary>Sonar: segundos hasta el siguiente pulso, desde el último y dónde fue.</summary>
+        public double SonarWait { get; private set; }
+        public double SonarAge { get; private set; } = 9;
+        public double SonarX { get; private set; }
+        public double SonarZ { get; private set; }
+
+        /// <param name="caseCols">Tamaño del maletín si no hay mejoras; con ellas manda la mejora del maletín.</param>
         public Expedition(ItemCatalog catalog, MarketConfig market, SeabedLootConfig loot, IEnumerable<TreasurePlacement> placements,
-            int caseCols = 6, int caseRows = 5, int seed = 12345)
+            int caseCols = 6, int caseRows = 5, int seed = 12345, IEnumerable<UpgradeDef> upgrades = null, DriftBottleConfig bottles = null)
         {
             Catalog = catalog;
             Factory = new ItemFactory(catalog);
+            Upgrades = new Upgrades(upgrades);
+            if (upgrades != null) (caseCols, caseRows) = Upgrades.CaseSize;
             Grid = new InventoryGrid(caseCols, caseRows);
             Valuation = new Valuation(catalog);
             Combine = new CombineSystem(catalog, Factory);
@@ -80,11 +110,18 @@ namespace Pecio.Core.Logic
             Random = new ProtoRandom(seed);
             Field = new TreasureField(Random);
             Field.Populate(placements, loot);
+            Bottles = new BottleField(bottles, Field, Random);
         }
 
         /// <summary>Lo que pesa el maletín: frena la barca y al buzo.</summary>
         public double CargoKg => Valuation.TotalWeight(Grid.Items);
         public int CaseValue => Valuation.TotalValue(Grid.Items);
+
+        // lo que dan las mejoras (state.js: upVal)
+        public double HoseLength => Upgrades.HoseLength;
+        public double AirSeconds => Upgrades.AirSeconds;
+        public double SailMultiplier => Upgrades.SailMultiplier;
+        public bool HasSonar => Upgrades.HasSonar;
 
         public static bool AtPort(BoatSim boat, DiverSim diver) =>
             !diver.InWater && Hypot(boat.X - Geography.DockPoint.X, boat.Z - Geography.DockPoint.Z) < PortRadius;
@@ -183,7 +220,49 @@ namespace Pecio.Core.Logic
         {
             if (!Flags.Add(flag) || flag != "carta" || Field.Chest == null) return null;
             Field.Reveal(Field.Chest);
+            MapRevealed = true;
             return "La carta señala una X sobre La Garganta. Una boya roja marca el lugar.";
+        }
+
+        /// <summary>El buzo empieza a bajar: una inmersión más.</summary>
+        public void CountDive() => Dives++;
+
+        /// <summary>
+        /// Q: un pulso del sonar desde la barca (o desde el buzo, si está abajo). Hace latir los tesoros cercanos.
+        /// Devuelve el aviso, o null si aún se está recargando.
+        /// </summary>
+        public string Sonar(DiverSim diver, BoatSim boat)
+        {
+            if (!HasSonar) return "Necesitas el sonar de latón (Lonja).";
+            if (SonarWait > 0) return null;
+            SonarWait = SonarCooldown; SonarAge = 0;
+            bool aboard = diver.State == DiverState.Boat;
+            SonarX = aboard ? boat.X : diver.X; SonarZ = aboard ? boat.Z : diver.Z;
+            int n = Field.Ping(SonarX, SonarZ);
+            return n > 0 ? $"El sonar devuelve {n} eco{(n > 1 ? "s" : "")}." : "Silencio en el sonar.";
+        }
+
+        /// <summary>
+        /// Un fotograma del mundo mientras se juega: el reloj (y los encargos del día nuevo), las botellas, el sonar y
+        /// la reposición de tesoros sueltos. cenX, cenZ: el centro del bloque del diorama.
+        /// </summary>
+        public WorldEvents StepWorld(double dt, BoatSim boat, DiverSim diver, double cenX, double cenZ, IRandomSource marketRandom)
+        {
+            var ev = new WorldEvents();
+            if (Clock.Step(dt)) { Market.NewDay(marketRandom); ev.NewDay = true; }
+            ev.Bottle = Bottles.Step(dt, boat.X, boat.Z, diver.State == DiverState.Boat, cenX, cenZ, out ev.BottleSighted);
+            if (ev.Bottle != null && ev.Bottle.Treasure == null) Purse.Gold += ev.Bottle.Gold;
+            SonarWait = Math.Max(0, SonarWait - dt); SonarAge += dt;
+            Field.StepSonar(dt);
+            Field.StepRespawn(dt, Loot, boat.X, boat.Z);
+            return ev;
+        }
+
+        /// <summary>Después de comprar una mejora: el maletín crece (lo demás se lee al usarlo).</summary>
+        public void ApplyUpgrades()
+        {
+            var (c, r) = Upgrades.CaseSize;
+            if (c != Grid.Cols || r != Grid.Rows) Grid.Resize(Math.Max(c, Grid.Cols), Math.Max(r, Grid.Rows));
         }
 
         // ---------------------------------------------------------------- textos

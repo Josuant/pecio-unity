@@ -15,11 +15,14 @@ namespace Pecio.Data.Unity
         public TextAsset loot;
         public TextAsset texts;
         public TextAsset placements;
+        public TextAsset upgrades;
 
         public ItemCatalog LoadCatalog() => CatalogJson.LoadCatalog(items.text, recipes.text);
         public MarketConfig LoadMarket() => CatalogJson.LoadMarket(market.text, recipes.text, loot.text);
         public string[] LoadLoreNotes() => CatalogJson.LoadLoreNotes(texts.text);
         public List<TreasurePlacement> LoadPlacements() => CatalogJson.LoadPlacements(placements.text);
         public SeabedLootConfig LoadSeabedLoot() => CatalogJson.LoadSeabedLoot(loot.text);
+        public DriftBottleConfig LoadDriftBottles() => CatalogJson.LoadDriftBottles(loot.text, texts.text);
+        public List<UpgradeDef> LoadUpgrades() => CatalogJson.LoadUpgrades(upgrades.text);
     }
 }

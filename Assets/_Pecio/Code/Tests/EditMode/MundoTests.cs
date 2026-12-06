@@ -49,7 +49,7 @@ namespace Pecio.Tests
             var port = Geography.Port; var statue = Geography.Statue;
             Assert.That(z.Step(0.5, 1, port.X, port.Z, out var d), Is.True);
             Assert.That(d, Is.Null, "en los primeros segundos no se anuncia (el puerto de salida)");
-            Assert.That(z.Discovered, Does.Contain("port"));
+            Assert.That(z.Discovered, Has.Member("port"));
             Assert.That(z.Step(0.1, 1.1, statue.X, statue.Z, out d), Is.False, "solo mira cada 0,4 s");
             Assert.That(z.Step(0.4, 10, statue.X, statue.Z, out d), Is.True);
             Assert.That((z.Current, d), Is.EqualTo(("statue", "statue")));

@@ -240,13 +240,13 @@ namespace Pecio.Tests
             var ev = e.StepWorld(0.016, boat, diver, 999, 999, new FixedRandom());
             Assert.That(ev.Bottle, Is.Not.Null);
             Assert.That(e.Bottles.Caught, Is.EqualTo(1));
-            Assert.That(e.Bottles.Bottles, Does.Not.Contain(b));
+            Assert.That(e.Bottles.Bottles, Has.No.Member(b));
             if (ev.Bottle.Treasure != null)
             {
                 var wi = ev.Bottle.Treasure;
                 Assert.That(e.Field.Items.Count, Is.EqualTo(items + 1));
                 Assert.That(wi.FromBottle, Is.True);
-                Assert.That(BottleConfig.MapTreasures, Does.Contain(wi.Id));
+                Assert.That(BottleConfig.MapTreasures, Has.Member(wi.Id));
                 Assert.That(e.Bottles.Marks.Single().Item, Is.SameAs(wi));
                 Assert.That(ev.Bottle.Toast, Does.StartWith("Una botella con un mapa: «").And.EndWith("Hay una ✕ nueva en tu carta."));
                 Assert.That(e.Purse.Gold, Is.EqualTo(gold));

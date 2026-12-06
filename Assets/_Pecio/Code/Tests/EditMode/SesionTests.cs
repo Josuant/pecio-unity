@@ -190,6 +190,25 @@ namespace Pecio.Tests
             Assert.That(c.AzT, Is.EqualTo(Math.PI / 4 - Math.PI / 2).Within(1e-9), "200 px a la derecha: 1,2 rad, el cuarto más cercano es el anterior");
         }
 
+        // ---------------------------------------------------------------- postproceso
+
+        [Test]
+        public void TiltShiftYExposicion()
+        {
+            var c = new CameraSim(0, 0);
+            Assert.That(c.El, Is.EqualTo(CameraSim.ElevationDiorama));
+            Assert.That(c.TiltBlur, Is.EqualTo(8), "en diorama, todo el desenfoque");
+            Assert.That(c.TiltBand, Is.EqualTo(0.12));
+            c.TogglePhoto();
+            Assert.That(c.TiltBlur, Is.EqualTo(8 * 1.3).Within(1e-9), "en foto, un 30 % más");
+            c.TogglePhoto();
+            c.El = CameraSim.ElevationChart;
+            Assert.That(c.TiltBlur, Is.EqualTo(2), "desde arriba, casi nítido");
+            Assert.That(c.TiltBand, Is.EqualTo(0.3));
+            Assert.That(CameraSim.Exposure(0), Is.EqualTo(0.75));
+            Assert.That(CameraSim.Exposure(1), Is.EqualTo(0.95).Within(1e-12));
+        }
+
         // ---------------------------------------------------------------- sonido
 
         static float Peak(float[] b) => b.Max(Math.Abs);

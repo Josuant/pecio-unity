@@ -231,6 +231,7 @@ namespace Pecio.Core
             if (waterView != null) waterView.Follow(Cam.CenX, Cam.CenZ, Time);
             var light = Expedition.Clock.Light;
             dayLight?.Apply(light);
+            if (cameraView.Post != null) cameraView.Post.Apply(Cam, light.Bright);
             WaterFx.Apply(Time, light, Cam.CenX, Cam.CenZ, clipToVitrina);
             if (vitrina != null && clipToVitrina) vitrina.Tick(Cam.CenX, Cam.CenZ, Time, Cam.BaseY);
             treasureView?.Tick(Time, Cam.CenX, Cam.CenZ, light.Night);

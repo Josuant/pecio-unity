@@ -137,6 +137,18 @@ namespace Pecio.Camera.Logic
             get { var d = Direction; var t = Target; return (t.X + d.X * Distance, t.Y + d.Y * Distance, t.Z + d.Z * Distance); }
         }
 
+        /// <summary>
+        /// Desenfoque tilt-shift (main.js: post.blur uMax): radio máximo en píxeles de pantalla a densidad 1; mucho en
+        /// diorama, poco mirando desde arriba, y un 30 % más en el modo foto.
+        /// </summary>
+        public double TiltBlur => Lerp(8, 2, Smooth(1.0, 1.45, El)) * (Photo ? 1.3 : 1);
+
+        /// <summary>Media altura de la franja nítida, en fracción de la pantalla (main.js: post.blur uBand).</summary>
+        public double TiltBand => Lerp(0.12, 0.3, Smooth(1.0, 1.45, El));
+
+        /// <summary>Exposición del pase final según el brillo de la hora (main.js: uExposure = lerp(0,75, 0,95, br)).</summary>
+        public static double Exposure(double bright) => Lerp(0.75, 0.95, bright);
+
         /// <summary>Media altura del encuadre ortográfico (orthographicSize en Unity) para esta proporción de pantalla.</summary>
         public double HalfHeight(double aspect)
         {

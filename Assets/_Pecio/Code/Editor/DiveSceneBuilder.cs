@@ -86,6 +86,8 @@ namespace Pecio.Editor
             camGo.AddComponent<AudioListener>();
             var sound = camGo.AddComponent<Pecio.Audio.AudioDirector>();
             var dioramaCam = camGo.AddComponent<DioramaCamera>();
+            camGo.AddComponent<StudioPost>(); // tilt-shift, ACES, viñeta y grano (fx.js: Post)
+            UrpSetup.EnsureStudioPost();
 
             var seabed = new GameObject("Fondo", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             seabed.GetComponent<MeshRenderer>().sharedMaterial = mSeabed;

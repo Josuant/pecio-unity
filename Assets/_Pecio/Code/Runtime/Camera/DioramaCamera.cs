@@ -12,6 +12,10 @@ namespace Pecio.Camera
 
         public UnityEngine.Camera Camera => cam != null ? cam : cam = GetComponent<UnityEngine.Camera>();
 
+        StudioPost post; bool postLooked;
+        /// <summary>El postproceso del estudio, si la cámara lo lleva.</summary>
+        public StudioPost Post { get { if (!postLooked) { postLooked = true; TryGetComponent(out post); } return post; } }
+
         void Awake()
         {
             Camera.orthographic = true;

@@ -42,6 +42,33 @@ namespace Pecio.Tests
             Assert.That(Zones.Plate(7, -20), Does.EndWith("· S 20 · E 7"));
         }
 
+        // ---------------------------------------------------------------- entorno de los reflejos
+
+        [Test]
+        public void EntornoDeEstudio()
+        {
+            // mirando a cada panel se ve su luz, algo cálida
+            foreach (var p in StudioEnv.Panels)
+            {
+                var c = StudioEnv.Radiance(p.X, p.Y, p.Z);
+                Assert.That(c.R, Is.EqualTo(p.I).Within(1e-9));
+                Assert.That(c.B, Is.EqualTo(p.I * 0.92).Within(1e-9));
+            }
+            // el principal tiene 9 × 5 m (y está inclinado hacia el centro)
+            var key = StudioEnv.Panels[0];
+            Assert.That(StudioEnv.Radiance(key.X, key.Y + 2.4, key.Z).R, Is.EqualTo(1.6), "dentro, 2,4 m por encima");
+            Assert.That(StudioEnv.Radiance(key.X, key.Y + 10, key.Z).R, Is.LessThan(0.1), "fuera, 10 m por encima");
+            // la tira del techo: a lo largo de x (1,5 m en z); sus puntas, a más de 20 m, quedan tapadas por la esfera
+            Assert.That(StudioEnv.Radiance(5, 19, 0).R, Is.EqualTo(0.8));
+            Assert.That(StudioEnv.Radiance(10, 19, 0).R, Is.LessThan(0.1), "fuera de la esfera");
+            Assert.That(StudioEnv.Radiance(0, 19, 1.5).R, Is.LessThan(0.1));
+            // la esfera: oscura abajo, menos oscura arriba (los colores de three, en lineal)
+            var down = StudioEnv.Radiance(0, -1, 0); var side = StudioEnv.Radiance(0, 0, 1);
+            Assert.That(down.R, Is.EqualTo(StudioEnv.SrgbToLinear(0x15 / 255.0)).Within(1e-9));
+            Assert.That(side.R, Is.GreaterThan(down.R));
+            Assert.That(StudioEnv.Radiance(0, -1, 0, 2.6).R, Is.EqualTo(down.R * 2.6).Within(1e-9), "la ganancia lo escala todo");
+        }
+
         [Test]
         public void DescubrirLugares()
         {

@@ -1,7 +1,7 @@
 {
   "name": "Pecio.Editor",
   "rootNamespace": "Pecio.Editor",
-  "references": ["Pecio.UI", "Pecio.Data.Unity", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Pecio.World", "Pecio.Boat", "Pecio.Diver", "Pecio.Camera", "Pecio.Core", "Pecio.Treasure", "Pecio.Audio"],
+  "references": ["Pecio.UI", "Pecio.Data.Unity", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Pecio.World", "Pecio.World.Logic", "Pecio.Boat", "Pecio.Diver", "Pecio.Camera", "Pecio.Core", "Pecio.Treasure", "Pecio.Audio"],
   "includePlatforms": ["Editor"],
   "autoReferenced": false
 }

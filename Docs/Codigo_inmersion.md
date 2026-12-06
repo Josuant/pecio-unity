@@ -77,7 +77,9 @@ La mesa y el zócalo de nogal (main.js: floor, plinth, trim) son `StudioView`: u
 
 La placa de latón (main.js: plaque, drawPlaque) es `PlaqueView`: UI Toolkit dibuja en una textura de 1024 × 128 el degradado de latón, el marco, los remaches, el nombre de la zona en mayúsculas (Georgia del sistema, en lugar de Marcellus) y la línea de profundidad y coordenadas. Va en la cara del zócalo que mira a la cámara y se reescribe solo al cambiar de zona, como en el prototipo.
 
-Falta respecto al prototipo: el entorno de estudio para los reflejos, los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
+El entorno de los reflejos (fx.js: makeEnv) es `StudioEnv` (C# puro, con prueba): la esfera oscura en degradado y los tres paneles de luz. `StudioEnvBaker` lo hornea en `Art/Textures/Env_Estudio.exr`, un cubemap HDR con convolución especular de Unity, y la escena lo usa como reflejo por defecto; la luz ambiente sigue siendo la de tres colores. El menú «Pecio › Hornear entorno de reflejos» lo rehace.
+
+Falta respecto al prototipo: los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
 
 ## Diferencias con el prototipo (a propósito)
 

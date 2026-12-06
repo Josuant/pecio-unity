@@ -94,6 +94,7 @@ namespace Pecio.Editor
             RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.8f);
             RenderSettings.ambientEquatorColor = new Color(0.45f, 0.5f, 0.52f);
             RenderSettings.ambientGroundColor = new Color(0.25f, 0.22f, 0.2f);
+            StudioEnvBaker.Apply(); // los reflejos del latón y el barniz (fx.js: makeEnv)
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<UnityEngine.Camera>();

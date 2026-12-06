@@ -44,6 +44,8 @@ namespace Pecio.Core
         [SerializeField] StudioView studio;
         [Tooltip("La placa de latón con el nombre de la zona, en la cara del zócalo que mira a la cámara.")]
         [SerializeField] PlaqueView plaque;
+        [Tooltip("El faro de Puerto Albor: su linterna y el haz que gira de noche.")]
+        [SerializeField] LighthouseView lighthouse;
         [Tooltip("Cortar el mundo en el bloque del diorama, como la vitrina del prototipo.")]
         [SerializeField] bool clipToVitrina = true;
         [SerializeField] ChartView chartView;
@@ -58,6 +60,8 @@ namespace Pecio.Core
         [Header("Pruebas")]
         [Tooltip("Doblones de más al empezar, para probar las mejoras y la deuda sin bucear tanto.")]
         [SerializeField] int extraGold;
+        [Tooltip("Hora al empezar (0 medianoche, 0,5 mediodía; el juego empieza a las 0,36). Para ver la noche y el faro sin esperar.")]
+        [SerializeField, Range(0, 1)] float startClock = (float)DayClock.StartClock;
 
         const string OutOfAir = "Te quedas sin aire y la tripulación te iza a bordo.";
 
@@ -99,6 +103,7 @@ namespace Pecio.Core
             Expedition = new Expedition(catalog, data.LoadMarket(), data.LoadSeabedLoot(), data.LoadPlacements(), seed: seed,
                 upgrades: data.upgrades != null ? data.LoadUpgrades() : null, bottles: data.LoadDriftBottles());
             Expedition.Purse.Gold += extraGold;
+            if (Math.Abs(startClock - DayClock.StartClock) > 1e-4) Expedition.Clock.Clock = startClock;
             Diver = new DiverSim { AirMax = AirMax, Air = AirMax };
             marketRandom = new SystemRandomSource(seed);
             Expedition.Market.NewDay(marketRandom);
@@ -270,6 +275,7 @@ namespace Pecio.Core
                 hud.SetPortTag(tag.Show ? ProtoSpace.ToUnity(tag.X, tag.Y, tag.Z) : (Vector3?)null, cameraView.Camera, tag.Text);
             }
             buoyView?.Tick(Time, Expedition.MapRevealed, Cam.CenX, Cam.CenZ);
+            if (lighthouse != null) lighthouse.Tick(Time, light.Night, Cam.CenX, Cam.CenZ);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
             hud?.Show(this);
         }

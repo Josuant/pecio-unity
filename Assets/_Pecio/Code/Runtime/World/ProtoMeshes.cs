@@ -32,6 +32,51 @@ namespace Pecio.World
             return m;
         }
 
+        /// <summary>
+        /// Un tronco de cono centrado en el origen y de eje vertical (THREE.CylinderGeometry; con rTop 0 es ConeGeometry):
+        /// radio de arriba, de abajo, alto y lados. «open»: sin tapas.
+        /// </summary>
+        public static Mesh Cylinder(float rTop, float rBottom, float height, int segments, bool open = false)
+        {
+            var v = new System.Collections.Generic.List<Vector3>();
+            var n = new System.Collections.Generic.List<Vector3>();
+            var tris = new System.Collections.Generic.List<int>();
+            float h = height / 2, slope = (rBottom - rTop) / height;
+            for (int i = 0; i <= segments; i++)
+            {
+                float a = i * Mathf.PI * 2 / segments, c = Mathf.Cos(a), s = Mathf.Sin(a);
+                var nn = new Vector3(c, slope, s).normalized;
+                v.Add(new Vector3(rBottom * c, -h, rBottom * s)); n.Add(nn);
+                v.Add(new Vector3(rTop * c, h, rTop * s)); n.Add(nn);
+            }
+            for (int i = 0; i < segments; i++)
+            {
+                int b0 = i * 2, t0 = b0 + 1, b1 = b0 + 2, t1 = b0 + 3;
+                tris.AddRange(new[] { b0, t0, b1, b1, t0, t1 }); // por fuera (Unity: horario visto de frente)
+            }
+            if (!open)
+                foreach (float y in new[] { h, -h })
+                {
+                    float r = y > 0 ? rTop : rBottom;
+                    if (r <= 0) continue;
+                    var up = new Vector3(0, Mathf.Sign(y), 0);
+                    int center = v.Count;
+                    v.Add(new Vector3(0, y, 0)); n.Add(up);
+                    for (int i = 0; i <= segments; i++)
+                    {
+                        float a = i * Mathf.PI * 2 / segments;
+                        v.Add(new Vector3(r * Mathf.Cos(a), y, r * Mathf.Sin(a))); n.Add(up);
+                    }
+                    for (int i = 0; i < segments; i++)
+                        if (y > 0) tris.AddRange(new[] { center, center + 2 + i, center + 1 + i });
+                        else tris.AddRange(new[] { center, center + 1 + i, center + 2 + i });
+                }
+            var m = new Mesh { name = "Cilindro" };
+            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(tris, 0);
+            m.RecalculateBounds();
+            return m;
+        }
+
         /// <summary>Una primitiva sin collider, colgada de «parent», con su material y teñida si el color no es blanco.</summary>
         public static Transform Part(PrimitiveType type, string name, Transform parent, Material material, Color color)
         {

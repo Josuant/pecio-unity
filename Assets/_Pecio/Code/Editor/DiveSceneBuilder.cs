@@ -174,6 +174,18 @@ namespace Pecio.Editor
             var effects = new GameObject("Efectos").AddComponent<EffectsView>();
             Set(effects, "material", mGlint);
 
+            // el faro de Puerto Albor (world.js: faro, linterna y haz)
+            var lighthouse = new GameObject("Faro de Puerto Albor").AddComponent<LighthouseView>();
+            Set(lighthouse, "material", ShaderMat("M_Faro", "Universal Render Pipeline/Lit", m => m.SetFloat("_Smoothness", 0.2f)));
+            Set(lighthouse, "lampMaterial", ShaderMat("M_Faro_Linterna", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetColor("_BaseColor", Hex("#fff2c4"));
+                m.SetColor("_EmissionColor", Hex("#ffcf6b") * 1.5f);
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }));
+            Set(lighthouse, "beamMaterial", ShaderMat("M_Faro_Haz", "Pecio/Beam", m => m.SetColor("_BaseColor", new Color(1, 0.89f, 0.63f, 0))));
+
             var dayLight = new GameObject("Luz del día").AddComponent<DayLightView>();
             Set(dayLight, "sun", sun);
             Set(dayLight, "lantern", lantern);
@@ -225,6 +237,7 @@ namespace Pecio.Editor
             Set(dive, "vitrina", vitrina);
             Set(dive, "studio", studio);
             Set(dive, "plaque", plaque);
+            Set(dive, "lighthouse", lighthouse);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

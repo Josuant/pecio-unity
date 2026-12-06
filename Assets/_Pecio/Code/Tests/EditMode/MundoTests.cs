@@ -42,6 +42,22 @@ namespace Pecio.Tests
             Assert.That(Zones.Plate(7, -20), Does.EndWith("· S 20 · E 7"));
         }
 
+        // ---------------------------------------------------------------- el faro
+
+        [Test]
+        public void FaroDePuertoAlbor()
+        {
+            Assert.That(Lighthouse.X, Is.EqualTo(7.2).Within(1e-9));
+            Assert.That(Lighthouse.Z, Is.EqualTo(9.6).Within(1e-9));
+            Assert.That(Lighthouse.BaseY, Is.GreaterThan(0), "en tierra, en la isla del puerto");
+            Assert.That(Zones.At(Lighthouse.X, Lighthouse.Z), Is.EqualTo("port"));
+            Assert.That(Lighthouse.BeamOpacity(0), Is.EqualTo(0), "de día no hay haz");
+            Assert.That(Lighthouse.BeamOpacity(1), Is.EqualTo(0.22).Within(1e-12));
+            Assert.That(Lighthouse.LampGlow(0), Is.EqualTo(1.5));
+            Assert.That(Lighthouse.LampGlow(1), Is.EqualTo(5.5));
+            Assert.That(Lighthouse.BeamAngle(10), Is.EqualTo(6).Within(1e-12), "0,6 rad/s");
+        }
+
         // ---------------------------------------------------------------- entorno de los reflejos
 
         [Test]

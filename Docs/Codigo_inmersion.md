@@ -79,7 +79,9 @@ La placa de latón (main.js: plaque, drawPlaque) es `PlaqueView`: UI Toolkit dib
 
 El entorno de los reflejos (fx.js: makeEnv) es `StudioEnv` (C# puro, con prueba): la esfera oscura en degradado y los tres paneles de luz. `StudioEnvBaker` lo hornea en `Art/Textures/Env_Estudio.exr`, un cubemap HDR con convolución especular de Unity, y la escena lo usa como reflejo por defecto; la luz ambiente sigue siendo la de tres colores. El menú «Pecio › Hornear entorno de reflejos» lo rehace.
 
-Falta respecto al prototipo: los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional), y el faro con su haz.
+El faro de Puerto Albor (world.js: faro, linterna y haz) es `LighthouseView`, con las medidas de `Lighthouse`: la torre de cinco tramos rojos y blancos, la galería, los postes y el tejado, hechos con las mismas formas que el prototipo; la linterna brilla más de noche y el haz, un cono aditivo de 9 m con el sombreador `Pecio/Beam` (recortado a la vitrina), gira a 0,6 rad/s y solo se ve de noche. Para probar la noche sin esperar, `DiveGame` tiene en «Pruebas» la hora al empezar.
+
+Falta respecto al prototipo: los modelos (también los de los tesoros, los animales y el Coloso: el rubí descansa sobre un pedestal provisional) y el resto del decorado del puerto (muelle, casas, palmeras y gente).
 
 ## Diferencias con el prototipo (a propósito)
 

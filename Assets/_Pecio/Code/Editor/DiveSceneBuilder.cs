@@ -4,6 +4,7 @@
 // es la Lonja).
 // Crea los materiales provisionales que falten en Art/Materials. Se puede repetir: rehace la escena y reutiliza
 // los materiales.
+using System.Linq;
 using Pecio.Boat;
 using Pecio.Camera;
 using Pecio.Core;
@@ -157,6 +158,7 @@ namespace Pecio.Editor
 
             var treasures = new GameObject("Tesoros").AddComponent<TreasureView>();
             Set(treasures, "itemMaterial", mTreasure);
+            SetArray(treasures, "models", Models("Treasures"));
             Set(treasures, "moundMaterial", mMound);
             Set(treasures, "glintMaterial", mGlint);
 
@@ -324,6 +326,21 @@ namespace Pecio.Editor
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Models/" + folder }))
                 return AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
             return null;
+        }
+
+        /// <summary>Todos los modelos importados en Art/Models/«folder».</summary>
+        static GameObject[] Models(string folder) =>
+            AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Models/" + folder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(m => m != null).ToArray();
+
+        static void SetArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void Set(Object target, string field, Object value)

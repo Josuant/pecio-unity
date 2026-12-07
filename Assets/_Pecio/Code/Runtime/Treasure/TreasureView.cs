@@ -1,7 +1,8 @@
 // Pecio — los tesoros del fondo en escena: un modelo provisional por pieza (forma y color según el tesoro),
 // el montículo de arena de los enterrados y el destello que los delata, más fuerte de noche y latiendo con el eco del
 // sonar, y el anillo del sonar que se abre sobre el agua (main.js: spawnItem, updateItems, sonarRing).
-// Lee TreasureField; los modelos de verdad (models.js: itemModel) llegarán con el arte.
+// Lee TreasureField. Si en «models» hay uno cuyo nombre es el del objeto (Art/Models/Treasures/<Objeto>, ver
+// TreasureModels), se usa ese, ajustado al tamaño que tenía en el prototipo; si no, la pieza provisional.
 using System.Collections.Generic;
 using Pecio.Data;
 using Pecio.Treasure.Logic;
@@ -18,6 +19,8 @@ namespace Pecio.Treasure
         [SerializeField] Material moundMaterial;
         [Tooltip("Sin luz y aditivo: el destello.")]
         [SerializeField] Material glintMaterial;
+        [Tooltip("Modelos de verdad (Art/Models/Treasures). Cada uno se llama como su objeto: «Cofre» para «cofre».")]
+        [SerializeField] GameObject[] models;
 
         sealed class Entry
         {
@@ -158,6 +161,9 @@ namespace Pecio.Treasure
         {
             catalog.TryGet(id, out var def);
             int w = def?.GridW ?? 1, h = def?.GridH ?? 1;
+            if (models != null)
+                foreach (var m in models)
+                    if (m != null && TreasureModels.Matches(id, m.name)) { PlaceModel(m, parent, (float)TreasureModels.Length(id, w, h)); return; }
             var c = ColorOf(id, def);
             switch (id)
             {
@@ -185,6 +191,25 @@ namespace Pecio.Treasure
                     Place(Part(PrimitiveType.Cube, "Pieza", parent, itemMaterial, c), 0, 0.12f * h, 0, 0.36f * w, 0.24f * h, 0.36f * h);
                     break;
             }
+        }
+
+        /// <summary>El modelo de verdad: su lado más largo en horizontal mide «length» y su base queda en el suelo.</summary>
+        static void PlaceModel(GameObject prefab, Transform parent, float length)
+        {
+            // se mide suelto, en el origen y sin giro, con el giro y la escala que trae la raíz del FBX
+            var m = Instantiate(prefab);
+            m.name = prefab.name;
+            var rs = m.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { m.transform.SetParent(parent, false); return; }
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            float k = length / Mathf.Max(1e-4f, Mathf.Max(b.size.x, b.size.z));
+            var c = b.center;
+            m.transform.SetParent(parent, false);
+            m.transform.localScale = prefab.transform.localScale * k;
+            m.transform.localPosition = new Vector3(-c.x, -b.min.y, -c.z) * k;
+            foreach (var col in m.GetComponentsInChildren<Collider>()) Destroy(col);
+            foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
 
         static void Place(Transform t, float x, float y, float z, float sx, float sy, float sz)

@@ -77,7 +77,7 @@ namespace Pecio.World
             {
                 // de Meshy: mira a −Z y se gira para mirar a +X como el de piezas; del morro a la cola, 9,5 m
                 var m = Instantiate(model, root, false);
-                var spin = Quaternion.Euler(0, -90, 0);
+                var spin = Quaternion.Euler(0, -90 + WorldDressing.ModelYawFix(model.name), 0);
                 m.transform.localRotation = spin * model.transform.localRotation;
                 var rs = m.GetComponentsInChildren<Renderer>();
                 var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);

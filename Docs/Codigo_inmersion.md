@@ -156,6 +156,8 @@ Falta respecto al prototipo: los modelos de `models.js` de los peces, la serpien
   - con poco aire vuelve la percusión.
   Las tablas están al principio de `MusicMix.cs`: cambiar la mezcla es cambiar esos números. La escena la monta «Crear escena de inmersión» (la carpeta con más de un archivo son las capas; un archivo suelto sigue valiendo como canción entera).
 
+- **Retoques tras jugar** (pedidos por el usuario): las nubes van más altas (la panza, de 10,5 a 13 m: por encima de la copa más alta, y una prueba lo vigila); los árboles, más altos (de 4,6 a 8,6 m por encima del fondo que pisan, más lo hondo); sin aviso al encallar ni al chocar (el golpe y el sonido siguen); el koi kohaku de Meshy tiene la cabeza donde los demás la cola y se gira 180° (`WorldDressing.ModelYawFix`); y la sombra del sol bajo el agua es más blanda y nunca negra del todo (de un 30 % a un 60 % de luz según lo hondo), para que la de la barca no parezca una segunda barca en el fondo.
+
 
 ## Pendiente
 

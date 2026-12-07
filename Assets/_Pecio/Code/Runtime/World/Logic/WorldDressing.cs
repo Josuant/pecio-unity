@@ -27,6 +27,12 @@ namespace Pecio.World.Logic
         public static readonly string[] Ruins = { "ColumnaGrande", "Columnata", "Templo", "Torre" };
         public const string Kelp = "Kelp", FloatingRock = "RocaArbol", Hand = "ManoColoso";
 
+        /// <summary>
+        /// Giro de más (grados) para los modelos de Meshy que llegaron mirando al revés que los demás: el koi kohaku tiene
+        /// la cola donde los otros tienen la cabeza.
+        /// </summary>
+        public static float ModelYawFix(string model) => model == "KoiKohaku" ? 180f : 0f;
+
         /// <summary>La mano del Coloso: el rubí descansa en la palma (Geography.StatueHand, a StatueHandY).</summary>
         public const double HandLength = 13, HandPalm = 0.5, HandReach = 0.2;
 
@@ -81,7 +87,7 @@ namespace Pecio.World.Logic
                     double grove = Geography.VNoise(x * 0.045 + 17, z * 0.045 - 5);
                     if (R(i, j, 23) > (grove > 0.6 ? 0.55 : grove > 0.48 ? 0.16 : 0.03)) continue;
                     string m = h > -3 && R(i, j, 24) < 0.45 ? "Manglar" : Trees[(int)(R(i, j, 25) * 3)];
-                    list.Add(new Dressing { Model = m, X = x, Y = h - 0.2, Z = z, Yaw = R(i, j, 26) * Math.PI * 2, Size = Math.Max(0, -h) + 2.8 + R(i, j, 27) * 2.6, ByHeight = true });
+                    list.Add(new Dressing { Model = m, X = x, Y = h - 0.2, Z = z, Yaw = R(i, j, 26) * Math.PI * 2, Size = Math.Max(0, -h) + 4.6 + R(i, j, 27) * 4.0, ByHeight = true });
                 }
             // ruinas grandes: sueltas por el mar y muchas en la Isla de las Columnas
             for (int i = -8; i <= 8; i++)
@@ -126,12 +132,14 @@ namespace Pecio.World.Logic
     {
         public const int Count = 9;
         public const double Tile = 52, WindX = 0.45, WindZ = 0.18;
+        /// <summary>La panza de la nube más baja: por encima de las copas más altas de los árboles.</summary>
+        public const double MinHeight = 10.5;
 
         /// <summary>Centro (prototipo), alto y tamaño de la nube i en el instante t, la copia más cerca de (cx, cz).</summary>
         public static (double X, double Y, double Z, double Size, int Shape) Pose(int i, double t, double cx, double cz)
         {
             double bx = Geography.Hash2(i * 17 + 3, 41) * Tile + t * WindX, bz = Geography.Hash2(i * 23 + 5, 97) * Tile + t * WindZ;
-            return (Wrap(bx, cx), 5.2 + Geography.Hash2(i, 7) * 2, Wrap(bz, cz), 1.6 + Geography.Hash2(i, 11) * 1.8, i % 5);
+            return (Wrap(bx, cx), MinHeight + Geography.Hash2(i, 7) * 2.5, Wrap(bz, cz), 1.9 + Geography.Hash2(i, 11) * 2.0, i % 5);
         }
 
         static double Wrap(double v, double c) => c + (((v - c) % Tile + Tile * 1.5) % Tile) - Tile / 2;

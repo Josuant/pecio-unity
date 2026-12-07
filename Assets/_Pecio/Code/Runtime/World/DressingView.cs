@@ -65,7 +65,7 @@ namespace Pecio.World
             float k = (float)size / Mathf.Max(1e-3f, byHeight ? b.size.y : Mathf.Max(b.size.x, b.size.y, b.size.z));
             var m = Instantiate(f.Prefab, holder, false);
             m.name = f.Prefab.name;
-            var spin = Quaternion.Euler(0, yaw, 0);
+            var spin = Quaternion.Euler(0, yaw + WorldDressing.ModelYawFix(f.Prefab.name), 0);
             m.transform.localRotation = spin * f.Prefab.transform.localRotation;
             m.transform.localScale = f.Prefab.transform.localScale * k;
             var c = b.center;

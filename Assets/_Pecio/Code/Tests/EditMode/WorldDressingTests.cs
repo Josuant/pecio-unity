@@ -56,6 +56,9 @@ namespace Pecio.Tests
                 Assert.That(System.Math.Abs(b.Z + 20), Is.LessThanOrEqualTo(CloudField.Tile / 2 + 1e-9));
                 Assert.That(a.Y, Is.GreaterThan(5), "por encima de los islotes que flotan");
             }
+            // y ninguna nube roza una copa: la panza queda por encima del árbol más alto
+            double top = WorldDressing.Build().Where(d => WorldDressing.Trees.Contains(d.Model)).Max(d => d.Y + d.Size);
+            Assert.That(CloudField.MinHeight, Is.GreaterThan(top + 1));
         }
 
         [Test]

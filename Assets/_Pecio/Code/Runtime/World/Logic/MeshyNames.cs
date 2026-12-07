@@ -48,7 +48,8 @@ namespace Pecio.World.Logic
             var words = Regex.Split(s, @"[^A-Za-z0-9]+").Where(w => w.Length > 0).ToList();
             while (words.Count > 1 && Regex.IsMatch(words[words.Count - 1], "^(model|3d|mesh|texture)$", RegexOptions.IgnoreCase))
                 words.RemoveAt(words.Count - 1);
-            string name = string.Concat(words.Select(w => char.ToUpperInvariant(w[0]) + w.Substring(1).ToLowerInvariant()));
+            // en minúsculas («fishing») se capitaliza; con mayúsculas dentro («TreasureChest») se respeta
+            string name = string.Concat(words.Select(w => char.ToUpperInvariant(w[0]) + (w.Any(char.IsUpper) ? w.Substring(1) : w.Substring(1).ToLowerInvariant())));
             if (name.Length == 0 || char.IsDigit(name[0])) name = "Modelo" + name;
             return name;
         }

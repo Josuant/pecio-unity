@@ -28,6 +28,7 @@ namespace Pecio.Tests
             Assert.That(MeshyNames.Clean("Meshy_AI_Golden_Crown_20270101_text-to-3d"), Is.EqualTo("GoldenCrown"));
             Assert.That(MeshyNames.Clean("cofre-pirata"), Is.EqualTo("CofrePirata"), "un nombre ya puesto a mano se respeta");
             Assert.That(MeshyNames.Clean("Meshy_AI_20270101"), Is.EqualTo("Modelo"));
+            Assert.That(MeshyNames.Clean("TreasureChest"), Is.EqualTo("TreasureChest"), "las mayúsculas de dentro se respetan");
             Assert.That(MeshyNames.Unique("Barca", n => n == "Barca" || n == "Barca2"), Is.EqualTo("Barca3"));
         }
 

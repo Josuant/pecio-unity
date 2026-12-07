@@ -2,7 +2,8 @@
 // textura que traen, para que encajen solos en el estilo del mundo (luz por escalones, sombra azul, musgo, agua). Los
 // valores dependen de la carpeta: la barca y el buzo no se recortan a la vitrina ni llevan musgo; los tesoros, las
 // criaturas y los sitios sí se recortan, y lo que vive en el fondo admite musgo. Lo que tenía aspecto metálico recibe el
-// brillo de borde limpio. Se ejecuta después del importador de materiales de URP.
+// brillo de borde limpio (en lo que marque su textura de metal, si la trae). Los que prepara MeshyInbox traen las
+// texturas al lado con nombre fijo (<Nombre>_Color.png, <Nombre>_Metal.png). Se ejecuta después del de URP.
 using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace Pecio.Editor.Importers
         public override int GetPostprocessOrder() => 100; // después del de URP, que crea el material Lit
 
         /// <summary>Subirla vuelve a importar todos los modelos (hace falta al cambiar lo que hace este importador).</summary>
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessModel()
         {
@@ -52,7 +53,7 @@ namespace Pecio.Editor.Importers
         {
             if (!Ours(assetPath)) return;
             string path = assetPath, folder = System.IO.Path.ChangeExtension(path, null) + ".fbm";
-            if (AssetDatabase.IsValidFolder(folder)) return;
+            if (AssetDatabase.IsValidFolder(folder) || System.IO.File.Exists(Sibling(path, "_Color.png"))) return;
             EditorApplication.delayCall += () =>
             {
                 if (AssetDatabase.IsValidFolder(folder) || !(AssetImporter.GetAtPath(path) is ModelImporter mi)) return;
@@ -72,7 +73,10 @@ namespace Pecio.Editor.Importers
             if (shader == null) shader = Shader.Find(ShaderName);
             if (shader == null) { Debug.LogError($"[Pecio] No encuentro {ShaderName} para {assetPath}."); return; }
 
-            Texture tex = material.HasProperty("_BaseMap") ? material.GetTexture("_BaseMap") : null;
+            // los que prepara MeshyInbox traen al lado <Nombre>_Color.png y <Nombre>_Metal.png
+            Texture tex = Convention(Sibling(assetPath, "_Color.png"));
+            Texture metalMap = Convention(Sibling(assetPath, "_Metal.png"));
+            if (tex == null && material.HasProperty("_BaseMap")) tex = material.GetTexture("_BaseMap");
             if (tex == null && description.TryGetProperty("DiffuseColor", out TexturePropertyDescription d)) tex = d.texture;
             if (tex == null && description.TryGetProperty("base_color", out TexturePropertyDescription b)) tex = b.texture;
             Color tint = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white;
@@ -85,7 +89,25 @@ namespace Pecio.Editor.Importers
             var (clip, moss) = Defaults(assetPath.Replace('\\', '/'));
             material.SetFloat("_Clip", clip ? 1 : 0);
             material.SetFloat("_Moss", moss);
-            material.SetFloat("_Specular", metal > 0.5f ? 0.6f : 0f);
+            material.SetTexture("_MetalMap", metalMap);
+            material.SetFloat("_Specular", metalMap != null || metal > 0.5f ? 0.6f : 0f);
+        }
+
+        static string Sibling(string modelPath, string suffix) =>
+            System.IO.Path.ChangeExtension(modelPath, null).Replace("\\", "/") + suffix;
+
+        /// <summary>Una textura por su ruta, como dependencia (si aparece o cambia, el modelo se vuelve a importar).</summary>
+        Texture Convention(string path)
+        {
+            context.DependsOnSourceAsset(path);
+            return AssetDatabase.LoadAssetAtPath<Texture>(path);
+        }
+
+        /// <summary>La del metal es un dato, no un color: sin sRGB.</summary>
+        void OnPreprocessTexture()
+        {
+            if (!Ours(assetPath) || !assetPath.EndsWith("_Metal.png")) return;
+            ((TextureImporter)assetImporter).sRGBTexture = false;
         }
     }
 }

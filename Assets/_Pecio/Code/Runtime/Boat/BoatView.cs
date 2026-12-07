@@ -49,9 +49,11 @@ namespace Pecio.Boat
             hull.SetParent(transform, false);
             var m = Instantiate(model, hull, false);
             m.name = model.name;
-            m.transform.localPosition = modelOffset;
-            m.transform.localRotation = Quaternion.Euler(0, modelYaw, 0);
-            m.transform.localScale = Vector3.one * modelScale;
+            // sobre el giro y la escala que ya trae la raíz del FBX (el de Blender viene girado −90° en X)
+            var spin = Quaternion.Euler(0, modelYaw, 0);
+            m.transform.localPosition = modelOffset + spin * model.transform.localPosition * modelScale;
+            m.transform.localRotation = spin * model.transform.localRotation;
+            m.transform.localScale = model.transform.localScale * modelScale;
             foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
             foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }

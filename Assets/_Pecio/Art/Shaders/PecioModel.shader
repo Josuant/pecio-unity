@@ -1,7 +1,7 @@
 // Pecio — los modelos de verdad (los de Meshy: barca, buzo, tesoros, criaturas), con el mismo aspecto que el resto
 // del mundo en el estilo anime: el color de su textura (por _BaseColor y, si se pide, por el color de vértice), la luz
 // del sol por escalones (PecioToon) con la sombra blanda y azul bajo el agua, un brillo de borde limpio para el metal
-// y las gemas (_Specular, _Gloss), el musgo de lo hundido (_Moss) y el parche de fx.js bajo la superficie. Se recorta
+// y las gemas (_Specular, _Gloss; solo donde _MetalMap es blanco, si el modelo la trae), el musgo de lo hundido (_Moss) y el parche de fx.js bajo la superficie. Se recorta
 // a la vitrina si _Clip está activo (la barca y el buzo no se recortan, como en el prototipo).
 Shader "Pecio/Model"
 {
@@ -9,6 +9,7 @@ Shader "Pecio/Model"
     {
         _BaseMap ("Textura", 2D) = "white" {}
         _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        _MetalMap ("Dónde es metal (blanco: brilla)", 2D) = "white" {}
         [HDR] _EmissionColor ("Brillo (lineal)", Color) = (0, 0, 0, 0)
         [Toggle] _VertexColors ("Multiplicar por el color de vértice", Float) = 0
         _Specular ("Brillo de borde limpio", Range(0, 1)) = 0
@@ -29,6 +30,7 @@ Shader "Pecio/Model"
         #include "PecioShadows.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_MetalMap); SAMPLER(sampler_MetalMap);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             float4 _BaseColor;
@@ -112,6 +114,7 @@ Shader "Pecio/Model"
                 float3 V = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float3 H = normalize(l.direction + V);
                 float spec = smoothstep(0.5, 0.56, pow(saturate(dot(n, H)), _Gloss)) * _Specular;
+                spec *= SAMPLE_TEXTURE2D(_MetalMap, sampler_MetalMap, i.uv).r;
                 c += l.color * spec * sh;
                 c = PecioUnderwater(c, i.positionWS, _Caustics, sh);
                 c = MixFog(c, i.fog);

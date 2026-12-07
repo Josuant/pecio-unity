@@ -11,8 +11,8 @@ Shader "Pecio/Water"
 {
     Properties
     {
-        _Shallow ("Somero", Color) = (0.04, 0.44, 0.58, 1)
-        _DeepWater ("Hondo", Color) = (0.004, 0.06, 0.1, 1)
+        _Shallow ("Somero", Color) = (0.03, 0.5, 0.52, 1)
+        _DeepWater ("Hondo", Color) = (0.002, 0.05, 0.065, 1)
     }
     SubShader
     {
@@ -120,7 +120,7 @@ Shader "Pecio/Water"
                 float3 V = normalize(GetWorldSpaceViewDir(w));
                 float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
                 float3 col = lerp(_Shallow.rgb, _DeepWater.rgb, smoothstep(0.5, 10.0, d)) * _PecioBright;
-                float a = lerp(0.02, 0.24, smoothstep(1.5, 12.0, d));
+                float a = lerp(0.03, 0.42, smoothstep(1.0, 11.0, d)); // lo hondo se ve más oscuro y más lejos
                 float3 L = GetMainLight().direction;
                 float3 H = normalize(L + V);
                 float sp = pow(max(dot(N, H), 0.0), 900.0) * 0.9 * step(0.72, PecioHash(floor(p * 14.0) + floor(t * 3.0)));

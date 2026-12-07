@@ -17,7 +17,7 @@ namespace Pecio.World
         static readonly Vector4[] wake = new Vector4[Wake.Count];
 
         /// <summary>DEEP_BASE de fx.js (lineal): el color de lo hondo a pleno día.</summary>
-        public static readonly Color DeepBase = new Color(0.004f, 0.05f, 0.085f);
+        public static readonly Color DeepBase = new Color(0.002f, 0.045f, 0.06f); // más verde azulado que el de fx.js (las referencias)
 
         /// <summary>Cuánto se ve de lado a lado: la mitad del bloque del diorama.</summary>
         public const float Half = Geography.Half;

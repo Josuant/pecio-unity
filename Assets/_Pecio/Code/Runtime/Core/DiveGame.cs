@@ -48,6 +48,10 @@ namespace Pecio.Core
         [SerializeField] LighthouseView lighthouse;
         [Tooltip("El decorado del mundo: arrecife, puerto, columnas, Coloso y pecio.")]
         [SerializeField] DecorView decor;
+        [Tooltip("Árboles, islotes que flotan, ruinas, corales, kelp y nadadores de Meshy (WorldDressing).")]
+        [SerializeField] DressingView dressing;
+        [Tooltip("Las nubes por encima del diorama.")]
+        [SerializeField] CloudsView clouds;
         [Tooltip("Cortar el mundo en el bloque del diorama, como la vitrina del prototipo.")]
         [SerializeField] bool clipToVitrina = true;
         [SerializeField] ChartView chartView;
@@ -282,6 +286,8 @@ namespace Pecio.Core
             buoyView?.Tick(Time, Expedition.MapRevealed, Cam.CenX, Cam.CenZ);
             if (lighthouse != null) lighthouse.Tick(Time, light.Night, Cam.CenX, Cam.CenZ);
             if (decor != null) decor.Tick(Cam.CenX, Cam.CenZ, clipToVitrina);
+            dressing?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina);
+            clouds?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina, Diver.InWater ? diverView.transform.position : boatView.transform.position, cameraView.Camera);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
             hud?.Show(this);
         }

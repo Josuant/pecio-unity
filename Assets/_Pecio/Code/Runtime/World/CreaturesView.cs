@@ -10,6 +10,8 @@ namespace Pecio.World
     {
         [Tooltip("Iluminado y blanco: cada pieza se tiñe con _BaseColor.")]
         [SerializeField] Material material;
+        [Tooltip("Los koi de Meshy (Art/Models/Creatures/Koi…): si los hay, sustituyen a los dos de piezas.")]
+        [SerializeField] GameObject[] koiModels;
 
         Transform[] segments;
         Transform head, jaw;
@@ -70,6 +72,22 @@ namespace Pecio.World
         Transform BuildKoi(int i)
         {
             var root = Group($"Koi {i + 1}", transform);
+            var model = koiModels != null && koiModels.Length > 0 ? koiModels[i % koiModels.Length] : null;
+            if (model != null)
+            {
+                // de Meshy: mira a −Z y se gira para mirar a +X como el de piezas; del morro a la cola, 9,5 m
+                var m = Instantiate(model, root, false);
+                var spin = Quaternion.Euler(0, -90, 0);
+                m.transform.localRotation = spin * model.transform.localRotation;
+                var rs = m.GetComponentsInChildren<Renderer>();
+                var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                float k = 9.5f / Mathf.Max(b.size.x, b.size.z);
+                m.transform.localScale = model.transform.localScale * k;
+                b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                m.transform.localPosition = -root.InverseTransformPoint(b.center); // centrado en el koi
+                foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                return root;
+            }
             var white = ProtoMeshes.Hex("#f3eee6");
             var body = ProtoMeshes.Part(PrimitiveType.Sphere, "Cuerpo", root, material, white);
             body.localScale = new Vector3(7.9f, 1.48f * 0.72f, 1.48f);

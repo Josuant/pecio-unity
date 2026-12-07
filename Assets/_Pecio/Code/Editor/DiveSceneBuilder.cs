@@ -177,6 +177,7 @@ namespace Pecio.Editor
 
             var creatures = new GameObject("Animales").AddComponent<CreaturesView>();
             Set(creatures, "material", mTreasure);
+            SetArray(creatures, "koiModels", Models("Creatures").Where(m => m.name.StartsWith("Koi")).ToArray());
 
             var effects = new GameObject("Efectos").AddComponent<EffectsView>();
             Set(effects, "material", mGlint);
@@ -184,6 +185,13 @@ namespace Pecio.Editor
             // el decorado: el arrecife del fondo, Puerto Albor, las columnas, el Coloso y el pecio (world.js: buildScatter, buildDecor)
             var decor = new GameObject("Decorado").AddComponent<DecorView>();
             Set(decor, "material", ShaderMat("M_Decor", "Pecio/Decor", m => m.enableInstancing = true));
+
+            // lo que viste el mundo para el ambiente de las referencias: árboles, islotes que flotan, ruinas, corales,
+            // kelp y nadadores (modelos de Meshy), y las nubes por encima del diorama
+            var dressing = new GameObject("Ambiente").AddComponent<DressingView>();
+            SetArray(dressing, "models", Models("Props").Concat(Models("Sites")).Concat(Models("Creatures")).ToArray());
+            var clouds = new GameObject("Nubes").AddComponent<CloudsView>();
+            Set(clouds, "cloudMaterial", ShaderMat("M_Nube", "Pecio/Cloud"));
 
             // la luz del faro de Puerto Albor (world.js: linterna y haz; la torre va con el decorado)
             var lighthouse = new GameObject("Faro de Puerto Albor").AddComponent<LighthouseView>();
@@ -249,6 +257,8 @@ namespace Pecio.Editor
             Set(dive, "plaque", plaque);
             Set(dive, "lighthouse", lighthouse);
             Set(dive, "decor", decor);
+            Set(dive, "dressing", dressing);
+            Set(dive, "clouds", clouds);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

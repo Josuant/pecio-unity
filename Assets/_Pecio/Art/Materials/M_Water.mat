@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats: []
     m_Colors:
-    - _DeepWater: {r: 0.004, g: 0.06, b: 0.1, a: 1}
-    - _Shallow: {r: 0.04, g: 0.44, b: 0.58, a: 1}
+    - _DeepWater: {r: 0.002, g: 0.05, b: 0.065, a: 1}
+    - _Shallow: {r: 0.03, g: 0.5, b: 0.52, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

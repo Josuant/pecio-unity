@@ -1,6 +1,9 @@
 // Pecio — la superficie del agua (fx.js: waterSurface): casi transparente en lo somero y más opaca en lo hondo,
 // reflejo de Fresnel, destellos del sol, chispas que titilan (verdes de noche), espuma en la orilla y el borde
 // blanco donde la vitrina corta el agua. Las olas las mueve WaterView; aquí solo se recalcula su normal.
+// Para el estilo de la referencia anime, lo de debajo se ve a través del agua y se deforma con las olas: se lee la
+// imagen de la escena (lo opaco ya lleva su azul por profundidad) un poco desplazada según la normal, más cuanto más
+// agua hay delante, salvo donde ese punto desplazado queda por encima del agua (no se cuela el casco de la barca).
 Shader "Pecio/Water"
 {
     Properties
@@ -26,6 +29,8 @@ Shader "Pecio/Water"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "PecioUnderwater.hlsl"
 
             TEXTURE2D(_PecioHeight); SAMPLER(sampler_PecioHeight);
@@ -36,6 +41,19 @@ Shader "Pecio/Water"
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
+
+            /// Distancia a la cámara a lo largo de la vista de un valor del búfer de profundidad (también en ortográfica).
+            float EyeDepth(float raw)
+            {
+                if (unity_OrthoParams.w > 0.5)
+                {
+                #if UNITY_REVERSED_Z
+                    raw = 1.0 - raw;
+                #endif
+                    return lerp(_ProjectionParams.y, _ProjectionParams.z, raw);
+                }
+                return LinearEyeDepth(raw, _ZBufferParams);
+            }
 
             Varyings vert(Attributes i)
             {
@@ -82,7 +100,15 @@ Shader "Pecio/Water"
                 c = lerp(c, 0.96 * max(_PecioBright, 0.35), foam * 0.85);
                 c += rim * 0.55 * max(_PecioBright, 0.4);
                 float alpha = saturate(a + fres * 0.22 + sp * 0.5 + foam * 0.85 + rim * 0.6 + tw * 0.7);
-                return half4(c, alpha);
+                // lo de debajo, deformado por las olas
+                float2 suv = GetNormalizedScreenSpaceUV(i.positionCS);
+                float surf = -TransformWorldToView(w).z;
+                float thick = EyeDepth(SampleSceneDepth(suv)) - surf;
+                float3 nV = TransformWorldToViewDir(N);
+                float2 ruv = suv + nV.xy * 0.035 * saturate(thick / 3.0);
+                if (EyeDepth(SampleSceneDepth(ruv)) < surf) ruv = suv;
+                float3 under = SampleSceneColor(ruv);
+                return half4(lerp(under, c, alpha), 1.0);
             }
             ENDHLSL
         }

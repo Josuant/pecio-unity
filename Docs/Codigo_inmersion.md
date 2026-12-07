@@ -107,6 +107,11 @@ Falta respecto al prototipo: los modelos de `models.js` (la barca, el buzo, los 
 
 - El informe de la sesión se guarda como JSON en `Informes/` dentro de `Application.persistentDataPath` y «Copiar informe» lo deja en el portapapeles. El registro apunta además cuándo entras y sales del modo foto (`photo_on`, `photo_off`).
 - Los osciladores de diente de sierra y cuadrada se suavizan (PolyBLEP) para que no pitén; WebAudio los da ya limpios. El ruido sale al momento en vez de un búfer de 3 s.
+- Estilo anime pintado (el objetivo visual elegido), primera parte, solo agua y luz:
+  - el agua deja ver lo de debajo deformado por las olas: `Pecio/Water` lee la imagen y la profundidad de la escena (activadas en `Pecio_URP`), y la pared de agua de la vitrina va ahora después del agua;
+  - bajo el agua, la sombra del sol es blanda según la profundidad (`PecioShadows.hlsl`, 8 muestras) y azulada, y las cáusticas no entran en ella;
+  - las sombras llegan a 190 m con un mapa de 4096 (antes 50 m, menos que la distancia de la cámara, y casi no se veían).
+
 
 ## Pendiente
 

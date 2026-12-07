@@ -22,6 +22,7 @@ Shader "Pecio/Ground"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "PecioUnderwater.hlsl"
+        #include "PecioShadows.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
@@ -80,7 +81,7 @@ Shader "Pecio/Ground"
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 // los cortes no reciben sombra: el fondo recortado justo encima les deja rayas
-                float sh = _Underwater > 0.5 ? l.shadowAttenuation : 1.0;
+                float sh = _Underwater > 0.5 ? PecioSoftShadow(i.positionWS, l) : 1.0;
                 float3 lit = l.color * saturate(dot(n, l.direction)) * sh + SampleSH(n);
             #if defined(_ADDITIONAL_LIGHTS)
                 // la luz de contra y el farol de la barca (el render es Forward: un bucle simple)
@@ -92,7 +93,7 @@ Shader "Pecio/Ground"
                 }
             #endif
                 float3 c = albedo * lit;
-                if (_Underwater > 0.5) c = PecioUnderwater(c, i.positionWS, _Caustics);
+                if (_Underwater > 0.5) c = PecioUnderwater(c, i.positionWS, _Caustics, sh);
                 c = MixFog(c, i.fog);
                 return half4(c, 1);
             }

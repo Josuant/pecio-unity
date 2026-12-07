@@ -21,6 +21,7 @@ Shader "Pecio/Decor"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "PecioUnderwater.hlsl"
+        #include "PecioShadows.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor;
@@ -99,7 +100,8 @@ Shader "Pecio/Decor"
                 PecioClip(i.positionWS);
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                float3 lit = l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + SampleSH(n);
+                float sh = PecioSoftShadow(i.positionWS, l);
+                float3 lit = l.color * saturate(dot(n, l.direction)) * sh + SampleSH(n);
             #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
                 for (uint li = 0u; li < count; li++)
@@ -109,7 +111,7 @@ Shader "Pecio/Decor"
                 }
             #endif
                 float3 c = i.color.rgb * lit + _EmissionColor.rgb;
-                c = PecioUnderwater(c, i.positionWS, _Caustics);
+                c = PecioUnderwater(c, i.positionWS, _Caustics, sh);
                 c = MixFog(c, i.fog);
                 return half4(c, 1);
             }

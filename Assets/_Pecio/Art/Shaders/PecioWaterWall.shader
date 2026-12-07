@@ -1,5 +1,6 @@
 // Pecio — las paredes de agua de la vitrina, la «resina cortada» (fx.js: waterWallMat): más azul y opaca cuanto más
 // hondo, una línea clara arriba (la superficie vista de canto), los cantos de las esquinas y rayos de luz que bajan.
+// Va después del agua (que ya pinta lo de debajo, opaco): si fuera antes, el agua la taparía.
 // UV0: x = a lo largo de la pared (0–1), y = metros bajo la superficie (aD).
 Shader "Pecio/WaterWall"
 {
@@ -10,7 +11,7 @@ Shader "Pecio/WaterWall"
     }
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-20" }
+        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-5" }
 
         Pass
         {

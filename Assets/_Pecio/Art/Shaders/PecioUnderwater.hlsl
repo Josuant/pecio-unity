@@ -49,20 +49,24 @@ void PecioClip(float3 positionWS)
 }
 
 /// El parche uw de fx.js: bajo la superficie, el color se tiñe de azul con la profundidad, le bailan las
-/// cáusticas y al final se funde con el color de lo hondo.
-float3 PecioUnderwater(float3 c, float3 positionWS, float caus)
+/// cáusticas y al final se funde con el color de lo hondo. Con «sh» (la sombra del sol, 0–1), para el estilo de la
+/// referencia anime: las cáusticas no entran en la sombra de lo que flota y la sombra se vuelve azul, no gris.
+float3 PecioUnderwater(float3 c, float3 positionWS, float caus, float sh)
 {
     if (positionWS.y < 0.03)
     {
         float uwd = max(0.0, -positionWS.y);
         c *= lerp(float3(1, 1, 1), float3(0.12, 0.56, 0.8), 1.0 - exp(-uwd * 0.32));
+        c = lerp(c * float3(0.5, 0.78, 1.1), c, sh * 0.85 + 0.15 * (1.0 - smoothstep(0.0, 1.5, uwd)));
         float cz = PecioCaustic(PecioProto(positionWS), _PecioTime);
-        c += cz * float3(0.62, 1.0, 0.92) * 0.36 * caus * _PecioCaus * exp(-uwd * 0.14) * smoothstep(0.0, 0.5, uwd);
+        c += cz * float3(0.62, 1.0, 0.92) * 0.36 * caus * _PecioCaus * exp(-uwd * 0.14) * smoothstep(0.0, 0.5, uwd) * sh;
         float k = 1.0 - exp(-uwd * 0.11);
         c = lerp(c, _PecioDeep, k * 0.88);
     }
     return c;
 }
+
+float3 PecioUnderwater(float3 c, float3 positionWS, float caus) { return PecioUnderwater(c, positionWS, caus, 1.0); }
 
 float PecioHash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 

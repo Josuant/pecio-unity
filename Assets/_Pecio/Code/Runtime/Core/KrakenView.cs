@@ -11,6 +11,9 @@ using UnityEngine.Rendering;
 
 namespace Pecio.Core
 {
+    /// <summary>Las ráfagas de partículas del combate.</summary>
+    public enum KrakenBurst { Splash, KrakenHit, BoatHit, Muzzle, Geyser }
+
     public sealed class KrakenView : MonoBehaviour
     {
         [SerializeField] GameObject krakenModel;
@@ -18,6 +21,8 @@ namespace Pecio.Core
         [SerializeField] GameObject cannonModel;
         [Tooltip("Material de los efectos (los aros de aviso), el mismo que EffectsView.")]
         [SerializeField] Material fxMaterial;
+        [Tooltip("Material de las partículas (URP Particles/Unlit, transparente): agua, humo, tinta, astillas, chispas.")]
+        [SerializeField] Material particleMaterial;
         [Tooltip("Alto del kraken (m) y giro para que mire con los ojos hacia la barca.")]
         [SerializeField] float krakenHeight = 8.5f;
         [SerializeField] float krakenYaw = 0;
@@ -38,6 +43,10 @@ namespace Pecio.Core
         Material urchinMat, ballMat;
         Mesh ringMesh;
         float cannonUp;
+        ParticleSystem water, smoke, debris, glow;
+        static readonly Color Foam = new Color(0.86f, 0.95f, 1f, 0.95f), Ink = new Color(0.16f, 0.07f, 0.2f, 0.85f),
+            Fire = new Color(1f, 0.62f, 0.2f, 1f), Wood = new Color(0.45f, 0.29f, 0.15f, 1f), Smoke = new Color(0.55f, 0.53f, 0.5f, 0.55f),
+            Spark = new Color(1f, 0.85f, 0.45f, 1f), UrchinGlow = new Color(0.75f, 0.35f, 1f, 0.9f), Whirl = new Color(0.45f, 0.3f, 0.9f, 1f);
 
         static Material Lair(Material m)
         {
@@ -95,16 +104,162 @@ namespace Pecio.Core
             {
                 var r0 = urchinModel.GetComponentInChildren<Renderer>();
                 urchinMat = r0 != null ? Lair(r0.sharedMaterial) : null;
+                if (urchinMat != null && urchinMat.HasProperty(EmissionId))
+                {
+                    urchinMat.EnableKeyword("_EMISSION");
+                    urchinMat.SetColor(EmissionId, new Color(0.55f, 0.18f, 0.75f) * 0.9f);
+                }
                 ballMat = urchinMat != null ? new Material(urchinMat) { name = "Bala de cañón" } : null;
                 if (ballMat != null)
                 {
                     ballMat.SetTexture("_BaseMap", null);
                     ballMat.SetColor(BaseColorId, new Color(0.09f, 0.09f, 0.1f));
+                    if (ballMat.HasProperty(EmissionId)) ballMat.SetColor(EmissionId, new Color(1f, 0.45f, 0.12f) * 0.35f);
                     if (ballMat.HasProperty("_Specular")) ballMat.SetFloat("_Specular", 0.6f);
                 }
             }
             ringMesh = ProtoMeshes.Ring(0.78f, 1f, 48);
             if (cannonModel != null) cannonPivot = new GameObject("Cañón (soporte)").transform;
+            BuildParticles();
+        }
+
+        // ---------------------------------------------------------------- partículas
+
+        void BuildParticles()
+        {
+            var mat = particleMaterial;
+            if (mat == null)
+            {
+                var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (sh == null) return;
+                mat = new Material(sh);
+            }
+            mat = new Material(mat) { name = "Partículas del combate" };
+            mat.SetTexture("_BaseMap", SoftDot());
+            mat.mainTexture = mat.GetTexture("_BaseMap");
+            // transparente, sin escribir profundidad, mezcla normal: el color y el alfa vienen de cada partícula
+            mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetColor(BaseColorId, Color.white);
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            water = MakeSystem("Espuma", mat, 1.4f, 0, 0.3f, 1f);
+            smoke = MakeSystem("Humo y tinta", mat, -0.06f, 0.6f, 1f, 2.6f);
+            debris = MakeSystem("Astillas", mat, 1.8f, 0.4f, 0.8f, 1f);
+            glow = MakeSystem("Chispas", mat, 0.25f, 1.5f, 1f, 0.4f);
+        }
+
+        /// <summary>Un punto blando (el disco de cada partícula), hecho aquí para no depender de texturas sueltas.</summary>
+        static Texture2D SoftDot()
+        {
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Punto blando", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = (x + 0.5f) / N * 2 - 1, dy = (y + 0.5f) / N * 2 - 1;
+                    float a = Mathf.Clamp01(1 - Mathf.Sqrt(dx * dx + dy * dy));
+                    a = a * a * (3 - 2 * a);
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)(a * 255));
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return tex;
+        }
+
+        /// <summary>Un sistema que solo emite a mano (Emit): gravedad, giro, cuánto crece al vivir y cuánto dura el brillo.</summary>
+        ParticleSystem MakeSystem(string name, Material mat, float gravity, float drag, float growTo, float sizeEnd)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = false; main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = gravity;
+            main.maxParticles = 1500;
+            main.startLifetime = 1; main.startSpeed = 0; main.startSize = 1;
+            var em = ps.emission; em.enabled = false;
+            var shape = ps.shape; shape.enabled = false;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, Mathf.Clamp01(1 - growTo * 0.6f)), new GradientAlphaKey(0, 1) });
+            col.color = g;
+            var size = ps.sizeOverLifetime; size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, 1, 1, sizeEnd));
+            if (drag > 0) { var lim = ps.limitVelocityOverLifetime; lim.enabled = true; lim.drag = drag; lim.dampen = 0; lim.limit = 1000; }
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = mat;
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.sortingFudge = 0;
+            ps.Play();
+            return ps;
+        }
+
+        static void Puff(ParticleSystem ps, Vector3 at, Vector3 vel, float size, Color c, float life, int n = 1)
+        {
+            if (ps == null) return;
+            var e = new ParticleSystem.EmitParams { position = at, velocity = vel, startSize = size, startColor = c, startLifetime = life, rotation = Random.value * 360 };
+            ps.Emit(e, n);
+        }
+
+        static Vector3 Spray(float up, float out_)
+        {
+            var d = Random.insideUnitCircle * out_;
+            return new Vector3(d.x, up * Random.Range(0.6f, 1.15f), d.y);
+        }
+
+        /// <summary>Una ráfaga de partículas en (x, z) del prototipo, a ras de agua (o donde toque según su clase).</summary>
+        public void Burst(KrakenBurst kind, double x, double z)
+        {
+            var at = ProtoSpace.ToUnity(x, 0.1, z);
+            switch (kind)
+            {
+                case KrakenBurst.Splash:
+                    for (int i = 0; i < 26; i++) Puff(water, at + Random.insideUnitSphere * 0.4f, Spray(6.5f, 2.6f), Random.Range(0.25f, 0.6f), Foam, Random.Range(0.6f, 1.1f));
+                    for (int i = 0; i < 6; i++) Puff(smoke, at + Random.insideUnitSphere * 0.6f, Spray(0.8f, 0.8f), 1.2f, new Color(1, 1, 1, 0.45f), 1.1f);
+                    break;
+                case KrakenBurst.Geyser:
+                    // la embestida: una columna de agua alta, espuma alrededor y tinta
+                    for (int i = 0; i < 70; i++) Puff(water, at + Random.insideUnitSphere * 1.4f, Spray(13f, 4.5f), Random.Range(0.4f, 0.95f), Foam, Random.Range(0.9f, 1.6f));
+                    for (int i = 0; i < 18; i++) Puff(smoke, at + Random.insideUnitSphere * 1.8f, Spray(1.4f, 3f), 2.2f, new Color(0.9f, 0.96f, 1f, 0.5f), 1.6f);
+                    for (int i = 0; i < 10; i++) Puff(smoke, at + Random.insideUnitSphere * 1.2f, Spray(0.4f, 2.2f), 2f, Ink, 2.2f);
+                    break;
+                case KrakenBurst.KrakenHit:
+                {
+                    // donde le da la bala: fogonazo, chispas, tinta morada y agua
+                    var hit = ProtoSpace.ToUnity(x, krakenHeight * 0.3, z);
+                    Puff(glow, hit, Vector3.zero, 4.2f, Fire, 0.22f);
+                    for (int i = 0; i < 30; i++) Puff(glow, hit, Random.onUnitSphere * Random.Range(4f, 10f), Random.Range(0.15f, 0.32f), Spark, Random.Range(0.3f, 0.6f));
+                    for (int i = 0; i < 14; i++) Puff(smoke, hit + Random.insideUnitSphere, Random.onUnitSphere * 1.6f + Vector3.up * 0.6f, Random.Range(1.2f, 2.2f), Ink, Random.Range(1.4f, 2.2f));
+                    for (int i = 0; i < 18; i++) Puff(water, hit, Spray(5f, 4f), Random.Range(0.25f, 0.5f), new Color(0.6f, 0.35f, 0.8f, 0.9f), 0.9f);
+                    break;
+                }
+                case KrakenBurst.BoatHit:
+                {
+                    // a la barca: astillas de madera, espuma y un poco de humo
+                    var hit = ProtoSpace.ToUnity(x, 0.7, z);
+                    Puff(glow, hit, Vector3.zero, 2.4f, new Color(1f, 0.9f, 0.7f, 0.9f), 0.15f);
+                    for (int i = 0; i < 26; i++) Puff(debris, hit + Random.insideUnitSphere * 0.5f, Spray(6f, 5f), Random.Range(0.14f, 0.3f), Wood, Random.Range(0.8f, 1.3f));
+                    for (int i = 0; i < 22; i++) Puff(water, hit, Spray(5.5f, 3.5f), Random.Range(0.25f, 0.5f), Foam, Random.Range(0.6f, 1f));
+                    for (int i = 0; i < 6; i++) Puff(smoke, hit, Spray(1f, 1f), 1.3f, Smoke, 1.4f);
+                    break;
+                }
+                case KrakenBurst.Muzzle:
+                {
+                    var hit = ProtoSpace.ToUnity(x, 1.0, z);
+                    Puff(glow, hit, Vector3.zero, 1.8f, Fire, 0.12f);
+                    for (int i = 0; i < 10; i++) Puff(glow, hit, Random.onUnitSphere * 4f, 0.15f, Spark, 0.3f);
+                    for (int i = 0; i < 12; i++) Puff(smoke, hit + Random.insideUnitSphere * 0.3f, Random.onUnitSphere * 1.2f + Vector3.up * 0.8f, Random.Range(0.7f, 1.2f), Smoke, Random.Range(1.2f, 2f));
+                    break;
+                }
+            }
         }
 
         static Bounds Measure(GameObject prefab)
@@ -151,7 +306,7 @@ namespace Pecio.Core
             if (urchinModel == null) return h;
             var m = Instantiate(urchinModel, h, false);
             var b = Measure(urchinModel);
-            float k = 0.95f / Mathf.Max(1e-3f, Mathf.Max(b.size.x, b.size.y, b.size.z));
+            float k = 1.35f / Mathf.Max(1e-3f, Mathf.Max(b.size.x, b.size.y, b.size.z));
             m.transform.localScale = urchinModel.transform.localScale * k;
             m.transform.localPosition = -b.center * k;
             foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
@@ -168,7 +323,7 @@ namespace Pecio.Core
             if (ballMat != null) r.sharedMaterial = ballMat;
             r.shadowCastingMode = ShadowCastingMode.On;
             go.transform.SetParent(transform, false);
-            go.transform.localScale = Vector3.one * 0.36f;
+            go.transform.localScale = Vector3.one * 0.5f;
             return go.transform;
         }
 
@@ -236,12 +391,27 @@ namespace Pecio.Core
                     u.gameObject.SetActive(true);
                     u.localPosition = ProtoSpace.ToUnity(p);
                     u.localRotation = Quaternion.Euler((float)(s.T * 420), (float)(s.T * 260), 0);
+                    // estela: chispas moradas y gotas que caen
+                    Puff(glow, u.position, Random.insideUnitSphere * 0.4f, Random.Range(0.35f, 0.6f), UrchinGlow, 0.35f);
+                    Puff(water, u.position, Random.insideUnitSphere * 0.6f, 0.18f, Foam, 0.5f);
                 }
                 else if (s.Kind == ShotKind.Ball)
                 {
                     var bl = Pooled(balls, nb++, MakeBall);
                     bl.gameObject.SetActive(true);
                     bl.localPosition = ProtoSpace.ToUnity(p);
+                    // estela: humo de pólvora y una chispa encendida
+                    Puff(smoke, bl.position, Random.insideUnitSphere * 0.25f, Random.Range(0.45f, 0.7f), Smoke, 0.9f);
+                    Puff(glow, bl.position, Vector3.zero, 0.55f, Fire, 0.12f);
+                }
+                else if (s.Kind == ShotKind.Ram)
+                {
+                    // la embestida que viene: remolino y burbujas donde va a salir
+                    var c0 = ProtoSpace.ToUnity(s.X1, 0.05, s.Z1);
+                    float a = (float)t * 5 + Random.value * 6.28f, rr = Random.Range(0.4f, 1f) * (float)KrakenFight.RamRadius;
+                    var at = c0 + new Vector3(Mathf.Cos(a) * rr, 0, Mathf.Sin(a) * rr);
+                    Puff(water, at, new Vector3(-Mathf.Sin(a), 0.9f, Mathf.Cos(a)) * 2.2f, Random.Range(0.25f, 0.5f), Foam, 0.6f, 2);
+                    if (s.U > 0.5f) Puff(smoke, c0 + Random.insideUnitSphere * 1.5f, Vector3.up * 0.5f, 1.4f, new Color(Ink.r, Ink.g, Ink.b, 0.4f), 1f);
                 }
                 else if (tentacle != null)
                 {
@@ -264,10 +434,12 @@ namespace Pecio.Core
                     var r = ringR[nr - 1];
                     ring.gameObject.SetActive(true);
                     ring.localPosition = ProtoSpace.ToUnity(s.X1, 0.08, s.Z1);
-                    double radius = s.Kind == ShotKind.Tentacle ? KrakenFight.TentacleRadius : s.Kind == ShotKind.Urchin ? KrakenFight.UrchinRadius : 0.6;
+                    double radius = s.Kind == ShotKind.Tentacle ? KrakenFight.TentacleRadius : s.Kind == ShotKind.Urchin ? KrakenFight.UrchinRadius
+                        : s.Kind == ShotKind.Ram ? KrakenFight.RamRadius : 0.6;
                     float grow = (float)(radius * (1.6 - 0.6 * s.U));
                     ring.localScale = new Vector3(grow, 1, grow);
-                    var c = s.Kind == ShotKind.Ball ? BallWarn : WarnColor;
+                    if (s.Kind == ShotKind.Ram) ring.localRotation = Quaternion.Euler(0, (float)t * 160, 0);
+                    var c = s.Kind == ShotKind.Ball ? BallWarn : s.Kind == ShotKind.Ram ? Whirl : WarnColor;
                     float blink = s.U > 0.7 ? 0.65f + 0.35f * Mathf.Sin((float)t * 30) : 0.8f;
                     ProtoMeshes.Tint(r, new Color(c.r, c.g, c.b, blink));
                 }

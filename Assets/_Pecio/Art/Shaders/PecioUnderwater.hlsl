@@ -66,6 +66,15 @@ void PecioLairClip(float3 positionWS)
     clip(_PecioClip2.z + 0.01 - abs(positionWS.z - _PecioClip2.y));
 }
 
+/// ¿Está dentro de la vitrina principal (con un margen, para que las paredes que coinciden también se abran)?
+bool PecioInMain(float3 positionWS)
+{
+    return _PecioClip.w > 0.5 && max(abs(positionWS.x - _PecioClip.x), abs(positionWS.z - _PecioClip.y)) < _PecioClip.z + 0.05;
+}
+
+/// Las paredes de la guarida no se dibujan dentro de la vitrina principal: al fundirse, se abren.
+void PecioMainCut(float3 positionWS) { if (PecioInMain(positionWS)) clip(-1); }
+
 /// Fuera de la vitrina no se dibuja (los cuatro planos de corte de fx.js); lo de la guarida, fuera de la suya.
 void PecioClip(float3 positionWS)
 {

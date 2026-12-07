@@ -143,6 +143,9 @@ Shader "Pecio/Water"
                     float edge = box.z - max(abs(w.x - box.x), abs(w.z - box.y));
                     rim = smoothstep(0.12, 0.0, edge);
                 }
+            #if defined(PECIO_LAIR)
+                if (PecioInMain(w)) rim = 0; // donde se funde con la vitrina, el agua sigue sin borde
+            #endif
                 float streak = smoothstep(0.5, 0.56, pow(max(dot(N, H), 0.0), 60.0)) * 0.22;
                 float wakeLine = smoothstep(0.32, 0.45, crest) * 0.35 + smoothstep(0.9, 1.05, crest) * 0.65;
                 float3 c = col + _PecioSunCol * streak * _PecioBright + _PecioSunCol * (sp + tw * 1.4) * _PecioBright + float3(0.25, 1.0, 0.85) * tw * _PecioNight * 1.5;

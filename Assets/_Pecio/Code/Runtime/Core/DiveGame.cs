@@ -113,7 +113,6 @@ namespace Pecio.Core
 
         // la guarida del kraken: por qué lado se junta con la vitrina, si se ve, si están fundidas y el centro de la
         // vitrina principal (el de la cámara, apartado para no meterse en la guarida)
-        int lairSide;
         bool lairShown, lairFused, lairSeen, firePressed;
         double vitX, vitZ;
 
@@ -266,6 +265,7 @@ namespace Pecio.Core
             StepLair(inLair, dt);
 
             boatView.Apply(Boat);
+            Shake(boatView.transform);
             diverView.Apply(Diver, Boat.Davit);
             cameraView.Apply(Cam);
             if (waterView != null) waterView.Follow(vitX, vitZ, Time);
@@ -319,9 +319,9 @@ namespace Pecio.Core
             Vector3 focus = Diver.InWater ? diverView.transform.position : boatView.transform.position;
             Shader.SetGlobalVector(FocusId, new Vector4(focus.x, focus.y, focus.z, 1));
             dressing?.Tick(Time, vitX, vitZ, clipToVitrina);
-            clouds?.Tick(Time, vitX, vitZ, clipToVitrina, focus, cameraView.Camera);
+            clouds?.Tick(Time, vitX, vitZ, clipToVitrina, focus, cameraView.Camera, lairShown);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
-            lair?.Tick(lairShown, lairFused ? lairSide : -1, Time, Cam.BaseY, (float)dt);
+            lair?.Tick(lairShown, Time, Cam.BaseY, (float)dt);
             krakenView?.Tick(Kraken, lairShown, boatView.transform, Time);
             hud?.SetKraken(Kraken.Engaged, Kraken.HpFraction, Kraken.Hull, 1 - Kraken.ReloadLeft / KrakenFight.Reload);
             hud?.Show(this);
@@ -367,17 +367,16 @@ namespace Pecio.Core
         void Sound(Sfx s) { if (sound != null) sound.Play(s); }
 
         /// <summary>
-        /// La guarida del kraken: aparta la vitrina principal para no meterse en ella (pegada por el lado por donde se
-        /// llega), decide si se ve (sube de la mesa) y si ya están fundidas (la barca puede entrar).
+        /// La guarida del kraken: decide si se ve (sube de la mesa) y si ya está fundida con la vitrina principal (se
+        /// solapan: los shaders recortan una dentro de la otra y forman un solo diorama, así que la barca entra sin más).
         /// </summary>
         void StepLair(bool inLair, double dt)
         {
-            if (!clipToVitrina) { vitX = Cam.CenX; vitZ = Cam.CenZ; lairShown = lairFused = false; return; }
-            if (!inLair && !Kraken.Engaged && Lair.Gap(Cam.CenX, Cam.CenZ) > 0) lairSide = Lair.SideOf(Cam.CenX, Cam.CenZ);
-            (vitX, vitZ) = Lair.Separate(Cam.CenX, Cam.CenZ, lairSide);
+            vitX = Cam.CenX; vitZ = Cam.CenZ;
+            if (!clipToVitrina) { lairShown = lairFused = false; return; }
             double gap = Lair.Gap(vitX, vitZ);
             lairShown = lairShown ? gap < Lair.HideGap : gap < Lair.ShowGap;
-            lairFused = lairShown && gap <= Lair.FuseGap && lair != null && lair.Appear > 0.95f;
+            lairFused = lairShown && gap <= 0 && lair != null && lair.Appear > 0.95f;
             if (lairShown && !lairSeen && hud != null)
             {
                 lairSeen = true;
@@ -393,13 +392,18 @@ namespace Pecio.Core
             bool inLair = Lair.Inside(Boat.X, Boat.Z);
             if (inLair && lairShown)
             {
-                // solo se sale por donde se funde con la vitrina principal
-                double x = Boat.X, z = Boat.Z;
-                if (Kraken.PushOut(ref x, ref z) | Lair.Confine(ref x, ref z, lairSide, KrakenFight.WallMargin))
+                // los empujones (embestidas, latigazos, chocar con él) desplazan la barca y la frenan
+                double x = Boat.X + Kraken.KnockX * dt, z = Boat.Z + Kraken.KnockZ * dt;
+                if (Kraken.Jolt > 0.3) Boat.V *= Math.Exp(-4 * dt);
+                bool body = Kraken.PushOut(ref x, ref z);
+                // mientras se pelea, la guarida entera es la arena: no se sale hasta vencer (o hundirse)
+                bool wall = Kraken.Engaged && Lair.Confine(ref x, ref z, KrakenFight.WallMargin);
+                Boat.X = x; Boat.Z = z;
+                if (body || wall)
                 {
-                    Boat.X = x; Boat.Z = z;
                     if (Math.Abs(Boat.V) > 0.8) { Boat.Bump = 1; Sound(Sfx.Bump); }
                     Boat.V *= -0.3;
+                    if (wall) { Kraken.KnockX *= -0.4; Kraken.KnockZ *= -0.4; }
                 }
             }
             double vx = Math.Sin(Boat.Ang) * Boat.V, vz = Math.Cos(Boat.Ang) * Boat.V;
@@ -420,7 +424,16 @@ namespace Pecio.Core
             if ((ke & KrakenEvents.Splash) != 0) { Fx.Splash(Kraken.SplashX, Kraken.SplashZ); Sound(Sfx.Splash); }
             if ((ke & KrakenEvents.Slam) != 0) Sound(Sfx.Bump);
             if ((ke & KrakenEvents.Hit) != 0) Sound(Sfx.Hit);
-            if ((ke & KrakenEvents.BoatHit) != 0) { Sound(Sfx.Crack); Boat.Bump = 1; }
+            if ((ke & KrakenEvents.BoatHit) != 0) { Sound(Sfx.Crack); Boat.Bump = 1; krakenView?.Burst(KrakenBurst.BoatHit, Boat.X, Boat.Z); }
+            if ((ke & KrakenEvents.Rammed) != 0)
+            {
+                Sound(Sfx.Roar); Sound(Sfx.Splash);
+                krakenView?.Burst(KrakenBurst.Geyser, Kraken.X, Kraken.Z);
+            }
+            if ((ke & KrakenEvents.Hit) != 0) krakenView?.Burst(KrakenBurst.KrakenHit, Kraken.X, Kraken.Z);
+            if ((ke & KrakenEvents.Splash) != 0) krakenView?.Burst(KrakenBurst.Splash, Kraken.SplashX, Kraken.SplashZ);
+            if ((ke & KrakenEvents.Surfaced) != 0) krakenView?.Burst(KrakenBurst.Splash, Kraken.X, Kraken.Z);
+            if ((ke & KrakenEvents.Fired) != 0) krakenView?.Burst(KrakenBurst.Muzzle, Boat.X + Math.Sin(Kraken.AimAng) * 1.4, Boat.Z + Math.Cos(Kraken.AimAng) * 1.4);
             if ((ke & KrakenEvents.Dived) != 0) Sound(Sfx.Bubble);
             if ((ke & KrakenEvents.Defeated) != 0)
             {
@@ -442,6 +455,22 @@ namespace Pecio.Core
                 Boat = BoatSim.AtStart();
                 Cam.CenX = Boat.X; Cam.CenZ = Boat.Z;
             }
+        }
+
+        /// <summary>
+        /// La barca golpeada: salta y se ladea hacia donde la empujan, con un temblor que se apaga (Kraken.Jolt).
+        /// </summary>
+        void Shake(Transform t)
+        {
+            double j = Kraken.Jolt;
+            if (j <= 0.001) return;
+            double kx = Kraken.KnockX, kz = Kraken.KnockZ, k = Math.Sqrt(kx * kx + kz * kz);
+            var dir = k > 1e-3 ? new Vector3((float)(kx / k), 0, (float)(-kz / k)) : Vector3.forward;
+            float e = (float)(j * j);
+            float hop = e * 1.4f * Mathf.Abs(Mathf.Sin((float)(1 - j) * 7f));
+            float tilt = e * 24f + (float)j * 7f * Mathf.Sin((float)Time * 26f);
+            t.position += Vector3.up * hop;
+            t.rotation = Quaternion.AngleAxis(tilt, Vector3.Cross(Vector3.up, dir)) * t.rotation;
         }
 
         /// <summary>Los sonidos del maletín (items.js: bus.sfx).</summary>

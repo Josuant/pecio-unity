@@ -37,11 +37,13 @@ namespace Pecio.Core.Logic
         Reloading = 4096,
         /// <summary>Un tentáculo golpeó el agua.</summary>
         Slam = 8192,
+        /// <summary>Salió de golpe por debajo de donde estaba la barca (la embestida).</summary>
+        Rammed = 16384,
     }
 
     public enum KrakenPhase { Asleep, Rising, Up, Diving, Down, Dead }
 
-    public enum ShotKind { Urchin, Ball, Tentacle }
+    public enum ShotKind { Urchin, Ball, Tentacle, Ram }
 
     /// <summary>Lo que vuela (o el tentáculo que va a caer): de (X0, Y0, Z0) a (X1, 0, Z1) en Dur segundos.</summary>
     public sealed class Shot
@@ -80,8 +82,13 @@ namespace Pecio.Core.Logic
         public bool Defeated => Phase == KrakenPhase.Dead;
         /// <summary>La barca está dentro y el kraken pelea (o sale, o se esconde para volver).</summary>
         public bool Engaged { get; private set; }
-        /// <summary>Por qué lado de la guarida entró la barca (Lair.SideOf): el lado abierto.</summary>
-        public int Side { get; set; }
+        /// <summary>
+        /// El empujón que lleva la barca (m/s en x, z; se apaga solo) y la sacudida para la vista (1 y baja): de una
+        /// embestida, un latigazo, un erizo o de chocar con el kraken.
+        /// </summary>
+        public double KnockX, KnockZ, Jolt;
+        /// <summary>Lo lejos que alcanza la embestida desde donde sale el kraken.</summary>
+        public const double RamRadius = 3.8, RamWarn = 1.9;
 
         /// <summary>Dónde está el kraken (prototipo) y hacia dónde mira (ángulo como el de la barca).</summary>
         public double X = Lair.X, Z = Lair.Z, Yaw;
@@ -96,7 +103,7 @@ namespace Pecio.Core.Logic
 
         readonly Random rnd;
         double phaseT, attackT, upT, regenT;
-        int hitsThisRise, spot = -1, volley;
+        int hitsThisRise, spot = -1, volley, dives;
 
         public KrakenFight(int seed = 7) { rnd = new Random(seed); }
 
@@ -114,7 +121,7 @@ namespace Pecio.Core.Logic
         {
             if (i <= 0) return (Lair.X, Lair.Z);
             double a = (i - 1) * Math.PI * 2 / 5 + 0.3;
-            return (Lair.X + Math.Cos(a) * 5.5, Lair.Z + Math.Sin(a) * 5.5);
+            return (Lair.X + Math.Cos(a) * Lair.Half * 0.45, Lair.Z + Math.Sin(a) * Lair.Half * 0.45);
         }
 
         /// <summary>
@@ -126,6 +133,9 @@ namespace Pecio.Core.Logic
             Hurt = Math.Max(0, Hurt - dt * 2.5);
             Recoil = Math.Max(0, Recoil - dt * 3);
             ReloadLeft = Math.Max(0, ReloadLeft - dt);
+            double kd = Math.Exp(-2.6 * dt);
+            KnockX *= kd; KnockZ *= kd;
+            Jolt = Math.Max(0, Jolt - dt * 1.3);
 
             if (Phase == KrakenPhase.Dead)
             {
@@ -144,7 +154,7 @@ namespace Pecio.Core.Logic
                 if (inside)
                 {
                     Engaged = true; ev |= KrakenEvents.Woke;
-                    Phase = KrakenPhase.Rising; phaseT = 0; hitsThisRise = 0; attackT = 1.8; volley = 0;
+                    Phase = KrakenPhase.Rising; phaseT = 0; hitsThisRise = 0; attackT = 1.8; volley = 0; dives = 0;
                     spot = 0; (X, Z) = Spot(0);
                 }
                 StepShots(dt, boatX, boatZ, ref ev);
@@ -182,11 +192,16 @@ namespace Pecio.Core.Logic
                     break;
                 case KrakenPhase.Diving:
                     Rise = Math.Max(0, 1 - phaseT / DiveSeconds);
-                    if (phaseT >= DiveSeconds) { Phase = KrakenPhase.Down; phaseT = 0; Move(boatX, boatZ); }
+                    if (phaseT >= DiveSeconds)
+                    {
+                        Phase = KrakenPhase.Down; phaseT = 0; dives++;
+                        // una de cada dos veces sale por debajo de la barca (con un remolino que avisa)
+                        if (dives % 2 == 0) RamAt(boatX, boatZ); else Move(boatX, boatZ);
+                    }
                     break;
                 case KrakenPhase.Down:
                     Rise = 0;
-                    if (phaseT >= DownSeconds) { Phase = KrakenPhase.Rising; phaseT = 0; hitsThisRise = 0; attackT = 1.2; }
+                    if (phaseT >= (spot < 0 ? RamWarn : DownSeconds)) { Phase = KrakenPhase.Rising; phaseT = 0; hitsThisRise = 0; attackT = 1.2; }
                     break;
             }
 
@@ -210,6 +225,25 @@ namespace Pecio.Core.Logic
             return ev;
         }
 
+        /// <summary>Saldrá justo donde está la barca (sin pegarse a las paredes): el aro avisa mientras tanto.</summary>
+        void RamAt(double boatX, double boatZ)
+        {
+            double lim = Lair.Half - 4;
+            X = Math.Max(Lair.X - lim, Math.Min(Lair.X + lim, boatX));
+            Z = Math.Max(Lair.Z - lim, Math.Min(Lair.Z + lim, boatZ));
+            spot = -1;
+            Shots.Add(new Shot { Kind = ShotKind.Ram, X0 = X, Z0 = Z, X1 = X, Z1 = Z, Dur = RamWarn + 0.2 });
+        }
+
+        /// <summary>Empuja la barca (en x, z) lejos de (fx, fz) a «speed» m/s, con una sacudida «jolt».</summary>
+        public void Shove(double boatX, double boatZ, double fx, double fz, double speed, double jolt)
+        {
+            double dx = boatX - fx, dz = boatZ - fz, d = Math.Sqrt(dx * dx + dz * dz);
+            if (d < 1e-6) { dx = Math.Sin(Yaw); dz = Math.Cos(Yaw); d = 1; }
+            KnockX = dx / d * speed; KnockZ = dz / d * speed;
+            Jolt = Math.Max(Jolt, jolt);
+        }
+
         /// <summary>El cuerpo del kraken, fuera del agua, no deja pasar a la barca: radio de su cuerpo.</summary>
         public const double BodyRadius = 3.4;
 
@@ -221,6 +255,7 @@ namespace Pecio.Core.Logic
             if (d >= BodyRadius) return false;
             if (d < 1e-6) { dx = 1; dz = 0; d = 1; }
             x = X + dx / d * BodyRadius; z = Z + dz / d * BodyRadius;
+            if (Jolt < 0.2) Shove(x, z, X, Z, 4.5, 0.45); // rebota contra él
             return true;
         }
 
@@ -296,11 +331,15 @@ namespace Pecio.Core.Logic
                 switch (s.Kind)
                 {
                     case ShotKind.Urchin:
-                        if (Engaged && bd < UrchinRadius) { Hull = Math.Max(0, Hull - 1); ev |= KrakenEvents.BoatHit; }
+                        if (Engaged && bd < UrchinRadius) { Hull = Math.Max(0, Hull - 1); ev |= KrakenEvents.BoatHit; Shove(boatX, boatZ, s.X1, s.Z1, 2.5, 0.6); }
                         break;
                     case ShotKind.Tentacle:
                         ev |= KrakenEvents.Slam;
-                        if (Engaged && bd < TentacleRadius) { Hull = Math.Max(0, Hull - 1); ev |= KrakenEvents.BoatHit; }
+                        if (Engaged && bd < TentacleRadius) { Hull = Math.Max(0, Hull - 1); ev |= KrakenEvents.BoatHit; Shove(boatX, boatZ, s.X0, s.Z0, 6, 0.8); }
+                        break;
+                    case ShotKind.Ram:
+                        ev |= KrakenEvents.Rammed;
+                        if (Engaged && bd < RamRadius) { Hull = Math.Max(0, Hull - 1); ev |= KrakenEvents.BoatHit; Shove(boatX, boatZ, s.X1, s.Z1, 11, 1); }
                         break;
                     case ShotKind.Ball:
                         double kd = Math.Sqrt((X - s.X1) * (X - s.X1) + (Z - s.Z1) * (Z - s.Z1));

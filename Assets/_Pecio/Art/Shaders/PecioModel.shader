@@ -72,7 +72,7 @@ Shader "Pecio/Model"
 
         void ModelClip(float3 positionWS) { if (_Clip > 0.5) PecioClip(positionWS); }
         // la mirilla (PecioPeek) solo en lo que es decorado (lo recortado), nunca en la barca ni el buzo, ni en la sombra
-        void ModelPeek(float3 positionWS, float2 pixel) { if (_Clip > 0.5) PecioPeek(positionWS, pixel); }
+        void ModelPeek(float3 positionWS, float2 pixel) { if (_Clip > 0.5 && _Wobble.x <= 0.0) PecioPeek(positionWS, pixel); } // el kraken, nunca
         ENDHLSL
 
         Pass

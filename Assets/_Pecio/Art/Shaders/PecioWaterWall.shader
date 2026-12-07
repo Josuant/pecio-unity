@@ -52,6 +52,7 @@ Shader "Pecio/WaterWall"
             {
             #if defined(PECIO_LAIR)
                 PecioLairClip(i.w);
+                PecioMainCut(i.w);
             #else
                 PecioLairCut(i.w);
             #endif

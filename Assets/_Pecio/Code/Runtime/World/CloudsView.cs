@@ -80,7 +80,8 @@ namespace Pecio.World
         /// Coloca las nubes alrededor de (cx, cz) en el instante t. Cada una aparece al entrar en la vitrina (si se
         /// recorta) y se deshace mientras tape en pantalla lo que se juega («focus», la barca o el buzo, en Unity).
         /// </summary>
-        public void Tick(double t, double cx, double cz, bool clip, Vector3 focus, UnityEngine.Camera cam)
+        /// «noLair»: la guarida del kraken está a la vista y es su propio diorama, sin nubes que lo tapen.
+        public void Tick(double t, double cx, double cz, bool clip, Vector3 focus, UnityEngine.Camera cam, bool noLair = false)
         {
             if (clouds == null) return;
             Vector3 fv = cam != null ? cam.WorldToViewportPoint(focus) : new Vector3(-9, -9, -1);
@@ -94,6 +95,7 @@ namespace Pecio.World
                 tr.localScale = new Vector3((float)c.Size * 1.6f, (float)c.Size * 1.35f, (float)c.Size * 1.1f);
                 double inside = Geography.Half - c.Size * 0.9;
                 bool want = !clip || (System.Math.Abs(c.X - cx) < inside && System.Math.Abs(c.Z - cz) < inside);
+                if (want && noLair && Pecio.World.Logic.Lair.Inside(c.X, c.Z, -c.Size)) want = false;
                 if (want && cam != null && fv.z > 0 && Covers(rends[i].bounds, cam, fv)) want = false;
                 fades[i] = Mathf.MoveTowards(fades[i], want ? 1 : 0, step);
                 rends[i].enabled = fades[i] > 0.01f;

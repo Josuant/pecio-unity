@@ -239,6 +239,7 @@ namespace Pecio.Editor
             Set(krakenView, "urchinModel", dressingModels.FirstOrDefault(m => m.name == "Erizo"));
             Set(krakenView, "cannonModel", dressingModels.FirstOrDefault(m => m.name == "Canon"));
             Set(krakenView, "fxMaterial", mGlint);
+            Set(krakenView, "particleMaterial", ShaderMat("M_Particulas", "Universal Render Pipeline/Particles/Unlit"));
             var clouds = new GameObject("Nubes").AddComponent<CloudsView>();
             Set(clouds, "cloudMaterial", ShaderMat("M_Nube", "Pecio/Cloud"));
 

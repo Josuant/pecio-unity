@@ -39,6 +39,7 @@ Shader "Pecio/Ground"
         {
         #if defined(PECIO_LAIR)
             PecioClip(positionWS);
+            if (_Underwater < 0.5) PecioMainCut(positionWS); // sus cortes de tierra se abren dentro de la vitrina
         #else
             if (_Underwater > 0.5) PecioClip(positionWS); else PecioLairCut(positionWS);
         #endif

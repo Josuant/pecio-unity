@@ -2,7 +2,7 @@
 // agua, sus cortes de tierra y agua, su zócalo de nogal con filo de latón y unas ruinas y kelp por los bordes. Todo
 // usa copias de los materiales del mundo con PECIO_LAIR, que se recortan a su propio bloque (_PecioClip2); el mundo,
 // a su vez, no se dibuja dentro. Cuando la vitrina principal se acerca, la guarida sube de la mesa; al tocarse, el
-// cristal del lado por el que se juntan se abre (no se dibujan sus cortes).
+// cristal entre las dos se abre: se solapan y cada una deja de dibujar sus paredes dentro de la otra.
 using Pecio.World.Logic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -33,7 +33,6 @@ namespace Pecio.World
         readonly Vector3[][] en = new Vector3[4][];
         readonly Color[][] ec = new Color[4][];
         readonly Vector2[][] wu = new Vector2[4][];
-        readonly GameObject[] sideObjs = new GameObject[8];
         readonly double[] sideBase = { double.NaN, double.NaN, double.NaN, double.NaN };
         float appear;
 
@@ -95,7 +94,6 @@ namespace Pecio.World
                 earth[s].vertices = ep[s]; earth[s].triangles = idx;
                 var er = ProtoMeshes.MeshObject($"Tierra {s}", root, earth[s], earthMat);
                 er.receiveShadows = true;
-                sideObjs[s] = er.gameObject;
 
                 int nw = (N + 1) * 2;
                 wp[s] = new Vector3[nw]; wu[s] = new Vector2[nw];
@@ -108,7 +106,7 @@ namespace Pecio.World
                 wall[s] = new Mesh { name = $"Agua de la guarida {s}" };
                 wall[s].MarkDynamic();
                 wall[s].vertices = wp[s]; wall[s].triangles = wi;
-                sideObjs[4 + s] = ProtoMeshes.MeshObject($"Agua {s}", root, wall[s], wallMat).gameObject;
+                ProtoMeshes.MeshObject($"Agua {s}", root, wall[s], wallMat);
             }
 
             double w = Lair.Half * 2 + StudioView.PlinthMargin, tw = Lair.Half * 2 + StudioView.TrimMargin;
@@ -230,10 +228,10 @@ namespace Pecio.World
         }
 
         /// <summary>
-        /// Cada fotograma. «show»: si la vitrina está lo bastante cerca para verla; «open»: el lado por el que está
-        /// fundida con la vitrina principal (−1 si no se tocan); con la base del diorama (CameraSim.BaseY).
+        /// Cada fotograma. «show»: si la vitrina está lo bastante cerca para verla; con la base del diorama
+        /// (CameraSim.BaseY). Donde se solapa con la vitrina principal, sus paredes no se dibujan (lo hace el sombreador).
         /// </summary>
-        public void Tick(bool show, int open, double t, double baseY, float dt)
+        public void Tick(bool show, double t, double baseY, float dt)
         {
             if (root == null) return;
             appear = Mathf.MoveTowards(appear, show ? 1 : 0, dt / (show ? 2.2f : 1.4f));
@@ -261,14 +259,14 @@ namespace Pecio.World
                 }
             water.vertices = wv; water.RecalculateNormals(); water.RecalculateBounds();
 
-            Walls(t, baseY, open);
+            Walls(t, baseY);
         }
 
-        void Walls(double t, double baseY, int open)
+        void Walls(double t, double baseY)
         {
             const double H = Lair.Half;
             double cx = Lair.X, cz = Lair.Z, st = H * 2 / N;
-            // los lados en el orden de Lair.SideOf: +x, −x, +z, −z
+            // los lados: +x, −x, +z, −z
             var defs = new (double ox, double oz, double ax, double az, double nx, double nz)[]
             {
                 (cx + H, cz + H, 0, -1, 1, 0),
@@ -278,9 +276,6 @@ namespace Pecio.World
             };
             for (int s = 0; s < 4; s++)
             {
-                bool visible = s != open;
-                if (sideObjs[s].activeSelf != visible) { sideObjs[s].SetActive(visible); sideObjs[4 + s].SetActive(visible); }
-                if (!visible) continue;
                 bool rebase = double.IsNaN(sideBase[s]) || System.Math.Abs(sideBase[s] - baseY) > 1e-3;
                 sideBase[s] = baseY;
                 var (ox, oz, ax, az, nx, nz) = defs[s];

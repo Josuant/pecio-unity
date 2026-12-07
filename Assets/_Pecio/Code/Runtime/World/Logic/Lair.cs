@@ -1,21 +1,19 @@
 // Pecio — la Guarida del Kraken: un diorama aparte, con su propio fondo, su agua y su zócalo, en un rincón hondo y
 // vacío del mar del noroeste. No se ve hasta que la vitrina se acerca; entonces sube de la mesa y, cuando las dos
-// vitrinas se tocan, se funden (el cristal que las separa se abre) y la barca puede entrar. Sin Unity: dónde está, su
-// relieve, cuánto falta para tocarse y cómo se aparta la vitrina principal para no meterse dentro.
+// vitrinas se tocan, se funden de verdad: se solapan y forman un solo diorama (dentro del bloque de la guarida solo
+// se dibuja la guarida; fuera, el mundo; y las paredes de cada una que caen dentro de la otra desaparecen). Sin Unity:
+// dónde está, su relieve, cuánto falta para tocarse y sus paredes para la barca durante el combate.
 using System;
 
 namespace Pecio.World.Logic
 {
     public static class Lair
     {
-        /// <summary>El centro (prototipo) y la media anchura del bloque de la guarida.</summary>
-        public const double X = -82, Z = 70, Half = 12;
+        /// <summary>El centro (prototipo) y la media anchura del bloque de la guarida (tan grande como la vitrina).</summary>
+        public const double X = -78, Z = 64, Half = 17;
 
         /// <summary>Hueco (m) entre las dos vitrinas a partir del que la guarida sube de la mesa, y a partir del que se va.</summary>
         public const double ShowGap = 22, HideGap = 30;
-
-        /// <summary>Distancia entre las dos vitrinas a la que ya cuentan como juntas (fundidas).</summary>
-        public const double FuseGap = 0.6;
 
         /// <summary>Lo más hondo y lo más alto de su fondo.</summary>
         public const double FloorMin = -11.5, FloorMax = -2.6;
@@ -24,51 +22,22 @@ namespace Pecio.World.Logic
 
         /// <summary>
         /// El hueco entre la vitrina principal (centro cx, cz) y la guarida, por el eje en que más se separan (0 o menos:
-        /// se tocan o se pisan).
+        /// se tocan o se solapan, es decir, están fundidas).
         /// </summary>
         public static double Gap(double cx, double cz) => Math.Max(Math.Abs(cx - X), Math.Abs(cz - Z)) - Reach;
 
         /// <summary>¿Está (x, z) dentro de la guarida, a «margin» de sus paredes?</summary>
         public static bool Inside(double x, double z, double margin = 0) => Math.Abs(x - X) < Half - margin && Math.Abs(z - Z) < Half - margin;
 
-        /// <summary>De qué lado de la guarida queda el punto: 0 +x, 1 −x, 2 +z, 3 −z.</summary>
-        public static int SideOf(double x, double z)
-        {
-            double dx = x - X, dz = z - Z;
-            return Math.Abs(dx) >= Math.Abs(dz) ? (dx >= 0 ? 0 : 1) : (dz >= 0 ? 2 : 3);
-        }
-
-        /// <summary>La dirección (x, z) hacia fuera de un lado.</summary>
-        public static (double X, double Z) Normal(int side) => side == 0 ? (1, 0) : side == 1 ? (-1, 0) : side == 2 ? (0, 1) : (0, -1);
-
-        /// <summary>
-        /// El centro de la vitrina principal, apartado para no pisar la guarida: si la pisa, se queda pegada a ella por el
-        /// lado «side» (por donde llegó).
-        /// </summary>
-        public static (double X, double Z) Separate(double cx, double cz, int side)
-        {
-            if (Math.Abs(cx - X) >= Reach || Math.Abs(cz - Z) >= Reach) return (cx, cz);
-            switch (side)
-            {
-                case 0: return (X + Reach, cz);
-                case 1: return (X - Reach, cz);
-                case 2: return (cx, Z + Reach);
-                default: return (cx, Z - Reach);
-            }
-        }
-
-        /// <summary>
-        /// Mete (x, z) dentro de la guarida a «margin» de sus paredes, salvo por el lado abierto «open» (por donde se
-        /// funde con la vitrina principal: por ahí se sale). Devuelve true si tocó pared.
-        /// </summary>
-        public static bool Confine(ref double x, ref double z, int open, double margin)
+        /// <summary>Mete (x, z) dentro de la guarida a «margin» de sus paredes. Devuelve true si tocó pared.</summary>
+        public static bool Confine(ref double x, ref double z, double margin)
         {
             double lim = Half - margin;
             bool hit = false;
-            if (open != 0 && x > X + lim) { x = X + lim; hit = true; }
-            if (open != 1 && x < X - lim) { x = X - lim; hit = true; }
-            if (open != 2 && z > Z + lim) { z = Z + lim; hit = true; }
-            if (open != 3 && z < Z - lim) { z = Z - lim; hit = true; }
+            if (x > X + lim) { x = X + lim; hit = true; }
+            if (x < X - lim) { x = X - lim; hit = true; }
+            if (z > Z + lim) { z = Z + lim; hit = true; }
+            if (z < Z - lim) { z = Z - lim; hit = true; }
             return hit;
         }
 

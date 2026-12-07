@@ -43,29 +43,67 @@ namespace Pecio.Tests
         }
 
         [Test]
-        public void LaVitrinaNoSeMeteEnLaGuaridaYSeFundeAlTocarla()
+        public void LasVitrinasSeSolapanYSeFunden()
         {
-            // lejos: no se toca
-            Assert.That(Lair.Gap(Lair.X + 60, Lair.Z), Is.GreaterThan(Lair.ShowGap));
-            var free = Lair.Separate(Lair.X + 60, Lair.Z, 0);
-            Assert.That(free.X, Is.EqualTo(Lair.X + 60));
-            // la barca entra: la vitrina se queda pegada por el lado por donde llegó
-            var c = Lair.Separate(Lair.X + 3, Lair.Z + 1, 0);
-            Assert.That(c.X, Is.EqualTo(Lair.X + Geography.Half + Lair.Half).Within(1e-9));
-            Assert.That(Lair.Gap(c.X, c.Z), Is.LessThanOrEqualTo(Lair.FuseGap));
-            Assert.That(Lair.SideOf(Lair.X + 20, Lair.Z - 3), Is.EqualTo(0));
-            Assert.That(Lair.SideOf(Lair.X, Lair.Z - 30), Is.EqualTo(3));
+            // lejos: no se toca; cerca, se ve; y al pisarla, se solapan (hueco negativo)
+            Assert.That(Lair.Gap(Lair.X + 70, Lair.Z), Is.GreaterThan(Lair.HideGap));
+            Assert.That(Lair.Gap(Lair.X + Geography.Half + Lair.Half + 10, Lair.Z), Is.LessThan(Lair.ShowGap));
+            Assert.That(Lair.Gap(Lair.X + 20, Lair.Z + 3), Is.LessThan(0));
+            Assert.That(Lair.Gap(Lair.X, Lair.Z), Is.EqualTo(-(Geography.Half + Lair.Half)).Within(1e-9));
         }
 
         [Test]
-        public void SoloSeSalePorElLadoAbierto()
+        public void DuranteLaPeleaNoSeSaleDeLaGuarida()
         {
-            double x = Lair.X + 20, z = Lair.Z;
-            Assert.That(Lair.Confine(ref x, ref z, 0, 1), Is.False, "por el lado abierto se sale");
+            double x = Lair.X + 3, z = Lair.Z;
+            Assert.That(Lair.Confine(ref x, ref z, 1), Is.False);
+            foreach (var (px, pz) in new[] { (20.0, 0.0), (-20.0, 0.0), (0.0, 30.0), (0.0, -30.0) })
+            {
+                x = Lair.X + px; z = Lair.Z + pz;
+                Assert.That(Lair.Confine(ref x, ref z, 1), Is.True);
+                Assert.That(Lair.Inside(x, z), Is.True);
+            }
             x = Lair.X - 20; z = Lair.Z + 30;
-            Assert.That(Lair.Confine(ref x, ref z, 0, 1), Is.True);
+            Lair.Confine(ref x, ref z, 1);
             Assert.That(x, Is.EqualTo(Lair.X - Lair.Half + 1).Within(1e-9));
             Assert.That(z, Is.EqualTo(Lair.Z + Lair.Half - 1).Within(1e-9));
+        }
+
+        [Test]
+        public void SaleDebajoDeLaBarcaYLaEmbiste()
+        {
+            var k = new KrakenFight();
+            var all = KrakenEvents.None;
+            // la barca quieta y sin disparar: tras la segunda zambullida sale por debajo de ella
+            double bx = Lair.X + 6, bz = Lair.Z - 5;
+            bool warned = false;
+            for (int i = 0; i < 60 * 80 && (all & KrakenEvents.Rammed) == 0; i++)
+            {
+                // (una velocidad de mentira hace que los erizos apunten lejos: que no se hunda antes)
+                var ev = k.Step(Dt, bx, bz, 40, 0, true, false);
+                if (k.Shots.Exists(s => s.Kind == ShotKind.Ram)) warned = true;
+                all |= ev;
+            }
+            Assert.That(warned, "el remolino avisa antes");
+            Assert.That(all & KrakenEvents.Rammed, Is.Not.EqualTo(KrakenEvents.None));
+            Assert.That(k.X, Is.EqualTo(bx).Within(1e-9));
+            Assert.That(k.Jolt, Is.GreaterThan(0.9));
+            Assert.That(System.Math.Sqrt(k.KnockX * k.KnockX + k.KnockZ * k.KnockZ), Is.GreaterThan(8), "sale despedida");
+            // el empujón se apaga solo
+            Run(k, 2, bx + 6, bz);
+            Assert.That(System.Math.Abs(k.KnockX) + System.Math.Abs(k.KnockZ), Is.LessThan(0.1));
+            Assert.That(k.Jolt, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ChocarConElKrakenEmpujaLaBarca()
+        {
+            var k = new KrakenFight();
+            Surface(k, In.X, In.Z);
+            double x = k.X + 1, z = k.Z;
+            Assert.That(k.PushOut(ref x, ref z), Is.True);
+            Assert.That(k.KnockX, Is.GreaterThan(1), "la aparta hacia fuera");
+            Assert.That(k.Jolt, Is.GreaterThan(0));
         }
 
         [Test]

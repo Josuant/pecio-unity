@@ -12,4 +12,56 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7141d3e50a4bb2e45bea9e100631ad31, type: 3}
   m_Name: ItemIconSet
   m_EditorClassIdentifier: Pecio.UI::Pecio.UI.ItemIconSet
-  icons: []
+  icons:
+  - id: doblones
+    sprite: {fileID: 21300000, guid: 88f94e3fc28e0674f819f5dc72c06c67, type: 3}
+  - id: perla
+    sprite: {fileID: 21300000, guid: 98a3ba438b4cb034f8a9dd5fb048d958, type: 3}
+  - id: perla_negra
+    sprite: {fileID: 21300000, guid: 2dd210e9322c5874d896ad94cdf91c43, type: 3}
+  - id: rubi
+    sprite: {fileID: 21300000, guid: fa9c97300f1681b4197b25900717d5bc, type: 3}
+  - id: zafiro
+    sprite: {fileID: 21300000, guid: 1029399c569fe59419481a2a60886ee2, type: 3}
+  - id: esmeralda
+    sprite: {fileID: 21300000, guid: 50ba28a1193258f4e9ad2a7f69ccbf9b, type: 3}
+  - id: corona
+    sprite: {fileID: 21300000, guid: ca84b6672b5b80a4c8b85bb803a2d29b, type: 3}
+  - id: idolo
+    sprite: {fileID: 21300000, guid: 2d34d7feb57fb0b4daef99ad0b49cc1c, type: 3}
+  - id: anfora_cuello
+    sprite: {fileID: 21300000, guid: 37c38e766510d264387342783b7d2c7b, type: 3}
+  - id: anfora_asa
+    sprite: {fileID: 21300000, guid: cfc0fa21160c64342987e89872e2d87f, type: 3}
+  - id: anfora_cuerpo
+    sprite: {fileID: 21300000, guid: d8a634ebbcba0b44687ba7f5c737bda0, type: 3}
+  - id: anfora_inc
+    sprite: {fileID: 21300000, guid: ec6df7642b27d8d4f8dcd0143ba77c6f, type: 3}
+  - id: anfora
+    sprite: {fileID: 21300000, guid: a1321cf1466bc0a44b55b0cefa3930c4, type: 3}
+  - id: carta_a
+    sprite: {fileID: 21300000, guid: b39812d962ef3314cb1f85dde8a8ded7, type: 3}
+  - id: carta_b
+    sprite: {fileID: 21300000, guid: 639d1c15d583572418468265e60577ed, type: 3}
+  - id: carta_c
+    sprite: {fileID: 21300000, guid: e272be904489086479233eb5e5d7f5bf, type: 3}
+  - id: carta_inc
+    sprite: {fileID: 21300000, guid: 91e7535ee292e444a913537aeba0f09d, type: 3}
+  - id: carta
+    sprite: {fileID: 21300000, guid: 3c872226b4d7304449749d9eee0c027e, type: 3}
+  - id: lingote
+    sprite: {fileID: 21300000, guid: 2f7b271e6fafda540865ad5273c175b7, type: 3}
+  - id: caliz
+    sprite: {fileID: 21300000, guid: 0232aadd45fb6ea46ac207fafb523729, type: 3}
+  - id: brujula
+    sprite: {fileID: 21300000, guid: c7e53e4015fcbdf4f96df0f9f3b7935f, type: 3}
+  - id: concrecion
+    sprite: {fileID: 21300000, guid: 484a8b41d69c7f4488a25d9070226f76, type: 3}
+  - id: bota
+    sprite: {fileID: 21300000, guid: 09819a4135e974d4f902722ba6606d70, type: 3}
+  - id: botella
+    sprite: {fileID: 21300000, guid: 7b1b668df0e0fd146a53f9e1bafa721e, type: 3}
+  - id: mascara
+    sprite: {fileID: 21300000, guid: e93029b3230071147bdaca20b8d98cea, type: 3}
+  - id: cofre
+    sprite: {fileID: 21300000, guid: 9dcf0ee6136aa5e47a9e9aabef8ef1d0, type: 3}

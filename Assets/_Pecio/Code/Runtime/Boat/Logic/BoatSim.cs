@@ -37,6 +37,8 @@ namespace Pecio.Boat.Logic
         HitEdge = 2,
         /// <summary>Empieza una ráfaga.</summary>
         GustStarted = 4,
+        /// <summary>Choca con velocidad contra un tronco o una ruina (Obstacles): golpe, sonido y aviso «¡Chocas!».</summary>
+        Struck = 8,
     }
 
     public sealed class BoatSim
@@ -48,6 +50,8 @@ namespace Pecio.Boat.Logic
         public const double BowGround = -0.5, HullGround = -0.55;
         /// <summary>Distancia de la proa al centro.</summary>
         public const double BowLength = 1.6;
+        /// <summary>Lo que ocupan la proa y el casco al chocar con troncos y ruinas (Obstacles).</summary>
+        public const double BowRadius = 0.3, HullRadius = 0.6;
         /// <summary>Pescante del buzo en el casco (models.js: davit), en coordenadas del casco.</summary>
         public static readonly double DavitX = 1.15, DavitY = 0.22 + 0.3 * Math.Pow(0.5, 3) + 0.62, DavitZ = 0.05;
 
@@ -72,7 +76,7 @@ namespace Pecio.Boat.Logic
         /// <summary>Navegar hasta (x, z). Devuelve false si ahí no hay agua para la barca.</summary>
         public bool SetTarget(double x, double z, bool fast = false)
         {
-            if (Seabed.HeightAt(x, z) > HullGround) return false;
+            if (Seabed.HeightAt(x, z) > HullGround || Obstacles.Blocks(x, z, HullRadius, Obstacles.BoatDraft)) return false;
             Target = new BoatTarget(x, z, fast);
             return true;
         }
@@ -116,10 +120,14 @@ namespace Pecio.Boat.Logic
             double nx = X + Math.Sin(Ang) * V * dt, nz = Z + Math.Cos(Ang) * V * dt;
             double dir = V != 0 ? Math.Sign(V) : 1;
             double bowX = nx + Math.Sin(Ang) * BowLength * dir, bowZ = nz + Math.Cos(Ang) * BowLength * dir;
-            if (Seabed.HeightAt(bowX, bowZ) > BowGround || Seabed.HeightAt(nx, nz) > HullGround)
+            // troncos y ruinas que asoman: no se entra más en ellos (pero sí se sale, si la barca ya estaba dentro)
+            double cbX = X + Math.Sin(Ang) * BowLength * dir, cbZ = Z + Math.Cos(Ang) * BowLength * dir;
+            bool blocked = Obstacles.Depth(bowX, bowZ, BowRadius, Obstacles.BoatDraft) > Obstacles.Depth(cbX, cbZ, BowRadius, Obstacles.BoatDraft) + 1e-9
+                || Obstacles.Depth(nx, nz, HullRadius, Obstacles.BoatDraft) > Obstacles.Depth(X, Z, HullRadius, Obstacles.BoatDraft) + 1e-9;
+            if (blocked || Seabed.HeightAt(bowX, bowZ) > BowGround || Seabed.HeightAt(nx, nz) > HullGround)
             {
                 Target = null;
-                if (Math.Abs(V) > 0.8) { Bump = 1; ev |= BoatEvents.Grounded; }
+                if (Math.Abs(V) > 0.8) { Bump = 1; ev |= blocked ? BoatEvents.Struck : BoatEvents.Grounded; }
                 V *= -0.25;
             }
             else if (Math.Abs(nx) > Geography.Edge - 3 || Math.Abs(nz) > Geography.Edge - 3)

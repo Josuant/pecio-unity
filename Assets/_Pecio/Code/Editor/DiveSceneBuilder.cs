@@ -66,6 +66,7 @@ namespace Pecio.Editor
             var mMound = Mat("M_Mound_Placeholder", Hex("#dccb9e"), smoothness: 0f);
             var mGlint = Mat("M_Glint_Placeholder", new Color(1f, 0.85f, 0.56f, 1f), smoothness: 0, unlitAdditive: true);
             var panel = Load<PanelSettings>(Root + "UI/PanelSettings_Pecio.asset");
+            IconRenderer.Render(false); // los iconos del maletín que falten, de los modelos de los tesoros
             var data = Load<PecioJsonData>(Root + "Data/PecioJsonData.asset");
             if (data.placements == null || data.upgrades == null)
             {

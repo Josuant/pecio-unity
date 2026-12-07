@@ -48,6 +48,8 @@ namespace Pecio.Treasure.Logic
         /// <summary>Cogiste un tesoro suelto: el siguiente aparece como mucho en estos segundos.</summary>
         public const double RespawnAfterPickup = 10;
         public const double DefaultScale = 0.62;
+        /// <summary>Un tesoro no cae dentro de un tronco o una ruina, ni pegado: el buzo tiene que llegar.</summary>
+        public const double ClearOfObstacles = 0.8;
         /// <summary>Alcance del sonar y cuánto dura el eco (main.js: sonar).</summary>
         public const double SonarRadius = 26, SonarEcho = 8;
 
@@ -82,7 +84,8 @@ namespace Pecio.Treasure.Logic
                 for (double a = 0; a < 6.28; a += 0.9)
                 {
                     double px = x + Math.Cos(a) * r, pz = z + Math.Sin(a) * r;
-                    if (Seabed.HeightAt(px, pz) < ValidBelow && Math.Abs(px) < Geography.Edge - EdgeMargin && Math.Abs(pz) < Geography.Edge - EdgeMargin) return (px, pz);
+                    if (Seabed.HeightAt(px, pz) < ValidBelow && Math.Abs(px) < Geography.Edge - EdgeMargin && Math.Abs(pz) < Geography.Edge - EdgeMargin
+                        && !Obstacles.Blocks(px, pz, ClearOfObstacles)) return (px, pz);
                 }
             return (x, z);
         }

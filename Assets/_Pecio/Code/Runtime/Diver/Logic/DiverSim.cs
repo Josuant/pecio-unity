@@ -74,6 +74,8 @@ namespace Pecio.Diver.Logic
         public const double LowAirWarning = 0.3, AirAlarm = 0.25;
         /// <summary>No camina por donde el fondo está por encima de esto (orillas).</summary>
         public const double WalkableBelow = -0.75;
+        /// <summary>Lo que ocupa el buzo al chocar con troncos y ruinas (Obstacles).</summary>
+        public const double BodyRadius = 0.3;
         /// <summary>Radio para recoger lo que tiene delante y para el destino de un tesoro.</summary>
         public const double PickupRadius = 1.5, TargetItemRadius = 0.9, TargetPointRadius = 0.25;
 
@@ -185,6 +187,7 @@ namespace Pecio.Diver.Logic
                 double nx = X + mx * dt, nz = Z + mz * dt;
                 double d = Hypot(nx - dv.X, nz - dv.Z);
                 if (d > hoseLength) { nx = dv.X + (nx - dv.X) / d * hoseLength; nz = dv.Z + (nz - dv.Z) / d * hoseLength; }
+                Obstacles.PushOut(ref nx, ref nz, BodyRadius); // troncos y ruinas: resbala alrededor
                 if (Seabed.HeightAt(nx, nz) < WalkableBelow) { X = nx; Z = nz; }
                 bool moving = Hypot(mx, mz) > 0.1;
                 Walk += moving ? dt * 9 : 0;

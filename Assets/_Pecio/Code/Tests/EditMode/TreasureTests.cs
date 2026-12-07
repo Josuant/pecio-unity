@@ -19,6 +19,10 @@ namespace Pecio.Tests
 {
     public class TreasureTests
     {
+        // el mundo del prototipo, sin los troncos y las ruinas de después (Obstacles): se compara con lo que él grabó
+        [SetUp] public void MundoDelPrototipo() => Pecio.World.Logic.Obstacles.Enabled = false;
+        [TearDown] public void MundoDeAhora() => Pecio.World.Logic.Obstacles.Enabled = true;
+
         static JObject golden;
         static JToken G => (golden ??= JObject.Parse(File.ReadAllText(Path.Combine(TestPaths.PecioRoot, "Code", "Tests", "EditMode", "Golden", "golden_dive.json"))))["treasures"];
         static string Json(string name) => File.ReadAllText(Path.Combine(TestPaths.JsonDir, name));

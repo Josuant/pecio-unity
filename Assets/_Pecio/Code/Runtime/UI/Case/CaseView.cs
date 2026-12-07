@@ -122,7 +122,15 @@ namespace Pecio.UI
             ghostLabel = new Label("Combinar") { pickingMode = PickingMode.Ignore }; ghostLabel.AddToClassList("case-ghost__label");
             ghost.Add(ghostLabel);
             cursor = new VisualElement { pickingMode = PickingMode.Ignore }; cursor.AddToClassList("case-cursor");
-            grid.Add(cellsLayer); grid.Add(itemsLayer); grid.Add(ghost); grid.Add(cursor);
+            grid.Add(ChartOrnaments.Graticule()); grid.Add(cellsLayer); grid.Add(itemsLayer); grid.Add(ghost); grid.Add(cursor);
+
+            // la carta náutica: letra romana, pergamino en la cuadrícula y en la ficha, filetes en el marco y el medallón
+            ChartOrnaments.ApplyFont(root);
+            var paper = new StyleBackground(ChartOrnaments.Parchment());
+            grid.style.backgroundImage = paper;
+            root.Q("infoPanel").style.backgroundImage = paper;
+            root.Q("casePanel").Insert(0, ChartOrnaments.Frame());
+            ChartOrnaments.Medallion(root.Q("infoMedal"));
 
             root.Q<Button>("closeButton").clicked += Close;
             root.Q<Button>("sortButton").clicked += () => Session?.Sort();
@@ -202,8 +210,8 @@ namespace Pecio.UI
             var r = root.contentRect;
             if (r.width <= 0 || r.height <= 0 || float.IsNaN(r.width)) return 0;
             bool shop = Session.Mode == CaseMode.Shop;
-            float side = 320 + 24 + (shop ? 300 + 24 : 0) + 44 + 48;   // ficha, Lonja, márgenes del panel y de la pantalla
-            float availW = r.width - side, availH = r.height - 48 - 44 - 90;
+            float side = 322 + 26 + (shop ? 300 + 47 : 0) + 72 + 48;   // ficha, Lonja, márgenes del panel y de la pantalla
+            float availW = r.width - side, availH = r.height - 48 - 66 - 104;
             return Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(availW / Session.Grid.Cols, availH / Session.Grid.Rows)), cellRange.x, cellRange.y);
         }
 

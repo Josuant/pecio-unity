@@ -139,6 +139,15 @@ Falta respecto al prototipo: los modelos de `models.js` de los peces, la serpien
   - la canción de fondo: `AudioDirector.music` (un `AudioClip` en `Assets/_Pecio/Audio/Music`, que `Pecio › Crear escena de inmersión` enlaza si existe; pensada para la de Suno) suena en bucle en lugar de la melodía del sintetizador (`Synth.ExternalMusic`: el secuenciador calla y solo queda el bordón de lo hondo). Bajo el agua se filtra (1100 Hz; 500 en lo hondo), de noche baja un poco y N la silencia. Sin canción, todo sigue como antes.
   - los mapas de relieve y rugosidad de Meshy no se usan (el estilo es plano); el de metal decide dónde brilla (`_MetalMap` de `Pecio/Model`).
 
+- **Troncos y ruinas estorban** (`Obstacles`, en `World/Logic`; el prototipo no tenía nada de esto). Cada árbol y cada ruina grande de `WorldDressing` deja una cápsula en planta (un círculo para un tronco, una columna o la torre; alargada para la columnata y el templo), con las medidas sacadas de los modelos como fracción del tamaño de la pieza:
+  - la barca (`BoatSim`) no entra en lo que asoma del agua: rebota como al encallar, con el evento `Struck` y el aviso «¡Chocas!»; sobre las ruinas hundidas pasa sin más;
+  - el buzo (`DiverSim`) resbala alrededor de todo lo que pisa el fondo (`Obstacles.PushOut`);
+  - ningún tesoro cae dentro ni pegado (`TreasureField.ValidSpot`, a 0,8 m);
+  - a la mano del Coloso no le afecta: hay que poder subirse a por el rubí;
+  - `Obstacles.Enabled = false` deja el mundo del prototipo, para las pruebas que repiten sus recorridos grabados (`DiveGoldenTests`, `TreasureTests`).
+- **Iconos del maletín de los modelos 3D** (`Editor/IconRenderer`): «Pecio › Iconos de los tesoros» fotografía cada modelo de `Art/Models/Treasures` con la forma de sus casillas y fondo transparente, guarda un PNG por tesoro en `UI/Icons` y rellena `ItemIconSet` (maletín, Lonja y bitácora). «Crear escena de inmersión» hace los que falten. Ojo: Unity compila el cambio de un script del editor al ejecutar el menú, así que tras tocar `IconRenderer` hay que lanzarlo dos veces.
+- **El maletín y la Lonja, como una carta náutica antigua** (`Case.uss`, `ChartOrnaments`): marco verde azulado con filetes dorados y rosetas, pergamino en la cuadrícula y en la ficha (una textura hecha en código), retícula de rumbos con rosa de los vientos bajo las casillas, medallón graduado para el tesoro elegido y letra romana del sistema (Palatino, Book Antiqua, Georgia…; si no hay ninguna, la de siempre). Todo se dibuja con Painter2D: no hay imágenes que mantener.
+
 
 ## Pendiente
 

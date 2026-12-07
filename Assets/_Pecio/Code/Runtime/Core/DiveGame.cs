@@ -487,11 +487,12 @@ namespace Pecio.Core
         void Announce(BoatEvents be, DiverEvents de)
         {
             if ((de & DiverEvents.Surfaced) != 0) { Expedition.EndDive(Diver); Sound(Sfx.Splash); }
-            if ((be & BoatEvents.Grounded) != 0) Sound(Sfx.Bump);
+            if ((be & (BoatEvents.Grounded | BoatEvents.Struck)) != 0) Sound(Sfx.Bump);
             if ((de & DiverEvents.AirAlarm) != 0) Sound(Sfx.Warn);
             if ((be & BoatEvents.GustStarted) != 0) Expedition.Tel.Log("gust");
             if (hud == null) return;
             if ((be & BoatEvents.Grounded) != 0) hud.Toast("¡Encallas! Da marcha atrás (S).");
+            if ((be & BoatEvents.Struck) != 0) hud.Toast("¡Chocas! Da marcha atrás (S).");
             if ((be & BoatEvents.HitEdge) != 0) hud.Toast("Más allá, el diorama termina.");
             if ((de & DiverEvents.LowAirWarning) != 0) hud.Toast("¡Queda poco aire! Pulsa Espacio para subir o perderás lo último que cogiste.", ToastTone.Bad);
             if ((de & DiverEvents.OutOfAir) != 0) hud.Toast(Expedition.LoseOnAscent(Diver.LostOnAscent, Diver, OutOfAir), ToastTone.Bad);

@@ -1,15 +1,22 @@
+/* Pecio — el maletín y la Lonja como una carta náutica antigua: marco verde azulado con filetes dorados, pergamino
+   para la cuadrícula y la ficha, tinta oscura y acentos de lacre. Los filetes, la retícula de rumbos y el medallón los
+   dibuja ChartOrnaments; el pergamino es una textura que hace él mismo. */
 :root {
-    --walnut: #24170f;
-    --walnut-2: #3a2619;
+    --teal-deep: #0a2c32;
+    --teal: #124349;
+    --teal-ink: #123a41;
+    --parch: #efe3c2;
+    --parch-2: #dccb9c;
+    --sepia: #4a3a20;
     --brass: #c9a35a;
     --brass-2: #ecd39a;
-    --line: rgba(236, 211, 154, 0.35);
-    --ink: #f3eee4;
-    --mute: #c9c1b2;
+    --rust: #b5533c;
+    --line: rgba(236, 211, 154, 0.4);
+    --ink: #f3ecd8;
+    --mute: #b9c4b6;
     --resin: #7fe0d4;
     --bad: #ff8a74;
-    --felt: #123f3d;
-    --glass: rgba(28, 19, 13, 0.78);
+    --glass: rgba(8, 36, 41, 0.9);
 }
 
 /* ---------- pantalla ---------- */
@@ -22,7 +29,7 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(10, 6, 3, 0.55);
+    background-color: rgba(3, 18, 22, 0.66);
     padding: 24px;
     color: var(--ink);
     font-size: 16px;
@@ -35,17 +42,29 @@
 .case-panel {
     max-width: 100%;
     max-height: 100%;
-    background-color: var(--walnut);
-    border-width: 1px;
-    border-color: #6b4f22;
-    border-radius: 20px;
-    padding: 20px 22px 22px 22px;
+    background-color: var(--teal-deep);
+    border-width: 2px;
+    border-color: #7d6330;
+    border-radius: 6px;
+    padding: 30px 34px 32px 34px;
+}
+
+/* los filetes y las rosetas de las esquinas (ChartOrnaments.Frame) */
+.case-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 
 .case-header {
     flex-direction: row;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
 }
 
 .case-titles {
@@ -55,20 +74,30 @@
 }
 
 .case-title {
-    font-size: 28px;
+    font-size: 34px;
     color: var(--brass-2);
+    letter-spacing: 3px;
+    -unity-font-style: bold;
 }
 
 .case-subtitle {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--mute);
     white-space: normal;
+    -unity-font-style: italic;
 }
 
+/* carga y tasación: dos cartelas de pergamino */
 .case-stat {
-    font-size: 14px;
-    color: var(--mute);
-    margin-right: 16px;
+    font-size: 15px;
+    color: var(--teal-ink);
+    background-color: var(--parch);
+    border-width: 1px;
+    border-color: var(--brass);
+    border-radius: 3px;
+    padding: 5px 12px;
+    margin-right: 10px;
+    -unity-font-style: bold;
 }
 
 .case-body {
@@ -83,17 +112,18 @@
     min-height: 40px;
     padding: 8px 16px;
     margin: 0 0 0 8px;
-    border-radius: 10px;
+    border-radius: 4px;
     border-width: 1px;
-    border-color: var(--line);
-    background-color: rgba(255, 255, 255, 0.06);
+    border-color: var(--brass);
+    background-color: var(--teal);
     color: var(--ink);
     -unity-font-style: bold;
     transition-duration: 0.15s;
 }
 
 .btn:hover {
-    background-color: rgba(236, 211, 154, 0.16);
+    background-color: #1b5d63;
+    border-color: var(--brass-2);
 }
 
 .btn:active {
@@ -102,6 +132,7 @@
 
 .btn:focus {
     border-color: var(--brass-2);
+    border-width: 2px;
 }
 
 .btn:disabled {
@@ -110,8 +141,8 @@
 
 .btn--small {
     min-height: 36px;
-    padding: 6px 12px;
-    font-size: 14px;
+    padding: 6px 14px;
+    font-size: 15px;
 }
 
 .btn--gold {
@@ -126,27 +157,30 @@
 
 .btn--ghost {
     background-color: rgba(0, 0, 0, 0);
+    border-color: var(--line);
 }
 
 .btn--armed {
-    border-color: var(--bad);
-    color: var(--bad);
+    border-color: var(--rust);
+    background-color: var(--rust);
+    color: var(--ink);
 }
 
-/* ---------- cuadrícula ---------- */
+/* ---------- cuadrícula: la carta ---------- */
 
 .grid-area {
     flex-shrink: 0;
-    margin-right: 24px;
+    margin-right: 26px;
 }
 
 .grid {
     position: absolute;
     left: 0;
     top: 0;
-    background-color: var(--felt);
+    background-color: var(--parch);
+    -unity-background-scale-mode: stretch-to-fill;
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: var(--brass);
     transition-duration: 0.06s;
 }
 
@@ -154,29 +188,39 @@
     translate: 6px 0;
 }
 
+/* la retícula de rumbos detrás de las casillas (ChartOrnaments.Graticule) */
+.case-graticule {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
 .case-cell {
     position: absolute;
     border-right-width: 1px;
     border-bottom-width: 1px;
-    border-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(18, 58, 65, 0.2);
 }
 
 .case-item {
     position: absolute;
-    border-radius: 6px;
+    border-radius: 4px;
     border-width: 1px;
     border-color: rgba(0, 0, 0, 0);
 }
 
 .case-item:hover {
-    background-color: rgba(236, 211, 154, 0.1);
-    border-color: rgba(236, 211, 154, 0.35);
+    background-color: rgba(18, 58, 65, 0.1);
+    border-color: rgba(18, 58, 65, 0.45);
 }
 
 .case-item--selected {
-    background-color: rgba(79, 209, 192, 0.16);
+    background-color: rgba(181, 83, 60, 0.14);
     border-width: 2px;
-    border-color: #4fd1c0;
+    border-color: var(--rust);
 }
 
 .case-item__icon {
@@ -188,12 +232,14 @@
     position: absolute;
     right: 3px;
     bottom: 2px;
-    padding: 2px 5px;
-    border-radius: 6px;
-    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 12px;
     -unity-font-style: bold;
-    color: #2a1a08;
-    background-color: var(--brass-2);
+    color: var(--parch);
+    background-color: var(--teal-ink);
+    border-width: 1px;
+    border-color: var(--brass);
 }
 
 /* sin icono todavía: bloque de color por categoría con las iniciales */
@@ -203,7 +249,7 @@
     top: 4px;
     right: 4px;
     bottom: 4px;
-    border-radius: 6px;
+    border-radius: 4px;
     align-items: center;
     justify-content: center;
     -unity-font-style: bold;
@@ -230,32 +276,32 @@
 
 .case-ghost {
     position: absolute;
-    border-radius: 8px;
+    border-radius: 4px;
     border-width: 2px;
 }
 
 .case-ghost--ok {
-    background-color: rgba(127, 224, 212, 0.18);
-    border-color: rgba(127, 224, 212, 0.8);
+    background-color: rgba(18, 110, 104, 0.2);
+    border-color: rgba(18, 110, 104, 0.9);
 }
 
 .case-ghost--no {
-    background-color: rgba(255, 106, 80, 0.15);
-    border-color: rgba(255, 106, 80, 0.8);
+    background-color: rgba(181, 83, 60, 0.2);
+    border-color: rgba(181, 83, 60, 0.9);
 }
 
 .case-ghost--combine {
-    background-color: rgba(236, 211, 154, 0.22);
-    border-color: #f0d391;
+    background-color: rgba(201, 163, 90, 0.35);
+    border-color: #a67c2a;
 }
 
 .case-ghost__label {
     position: absolute;
     top: -26px;
     left: 0;
-    padding: 3px 7px;
-    border-radius: 6px;
-    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 13px;
     -unity-font-style: bold;
     color: #2a1a08;
     background-color: #f0d391;
@@ -263,9 +309,9 @@
 
 .case-cursor {
     position: absolute;
-    border-width: 2px;
-    border-radius: 6px;
-    border-color: var(--brass-2);
+    border-width: 3px;
+    border-radius: 4px;
+    border-color: var(--teal-ink);
 }
 
 .held-layer {
@@ -280,40 +326,66 @@
     position: absolute;
     left: 0;
     top: 0;
-    opacity: 0.92;
+    opacity: 0.95;
 }
 
-/* ---------- ficha ---------- */
+/* ---------- ficha: una hoja de pergamino ---------- */
 
 .info-panel {
     width: 320px;
     flex-shrink: 0;
+    background-color: var(--parch);
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 1px;
+    border-color: var(--brass);
+    border-radius: 3px;
+    color: var(--teal-ink);
+}
+
+.info-panel .unity-scroll-view__content-container {
+    padding: 16px 18px 18px 18px;
+}
+
+/* el medallón con el tesoro (el aro lo dibuja ChartOrnaments.Medallion) */
+.info-medal {
+    width: 156px;
+    height: 156px;
+    align-self: center;
+    margin-bottom: 10px;
+    border-radius: 78px;
+    background-color: var(--teal);
+    align-items: center;
+    justify-content: center;
 }
 
 .info-icon {
-    height: 120px;
-    margin-bottom: 8px;
-    border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.04);
+    width: 104px;
+    height: 104px;
     -unity-background-scale-mode: scale-to-fit;
 }
 
 .info-name {
-    font-size: 22px;
-    color: var(--brass-2);
+    font-size: 24px;
+    color: var(--teal-ink);
     white-space: normal;
+    -unity-font-style: bold;
+    -unity-text-align: upper-center;
 }
 
 .info-meta {
     flex-direction: row;
     flex-wrap: wrap;
-    margin: 4px 0 8px 0;
+    justify-content: center;
+    margin: 4px 0 10px 0;
+    padding-bottom: 8px;
+    border-bottom-width: 1px;
+    border-color: rgba(106, 86, 54, 0.45);
 }
 
 .info-meta__item {
-    font-size: 13px;
-    color: var(--mute);
-    margin-right: 12px;
+    font-size: 14px;
+    color: var(--sepia);
+    margin: 0 6px;
 }
 
 .info-text {
@@ -322,14 +394,15 @@
 }
 
 .info-muted {
-    color: var(--mute);
+    color: var(--sepia);
 }
 
 .info-hint {
-    color: var(--resin);
-    font-size: 14px;
+    color: #0f6a63;
+    font-size: 15px;
     white-space: normal;
     margin-bottom: 8px;
+    -unity-font-style: bold;
 }
 
 .info-note {
@@ -338,14 +411,15 @@
     padding: 8px 12px;
     margin-bottom: 8px;
     border-left-width: 3px;
-    border-color: var(--brass);
-    background-color: rgba(255, 255, 255, 0.04);
+    border-color: var(--rust);
+    background-color: rgba(106, 86, 54, 0.12);
 }
 
 .info-order {
-    color: var(--brass-2);
-    font-size: 14px;
-    margin-top: 4px;
+    color: var(--rust);
+    font-size: 15px;
+    margin-top: 6px;
+    -unity-font-style: bold;
 }
 
 .info-actions {
@@ -358,9 +432,25 @@
     margin-top: 8px;
 }
 
+.info-panel .btn--ghost {
+    color: var(--teal-ink);
+    border-color: rgba(18, 58, 65, 0.5);
+}
+
+.info-panel .btn--ghost:hover {
+    background-color: rgba(18, 58, 65, 0.12);
+}
+
+.info-panel .btn--armed {
+    color: var(--ink);
+    background-color: var(--rust);
+    border-color: var(--rust);
+}
+
 .info-sockets {
     flex-direction: row;
     align-items: center;
+    justify-content: center;
     margin-bottom: 8px;
 }
 
@@ -371,7 +461,7 @@
     border-radius: 8px;
     border-width: 2px;
     border-color: #8a6a2a;
-    background-color: #2a1d12;
+    background-color: rgba(18, 58, 65, 0.18);
 }
 
 .socket--rubi {
@@ -395,8 +485,8 @@
 }
 
 .info-sockets__label {
-    font-size: 13px;
-    color: var(--mute);
+    font-size: 14px;
+    color: var(--sepia);
 }
 
 .hidden {
@@ -410,6 +500,9 @@
     width: 300px;
     flex-shrink: 0;
     margin-left: 24px;
+    padding-left: 22px;
+    border-left-width: 1px;
+    border-color: var(--line);
 }
 
 .case-screen--shop .shop-panel {
@@ -417,7 +510,8 @@
 }
 
 .shop-title {
-    font-size: 20px;
+    -unity-font-style: bold;
+    font-size: 21px;
     color: var(--brass-2);
     margin-bottom: 4px;
 }
@@ -446,7 +540,7 @@
 }
 
 .order-row__client {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--mute);
 }
 
@@ -457,7 +551,11 @@
 
 .shop-gold {
     margin-top: 12px;
-    font-size: 18px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-color: var(--line);
+    font-size: 19px;
+    -unity-font-style: bold;
     color: var(--brass-2);
 }
 
@@ -537,16 +635,16 @@
 
 .up-row__desc {
     white-space: normal;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .up-row__values {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--mute);
 }
 
 .up-row__max {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--mute);
 }
 
@@ -577,8 +675,10 @@
 .debt-bar {
     height: 14px;
     margin: 12px 0 8px 0;
-    border-radius: 7px;
-    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: var(--brass);
+    background-color: rgba(0, 0, 0, 0.25);
     overflow: hidden;
 }
 
@@ -612,9 +712,9 @@
 }
 
 .toast {
-    padding: 10px 18px;
+    padding: 10px 20px;
     margin-top: 6px;
-    border-radius: 12px;
+    border-radius: 4px;
     border-width: 1px;
     border-color: var(--line);
     background-color: var(--glass);

@@ -163,7 +163,7 @@ namespace Pecio.Treasure
             int w = def?.GridW ?? 1, h = def?.GridH ?? 1;
             if (models != null)
                 foreach (var m in models)
-                    if (m != null && TreasureModels.Matches(id, m.name)) { PlaceModel(m, parent, (float)TreasureModels.Length(id, w, h)); return; }
+                    if (m != null && TreasureModels.Matches(id, m.name)) { PlaceModel(m, parent, (float)TreasureModels.Length(id, w, h), TreasureModels.Lies(id)); return; }
             var c = ColorOf(id, def);
             switch (id)
             {
@@ -193,11 +193,12 @@ namespace Pecio.Treasure
             }
         }
 
-        /// <summary>El modelo de verdad: su lado más largo en horizontal mide «length» y su base queda en el suelo.</summary>
-        static void PlaceModel(GameObject prefab, Transform parent, float length)
+        /// <summary>El modelo de verdad: su lado más largo en horizontal mide «length», tumbado si «lie», y su base queda en el suelo.</summary>
+        static void PlaceModel(GameObject prefab, Transform parent, float length, bool lie)
         {
-            // se mide suelto, en el origen y sin giro, con el giro y la escala que trae la raíz del FBX
-            var m = Instantiate(prefab);
+            // se mide suelto, en el origen, con el giro y la escala que trae la raíz del FBX (y tumbado si toca)
+            var rot = (lie ? Quaternion.Euler(-90, 0, 0) : Quaternion.identity) * prefab.transform.localRotation;
+            var m = Instantiate(prefab, Vector3.zero, rot);
             m.name = prefab.name;
             var rs = m.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) { m.transform.SetParent(parent, false); return; }
@@ -206,6 +207,7 @@ namespace Pecio.Treasure
             float k = length / Mathf.Max(1e-4f, Mathf.Max(b.size.x, b.size.z));
             var c = b.center;
             m.transform.SetParent(parent, false);
+            m.transform.localRotation = rot;
             m.transform.localScale = prefab.transform.localScale * k;
             m.transform.localPosition = new Vector3(-c.x, -b.min.y, -c.z) * k;
             foreach (var col in m.GetComponentsInChildren<Collider>()) Destroy(col);

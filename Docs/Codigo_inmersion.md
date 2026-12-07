@@ -114,6 +114,8 @@ Falta respecto al prototipo: los modelos de `models.js` (la barca, el buzo, los 
   - la superficie tiene rizado fino a pinceladas (ruido estirado que se desplaza) con vetas claras hacia el sol;
   - la barca deja ondas (`Wake`, en `World/Logic`: anillos que nacen en la proa, se abren a 1,7 m/s y duran 3,2 s; parada, uno cada 1,6 s). `WaterFx.SetWake` las pasa a `Pecio/Water`, que las suma: cada anillo deja una línea tenue y donde se juntan (la V de la estela) sale la cresta blanca.
   - lo hundido lleva musgo (`PecioMoss` en `PecioUnderwater.hlsl`): manchas verdes de borde limpio en dos tonos en las caras que miran hacia arriba, desde medio metro bajo el agua, y motas oscuras en todas. Cuánto admite cada pieza: `_Moss` del material, por el alfa del color de vértice y, en el arrecife, del de la instancia (`DecorView.MossOf`: roca entera, corales poco, hierba, anémonas y tubos nada). El fondo, con un poco (0,35). Los modelos importados podrán usar la misma función.
+  - la luz del sol va por escalones (`PecioToon`: tres tonos de borde casi limpio) en `Pecio/Decor` y `Pecio/Ground`;
+  - el pase final tiene una gradación de color (`Grade` en `PecioStudioPost.shader`, fuerza en `StudioPost.grade`; 0 = la del prototipo): el verde va hacia el turquesa, las sombras de lo frío se tiñen de azul marino y algo más de contraste. Lo cálido (la mesa, la madera, la arena) casi no cambia. Son unas cuentas en el sombreador en lugar de una textura LUT.
 
 
 ## Pendiente

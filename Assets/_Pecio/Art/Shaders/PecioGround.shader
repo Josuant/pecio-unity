@@ -1,5 +1,5 @@
 // Pecio — el fondo y los cortes de tierra de la vitrina (world.js: buildTerrain, Walls; fx.js: uw). Color de una
-// textura (el fondo) o de los vértices (los estratos), luz del sol con sombras y luz ambiente, y debajo del agua el
+// textura (el fondo) o de los vértices (los estratos), luz del sol por escalones (PecioToon) con sombras y luz ambiente, y debajo del agua el
 // parche de fx.js: azul con la profundidad, cáusticas y el color de lo hondo. Fuera de la vitrina no se dibuja.
 // Los cortes de tierra (_Underwater 0) son un MeshStandardMaterial normal en el prototipo: sin parche ni corte.
 // Todos los pases recortan (también la sombra y la profundidad, como clipShadows de fx.js): si no, el fondo de fuera
@@ -86,7 +86,7 @@ Shader "Pecio/Ground"
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 // los cortes no reciben sombra: el fondo recortado justo encima les deja rayas
                 float sh = _Underwater > 0.5 ? PecioSoftShadow(i.positionWS, l) : 1.0;
-                float3 lit = l.color * saturate(dot(n, l.direction)) * sh + SampleSH(n);
+                float3 lit = l.color * PecioToon(dot(n, l.direction)) * sh + SampleSH(n);
             #if defined(_ADDITIONAL_LIGHTS)
                 // la luz de contra y el farol de la barca (el render es Forward: un bucle simple)
                 uint count = GetAdditionalLightsCount();

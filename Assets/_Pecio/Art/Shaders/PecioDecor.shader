@@ -4,7 +4,7 @@
 // (SWAY de world.js: en espacio del objeto, con la fase según dónde está la instancia) y un brillo propio (los tubos
 // del fondo y las monedas). Recorta a la vitrina en todos los pases y bajo el agua lleva el parche de fx.js.
 // Bajo el agua, además, el musgo de lo hundido (PecioMoss): cuánto admite cada pieza va en el alfa del color de la
-// instancia (DecorView lo pone por tipo) y del vértice, por _Moss.
+// instancia (DecorView lo pone por tipo) y del vértice, por _Moss. La luz del sol va por escalones (PecioToon).
 Shader "Pecio/Decor"
 {
     Properties
@@ -105,7 +105,7 @@ Shader "Pecio/Decor"
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float sh = PecioSoftShadow(i.positionWS, l);
-                float3 lit = l.color * saturate(dot(n, l.direction)) * sh + SampleSH(n);
+                float3 lit = l.color * PecioToon(dot(n, l.direction)) * sh + SampleSH(n);
             #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
                 for (uint li = 0u; li < count; li++)

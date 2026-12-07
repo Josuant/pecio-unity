@@ -28,4 +28,11 @@ float PecioSoftShadow(float3 positionWS, Light l)
     return s / 8.0;
 }
 
+/// La luz del sol por escalones (estilo anime: sombras propias de forma plana, no un degradado). Tres tonos con el
+/// borde apenas suavizado: de espaldas al sol, de lado y de cara. «x» es el coseno entre la normal y el sol.
+float PecioToon(float x)
+{
+    return smoothstep(0.0, 0.05, x) * 0.5 + smoothstep(0.42, 0.47, x) * 0.5;
+}
+
 #endif

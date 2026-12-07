@@ -11,7 +11,10 @@ namespace Pecio.World
         static readonly int ClipId = Shader.PropertyToID("_PecioClip"), TimeId = Shader.PropertyToID("_PecioTime"),
             CausId = Shader.PropertyToID("_PecioCaus"), NightId = Shader.PropertyToID("_PecioNight"),
             BrightId = Shader.PropertyToID("_PecioBright"), DeepId = Shader.PropertyToID("_PecioDeep"),
-            SunId = Shader.PropertyToID("_PecioSunCol"), HeightId = Shader.PropertyToID("_PecioHeight");
+            SunId = Shader.PropertyToID("_PecioSunCol"), HeightId = Shader.PropertyToID("_PecioHeight"),
+            WakeId = Shader.PropertyToID("_PecioWake");
+
+        static readonly Vector4[] wake = new Vector4[Wake.Count];
 
         /// <summary>DEEP_BASE de fx.js (lineal): el color de lo hondo a pleno día.</summary>
         public static readonly Color DeepBase = new Color(0.004f, 0.05f, 0.085f);
@@ -33,6 +36,13 @@ namespace Pecio.World
             Shader.SetGlobalVector(SunId, new Color((float)d.KeyR, (float)d.KeyG, (float)d.KeyB).linear);
             var c = ProtoSpace.ToUnity(cenX, 0, cenZ);
             Shader.SetGlobalVector(ClipId, new Vector4(c.x, c.z, Half, clip ? 1 : 0));
+        }
+    
+        /// <summary>Cada fotograma: las ondas de la barca (x, z del prototipo, cuándo nacieron y su fuerza) para Pecio/Water.</summary>
+        public static void SetWake(Wake w)
+        {
+            for (int i = 0; i < Wake.Count; i++) wake[i] = new Vector4((float)w.X[i], (float)w.Z[i], (float)w.Born[i], (float)w.Power[i]);
+            Shader.SetGlobalVectorArray(WakeId, wake);
         }
     }
 }

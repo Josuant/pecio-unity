@@ -4,6 +4,9 @@
 // Para el estilo de la referencia anime, lo de debajo se ve a través del agua y se deforma con las olas: se lee la
 // imagen de la escena (lo opaco ya lleva su azul por profundidad) un poco desplazada según la normal, más cuanto más
 // agua hay delante, salvo donde ese punto desplazado queda por encima del agua (no se cuela el casco de la barca).
+// Encima, el rizado fino a pinceladas (dos capas de ruido estirado que se desplazan) con vetas claras donde mira al
+// sol, y las ondas de la barca (Wake: anillos que se abren desde la proa); donde se suman varias (la V de la
+// estela) sale la cresta blanca de corte limpio; cada anillo suelto, solo una línea tenue.
 Shader "Pecio/Water"
 {
     Properties
@@ -42,6 +45,43 @@ Shader "Pecio/Water"
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
 
+            float4 _PecioWake[24];   // ondas de la barca: x, z del prototipo, cuándo nacieron, fuerza (Wake.cs)
+
+            float Noise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a = PecioHash(i), b = PecioHash(i + float2(1, 0)), c = PecioHash(i + float2(0, 1)), d = PecioHash(i + float2(1, 1));
+                return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+            }
+
+            /// El rizado fino: dos capas de ruido estiradas y giradas, como pinceladas, que se desplazan sin repetirse.
+            float Ripple(float2 p, float t)
+            {
+                float2 a = float2(p.x * 0.866 + p.y * 0.5, -p.x * 0.5 + p.y * 0.866);
+                float2 b = float2(p.x * 0.5 - p.y * 0.866, p.x * 0.866 + p.y * 0.5);
+                return Noise(float2(a.x * 0.9, a.y * 2.6) + float2(t * 0.31, t * 0.12)) * 0.6
+                     + Noise(float2(b.x * 1.7, b.y * 4.2) - float2(t * 0.23, -t * 0.37)) * 0.4;
+            }
+
+            /// Las ondas de la barca: cada una, un anillo que se abre a 1,7 m/s y se apaga en 3,2 s (Wake.Speed, Wake.Life).
+            float WakeH(float2 p, float t, out float crest)
+            {
+                float h = 0.0;
+                crest = 0.0;
+                [loop] for (int j = 0; j < 24; j++)
+                {
+                    float4 e = _PecioWake[j];
+                    float age = t - e.z;
+                    if (age <= 0.0 || age >= 3.2) continue;
+                    float d = length(p - e.xy) - (0.3 + age * 1.7);
+                    float fade = 1.0 - age / 3.2;
+                    h += cos(d * 8.0) * exp(-d * d * 5.0) * fade * fade * e.w;
+                }
+                crest = h;   // la cresta blanca solo donde se suman varias (la V de la estela), no en cada anillo
+                return h;
+            }
+
             /// Distancia a la cámara a lo largo de la vista de un valor del búfer de profundidad (también en ortográfica).
             float EyeDepth(float raw)
             {
@@ -78,7 +118,13 @@ Shader "Pecio/Water"
                 float t = _PecioTime;
                 float ground = SAMPLE_TEXTURE2D(_PecioHeight, sampler_PecioHeight, (p + 120.5) / 241.0).r;
                 float d = max(0.0, w.y - ground);
-                float3 N = normalize(i.normalWS);
+                // rizado fino y ondas de la barca, sobre la normal de las olas (derivadas en x y z del prototipo)
+                const float e = 0.05;
+                float crest, cx, cz;
+                float h0 = Ripple(p, t) * 0.035 + WakeH(p, t, crest) * 0.07;
+                float hx = Ripple(p + float2(e, 0), t) * 0.035 + WakeH(p + float2(e, 0), t, cx) * 0.07;
+                float hz = Ripple(p + float2(0, e), t) * 0.035 + WakeH(p + float2(0, e), t, cz) * 0.07;
+                float3 N = normalize(normalize(i.normalWS) + float3(-(hx - h0) / e, 0.0, (hz - h0) / e));
                 float3 V = normalize(GetWorldSpaceViewDir(w));
                 float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
                 float3 col = lerp(_Shallow.rgb, _DeepWater.rgb, smoothstep(0.5, 10.0, d)) * _PecioBright;
@@ -96,10 +142,13 @@ Shader "Pecio/Water"
                     float edge = _PecioClip.z - max(abs(w.x - _PecioClip.x), abs(w.z - _PecioClip.y));
                     rim = smoothstep(0.12, 0.0, edge);
                 }
-                float3 c = col + _PecioSunCol * (sp + tw * 1.4) * _PecioBright + float3(0.25, 1.0, 0.85) * tw * _PecioNight * 1.5;
+                float streak = smoothstep(0.5, 0.56, pow(max(dot(N, H), 0.0), 60.0)) * 0.22;
+                float wakeLine = smoothstep(0.32, 0.45, crest) * 0.35 + smoothstep(0.9, 1.05, crest) * 0.65;
+                float3 c = col + _PecioSunCol * streak * _PecioBright + _PecioSunCol * (sp + tw * 1.4) * _PecioBright + float3(0.25, 1.0, 0.85) * tw * _PecioNight * 1.5;
                 c = lerp(c, 0.96 * max(_PecioBright, 0.35), foam * 0.85);
                 c += rim * 0.55 * max(_PecioBright, 0.4);
-                float alpha = saturate(a + fres * 0.22 + sp * 0.5 + foam * 0.85 + rim * 0.6 + tw * 0.7);
+                c = lerp(c, 0.92 * max(_PecioBright, 0.35), wakeLine * 0.55);
+                float alpha = saturate(a + fres * 0.22 + sp * 0.5 + foam * 0.85 + rim * 0.6 + tw * 0.7 + streak + wakeLine * 0.7);
                 // lo de debajo, deformado por las olas
                 float2 suv = GetNormalizedScreenSpaceUV(i.positionCS);
                 float surf = -TransformWorldToView(w).z;

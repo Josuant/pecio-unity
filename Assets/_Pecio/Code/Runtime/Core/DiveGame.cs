@@ -73,6 +73,8 @@ namespace Pecio.Core
         public Expedition Expedition { get; private set; }
         /// <summary>Espuma, burbujas y el anillo del toque (solo se ven; no cambian la partida).</summary>
         public readonly Effects Fx = new Effects();
+        /// <summary>Las ondas de la barca en la superficie (para Pecio/Water).</summary>
+        public readonly Wake Wake = new Wake();
         public CaseSession Case { get; private set; }
         public double Time { get; private set; }
         public bool AtPort => Expedition.AtPort(Boat, Diver);
@@ -244,6 +246,7 @@ namespace Pecio.Core
             dayLight?.Apply(light);
             if (cameraView.Post != null) cameraView.Post.Apply(Cam, light.Bright);
             WaterFx.Apply(Time, light, Cam.CenX, Cam.CenZ, clipToVitrina);
+            WaterFx.SetWake(Wake);
             if (vitrina != null && clipToVitrina) vitrina.Tick(Cam.CenX, Cam.CenZ, Time, Cam.BaseY);
             if (studio != null) studio.gameObject.SetActive(clipToVitrina);
             if (studio != null && clipToVitrina) studio.Tick(Cam.CenX, Cam.CenZ, Cam.BaseY);
@@ -294,6 +297,7 @@ namespace Pecio.Core
                 new BoatContext { DiverAboard = !Diver.InWater, CargoKg = cargo, SailMultiplier = SailMul });
             var de = Diver.Step(dt, Time, new DiverInput { X = move.x, Y = move.y, Playing = true }, Cam.Az, Boat, HoseLength, cargo);
 
+            Wake.Step(dt, Time, Boat.X, Boat.Z, Boat.Ang, Boat.V, BoatSim.MaxSpeed);
             Announce(be, de);
             if ((de & DiverEvents.ReachedItem) != 0) Handle(Expedition.Reached(Diver.ReachedItem, Diver));
             if (CaseOpen) return;

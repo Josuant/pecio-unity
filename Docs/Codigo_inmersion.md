@@ -111,6 +111,8 @@ Falta respecto al prototipo: los modelos de `models.js` (la barca, el buzo, los 
   - el agua deja ver lo de debajo deformado por las olas: `Pecio/Water` lee la imagen y la profundidad de la escena (activadas en `Pecio_URP`), y la pared de agua de la vitrina va ahora después del agua;
   - bajo el agua, la sombra del sol es blanda según la profundidad (`PecioShadows.hlsl`, 8 muestras) y azulada, y las cáusticas no entran en ella;
   - las sombras llegan a 190 m con un mapa de 4096 (antes 50 m, menos que la distancia de la cámara, y casi no se veían).
+  - la superficie tiene rizado fino a pinceladas (ruido estirado que se desplaza) con vetas claras hacia el sol;
+  - la barca deja ondas (`Wake`, en `World/Logic`: anillos que nacen en la proa, se abren a 1,7 m/s y duran 3,2 s; parada, uno cada 1,6 s). `WaterFx.SetWake` las pasa a `Pecio/Water`, que las suma: cada anillo deja una línea tenue y donde se juntan (la V de la estela) sale la cresta blanca.
 
 
 ## Pendiente

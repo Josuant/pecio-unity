@@ -14,11 +14,12 @@ namespace Pecio.Core
         [Tooltip("Sin luz y transparente (el del destello): se tiñe con _BaseColor y su alfa.")]
         [SerializeField] Material material;
 
-        static readonly Color FoamColor = new Color(1, 1, 1, 0.55f), BubbleColor = new Color(0.91f, 0.98f, 1, 0.7f),
+        static readonly Color FoamColor = new Color(1, 1, 1, 0.34f), BubbleColor = new Color(0.91f, 0.98f, 1, 0.7f),
             TapColor = new Color(0.94f, 0.83f, 0.57f), RingOk = new Color(0.5f, 0.88f, 0.83f), RingLow = new Color(1, 0.48f, 0.36f),
             ArrowColor = new Color(0.95f, 0.76f, 0.34f);
 
         Transform[] foam, bubbles;
+        MeshRenderer[] foamR;
         Transform tap, ring, arrow;
         MeshRenderer tapR, ringR;
         bool lowAir;
@@ -29,7 +30,8 @@ namespace Pecio.Core
             var bubble = Sphere();
             foam = new Transform[Effects.FoamCount];
             var foamRoot = Group("Espuma");
-            for (int i = 0; i < foam.Length; i++) foam[i] = Piece("Mancha", foamRoot, disc, FoamColor);
+            foamR = new MeshRenderer[foam.Length];
+            for (int i = 0; i < foam.Length; i++) { foam[i] = Piece("Mancha", foamRoot, disc, FoamColor); foamR[i] = foam[i].GetComponent<MeshRenderer>(); }
             bubbles = new Transform[Effects.BubbleCount];
             var bubRoot = Group("Burbujas");
             for (int i = 0; i < bubbles.Length; i++) bubbles[i] = Piece("Burbuja", bubRoot, bubble, BubbleColor);
@@ -88,6 +90,12 @@ namespace Pecio.Core
                 float s = (float)Effects.FoamScale(p);
                 foam[i].localPosition = ProtoSpace.ToUnity(p.X, Waves.Height(p.X, p.Z, t) + 0.03, p.Z);
                 foam[i].localScale = new Vector3(s, 1, s);
+                // suavizada para el estilo anime (la estela de verdad la dibuja el agua): más tenue que en el prototipo
+                // (0,55) y se apaga a lo largo de su vida en vez de desaparecer de golpe
+                float k = (float)(p.Age / p.Max);
+                var c = FoamColor;
+                c.a *= (1 - k) * (1 - k);
+                ProtoMeshes.Tint(foamR[i], c);
             }
             for (int i = 0; i < bubbles.Length; i++)
             {

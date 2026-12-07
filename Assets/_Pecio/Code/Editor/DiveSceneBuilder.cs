@@ -120,6 +120,20 @@ namespace Pecio.Editor
             }
             SetArray(sound, "stems", (layers ?? Enumerable.Empty<string>()).Select(p => (Object)AssetDatabase.LoadAssetAtPath<AudioClip>(p)).ToArray());
             Set(sound, "music", layers != null ? null : songs.Select(AssetDatabase.LoadAssetAtPath<AudioClip>).FirstOrDefault());
+            // la música del combate con el kraken (Audio/Combat)
+            var fight = AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio/Combat" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p).FirstOrDefault();
+            if (fight != null)
+            {
+                var ai = (AudioImporter)AssetImporter.GetAtPath(fight);
+                var st = ai.defaultSampleSettings;
+                if (st.loadType != AudioClipLoadType.CompressedInMemory || ai.loadInBackground)
+                {
+                    st.loadType = AudioClipLoadType.CompressedInMemory; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = 0.6f; st.preloadAudioData = true;
+                    ai.defaultSampleSettings = st; ai.loadInBackground = false;
+                    ai.SaveAndReimport();
+                }
+                Set(sound, "combatMusic", AssetDatabase.LoadAssetAtPath<AudioClip>(fight));
+            }
             var dioramaCam = camGo.AddComponent<DioramaCamera>();
             camGo.AddComponent<StudioPost>(); // tilt-shift, ACES, viñeta y grano (fx.js: Post)
             UrpSetup.EnsureStudioPost();
@@ -212,6 +226,19 @@ namespace Pecio.Editor
             var decorSo = new SerializedObject(decor);
             decorSo.FindProperty("colossus").boolValue = !dressingModels.Any(m => m.name == "ManoColoso");
             decorSo.ApplyModifiedPropertiesWithoutUndo();
+            // la Guarida del Kraken (otro diorama que se funde con la vitrina) y el combate
+            var lairView = new GameObject("Guarida del Kraken").AddComponent<LairView>();
+            Set(lairView, "earthMaterial", mEarthWall);
+            Set(lairView, "waterMaterial", mWater);
+            Set(lairView, "waterWallMaterial", mWaterWall);
+            Set(lairView, "walnutMaterial", mWalnut);
+            Set(lairView, "trimMaterial", mTrim);
+            SetArray(lairView, "props", dressingModels);
+            var krakenView = new GameObject("Kraken").AddComponent<KrakenView>();
+            Set(krakenView, "krakenModel", dressingModels.FirstOrDefault(m => m.name == "Kraken"));
+            Set(krakenView, "urchinModel", dressingModels.FirstOrDefault(m => m.name == "Erizo"));
+            Set(krakenView, "cannonModel", dressingModels.FirstOrDefault(m => m.name == "Canon"));
+            Set(krakenView, "fxMaterial", mGlint);
             var clouds = new GameObject("Nubes").AddComponent<CloudsView>();
             Set(clouds, "cloudMaterial", ShaderMat("M_Nube", "Pecio/Cloud"));
 
@@ -281,6 +308,8 @@ namespace Pecio.Editor
             Set(dive, "decor", decor);
             Set(dive, "dressing", dressing);
             Set(dive, "clouds", clouds);
+            Set(dive, "lair", lairView);
+            Set(dive, "krakenView", krakenView);
             Set(dive, "dayLight", dayLight);
             Set(dive, "chartView", chart);
             Set(dive, "logbookView", logbook);

@@ -72,5 +72,18 @@ namespace Pecio.Tests
                             Assert.That(sum - g[(int)Stem.Other], Is.GreaterThan(1.5), "no se queda en silencio");
                         }
         }
+
+        [Test]
+        public void CercaDelKrakenSeVaLaMelodiaYEnElCombateCallaLaCancion()
+        {
+            var calm = G(new Mood { Speed = 0.7 }); var near = G(new Mood { Speed = 0.7, Threat = 1 });
+            Assert.That(Of(near, Stem.Woodwinds), Is.LessThan(Of(calm, Stem.Woodwinds) * 0.2));
+            Assert.That(Of(near, Stem.Bass), Is.EqualTo(Of(calm, Stem.Bass)), "el pulso se queda");
+            Assert.That(Of(near, Stem.Percussion), Is.GreaterThan(Of(calm, Stem.Percussion)));
+            var fight = G(new Mood { Speed = 1, Combat = true });
+            foreach (var g in fight) Assert.That(g, Is.EqualTo(0));
+            Assert.That(MusicMix.CombatGain(new Mood { Combat = true }), Is.EqualTo(1));
+            Assert.That(MusicMix.CombatGain(new Mood()), Is.EqualTo(0));
+        }
     }
 }

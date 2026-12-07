@@ -35,7 +35,14 @@ Shader "Pecio/Ground"
             float _Cull;
         CBUFFER_END
 
-        void GroundClip(float3 positionWS) { if (_Underwater > 0.5) PecioClip(positionWS); }
+        void GroundClip(float3 positionWS)
+        {
+        #if defined(PECIO_LAIR)
+            PecioClip(positionWS);
+        #else
+            if (_Underwater > 0.5) PecioClip(positionWS); else PecioLairCut(positionWS);
+        #endif
+        }
         ENDHLSL
 
         Pass
@@ -46,6 +53,7 @@ Shader "Pecio/Ground"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
@@ -115,6 +123,7 @@ Shader "Pecio/Ground"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 
@@ -159,6 +168,7 @@ Shader "Pecio/Ground"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -185,6 +195,7 @@ Shader "Pecio/Ground"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 

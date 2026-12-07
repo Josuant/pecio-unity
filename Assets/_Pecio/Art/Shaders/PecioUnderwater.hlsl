@@ -48,14 +48,37 @@ float PecioCaustic(float2 p, float t)
     return clamp(pow(abs(c), 8.0), 0.0, 1.6);
 }
 
-/// Fuera de la vitrina no se dibuja (los cuatro planos de corte de fx.js).
+float4 _PecioClip2;     // la guarida del kraken (Lair), otro diorama: centro en Unity (x, z), media anchura y si se ve (w > 0,5)
+
+/// Lo del mundo no se dibuja dentro de la guarida del kraken (ni en su borde: al fundirse, el cristal de la vitrina
+/// que la toca se abre).
+void PecioLairCut(float3 positionWS)
+{
+    if (_PecioClip2.w > 0.5)
+        clip(max(abs(positionWS.x - _PecioClip2.x), abs(positionWS.z - _PecioClip2.y)) - _PecioClip2.z - 0.05);
+}
+
+/// Lo de la guarida (materiales con PECIO_LAIR) solo dentro de su bloque, y nada si no se ve.
+void PecioLairClip(float3 positionWS)
+{
+    clip(_PecioClip2.w - 0.5);
+    clip(_PecioClip2.z + 0.01 - abs(positionWS.x - _PecioClip2.x));
+    clip(_PecioClip2.z + 0.01 - abs(positionWS.z - _PecioClip2.y));
+}
+
+/// Fuera de la vitrina no se dibuja (los cuatro planos de corte de fx.js); lo de la guarida, fuera de la suya.
 void PecioClip(float3 positionWS)
 {
+#if defined(PECIO_LAIR)
+    PecioLairClip(positionWS);
+#else
     if (_PecioClip.w > 0.5)
     {
         clip(_PecioClip.z - abs(positionWS.x - _PecioClip.x));
         clip(_PecioClip.z - abs(positionWS.z - _PecioClip.y));
     }
+    PecioLairCut(positionWS);
+#endif
 }
 
 float4 _PecioFocus;     // lo que se juega (la barca o el buzo), en Unity; w > 0,5 si hay

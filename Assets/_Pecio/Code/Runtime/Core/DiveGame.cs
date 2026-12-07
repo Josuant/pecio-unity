@@ -54,6 +54,10 @@ namespace Pecio.Core
         [SerializeField] DressingView dressing;
         [Tooltip("Las nubes por encima del diorama.")]
         [SerializeField] CloudsView clouds;
+        [Tooltip("La Guarida del Kraken: otro diorama que sube de la mesa al acercarse y se funde con la vitrina.")]
+        [SerializeField] LairView lair;
+        [Tooltip("El kraken, lo que vuela y el cañón de la barca.")]
+        [SerializeField] KrakenView krakenView;
         [Tooltip("Cortar el mundo en el bloque del diorama, como la vitrina del prototipo.")]
         [SerializeField] bool clipToVitrina = true;
         [SerializeField] ChartView chartView;
@@ -82,6 +86,10 @@ namespace Pecio.Core
         /// <summary>Las ondas de la barca en la superficie (para Pecio/Water).</summary>
         public readonly Wake Wake = new Wake();
         public CaseSession Case { get; private set; }
+        /// <summary>El combate con el kraken de la guarida.</summary>
+        public KrakenFight Kraken { get; private set; }
+        /// <summary>La barca está en la guarida del kraken, ya fundida con la vitrina.</summary>
+        public bool InLair => lairShown && Lair.Inside(Boat.X, Boat.Z);
         public double Time { get; private set; }
         public bool AtPort => Expedition.AtPort(Boat, Diver);
         public bool CaseOpen => Case != null && Case.IsOpen;
@@ -103,10 +111,18 @@ namespace Pecio.Core
         SystemRandomSource marketRandom;
         float winAt = -1, holeHintAt = -1;
 
+        // la guarida del kraken: por qué lado se junta con la vitrina, si se ve, si están fundidas y el centro de la
+        // vitrina principal (el de la cámara, apartado para no meterse en la guarida)
+        int lairSide;
+        bool lairShown, lairFused, lairSeen, firePressed;
+        double vitX, vitZ;
+
         void Awake()
         {
             Boat = BoatSim.AtStart();
             Cam = new CameraSim(Boat.X, Boat.Z);
+            vitX = Boat.X; vitZ = Boat.Z;
+            Kraken = new KrakenFight(seed);
 
             var catalog = data.LoadCatalog();
             notes = data.LoadLoreNotes();
@@ -238,32 +254,37 @@ namespace Pecio.Core
                 ReadButtons();
                 if (!Paused) Simulate(dt);
             }
+            // en la guarida, la cámara mira casi a su centro, para ver al kraken y a la barca a la vez
+            bool inLair = Lair.Inside(Boat.X, Boat.Z);
+            Cam.FloorHint = lairShown ? Lair.FloorMin : 0;
             Cam.Step(dt, new CameraFocus
             {
-                BoatX = Boat.X, BoatZ = Boat.Z, BoatAng = Boat.Ang, BoatV = Boat.V, BoatBoost = Boat.Boost,
+                BoatX = inLair ? Lair.X * 0.6 + Boat.X * 0.4 : Boat.X, BoatZ = inLair ? Lair.Z * 0.6 + Boat.Z * 0.4 : Boat.Z,
+                BoatAng = Boat.Ang, BoatV = inLair ? 0 : Boat.V, BoatBoost = Boat.Boost,
                 DiverInWater = Diver.InWater, DiverX = Diver.X, DiverZ = Diver.Z,
             });
+            StepLair(inLair, dt);
 
             boatView.Apply(Boat);
             diverView.Apply(Diver, Boat.Davit);
             cameraView.Apply(Cam);
-            if (waterView != null) waterView.Follow(Cam.CenX, Cam.CenZ, Time);
+            if (waterView != null) waterView.Follow(vitX, vitZ, Time);
             var light = Expedition.Clock.Light;
             dayLight?.Apply(light);
             if (cameraView.Post != null) cameraView.Post.Apply(Cam, light.Bright);
-            WaterFx.Apply(Time, light, Cam.CenX, Cam.CenZ, clipToVitrina);
+            WaterFx.Apply(Time, light, vitX, vitZ, clipToVitrina);
             WaterFx.SetWake(Wake);
-            if (vitrina != null && clipToVitrina) vitrina.Tick(Cam.CenX, Cam.CenZ, Time, Cam.BaseY);
+            if (vitrina != null && clipToVitrina) vitrina.Tick(vitX, vitZ, Time, Cam.BaseY);
             if (studio != null) studio.gameObject.SetActive(clipToVitrina);
-            if (studio != null && clipToVitrina) studio.Tick(Cam.CenX, Cam.CenZ, Cam.BaseY);
+            if (studio != null && clipToVitrina) studio.Tick(vitX, vitZ, Cam.BaseY);
             if (plaque != null && clipToVitrina)
             {
                 string zone = Expedition.Zones.Current == "" ? Zones.At(Boat.X, Boat.Z) : Expedition.Zones.Current;
-                plaque.Tick(Cam.CenX, Cam.CenZ, Cam.BaseY, Cam.Az, zone, Boat.X, Boat.Z);
+                plaque.Tick(vitX, vitZ, Cam.BaseY, Cam.Az, zone, Boat.X, Boat.Z);
             }
-            treasureView?.Tick(Time, Cam.CenX, Cam.CenZ, light.Night);
+            treasureView?.Tick(Time, vitX, vitZ, light.Night);
             treasureView?.TickSonar(Time, Expedition.SonarX, Expedition.SonarZ, Expedition.SonarAge, Expedition.SonarRingSeconds);
-            bottleView?.Tick(Time, Cam.CenX, Cam.CenZ);
+            bottleView?.Tick(Time, vitX, vitZ);
             Fx.Step(dt, Boat, Diver, !Paused);
             if (Fx.BubbleSound) Sound(Sfx.Bubble);
             if (sound != null)
@@ -274,30 +295,35 @@ namespace Pecio.Core
                 {
                     Under = Diver.InWater, Depth = Diver.InWater ? -Diver.Y : 0, Night = Expedition.Clock.IsNight,
                     Speed = System.Math.Abs(Boat.V) / BoatSim.MaxSpeed, LowAir = Diver.InWater && Diver.Air < Diver.AirMax * DiverSim.LowAirWarning,
+                    Threat = lairShown && !Kraken.Defeated ? Math.Max(0, Math.Min(1, 1 - Lair.Gap(vitX, vitZ) / Lair.ShowGap)) : 0,
+                    Combat = Kraken.Engaged,
                 });
             }
             if (Input.GetKeyDown(KeyCode.N) && sound != null) hud?.Toast(sound.ToggleMute() ? "Sonido apagado (N)" : "Sonido encendido (N)");
-            effectsView?.Tick(Fx, Diver, Time, Cam.CenX, Cam.CenZ, cameraView.Camera, Diver.Air < Diver.AirMax * 0.25);
-            creaturesView?.Tick(Expedition.Serpent, Expedition.Fish, Expedition.Birds, Expedition.Time, Cam.CenX, Cam.CenZ, light.Night);
+            effectsView?.Tick(Fx, Diver, Time, vitX, vitZ, cameraView.Camera, Diver.Air < Diver.AirMax * 0.25);
+            creaturesView?.Tick(Expedition.Serpent, Expedition.Fish, Expedition.Birds, Expedition.Time, vitX, vitZ, light.Night);
             chartView?.Tick(new ChartView.Frame
             {
-                BoatX = Boat.X, BoatZ = Boat.Z, BoatAng = Boat.Ang, Az = Cam.Az, CenX = Cam.CenX, CenZ = Cam.CenZ, Time = Time,
+                BoatX = Boat.X, BoatZ = Boat.Z, BoatAng = Boat.Ang, Az = Cam.Az, CenX = vitX, CenZ = vitZ, Time = Time,
                 Bottles = Expedition.Bottles.Bottles, Marks = Expedition.Bottles.Marks, Sites = Expedition.Zones.Discovered,
             });
             if (hud != null)
             {
-                var tag = Paused ? default : Expedition.PortTagFor(Boat, Diver, Cam.CenX, Cam.CenZ);
+                var tag = Paused ? default : Expedition.PortTagFor(Boat, Diver, vitX, vitZ);
                 hud.SetPortTag(tag.Show ? ProtoSpace.ToUnity(tag.X, tag.Y, tag.Z) : (Vector3?)null, cameraView.Camera, tag.Text);
             }
-            buoyView?.Tick(Time, Expedition.MapRevealed, Cam.CenX, Cam.CenZ);
-            if (lighthouse != null) lighthouse.Tick(Time, light.Night, Cam.CenX, Cam.CenZ);
-            if (decor != null) decor.Tick(Cam.CenX, Cam.CenZ, clipToVitrina);
+            buoyView?.Tick(Time, Expedition.MapRevealed, vitX, vitZ);
+            if (lighthouse != null) lighthouse.Tick(Time, light.Night, vitX, vitZ);
+            if (decor != null) decor.Tick(vitX, vitZ, clipToVitrina);
             // lo que se juega: las nubes se apartan y el decorado alto abre una mirilla (PecioPeek) para no taparlo
             Vector3 focus = Diver.InWater ? diverView.transform.position : boatView.transform.position;
             Shader.SetGlobalVector(FocusId, new Vector4(focus.x, focus.y, focus.z, 1));
-            dressing?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina);
-            clouds?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina, focus, cameraView.Camera);
+            dressing?.Tick(Time, vitX, vitZ, clipToVitrina);
+            clouds?.Tick(Time, vitX, vitZ, clipToVitrina, focus, cameraView.Camera);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
+            lair?.Tick(lairShown, lairFused ? lairSide : -1, Time, Cam.BaseY, (float)dt);
+            krakenView?.Tick(Kraken, lairShown, boatView.transform, Time);
+            hud?.SetKraken(Kraken.Engaged, Kraken.HpFraction, Kraken.Hull, 1 - Kraken.ReloadLeft / KrakenFight.Reload);
             hud?.Show(this);
         }
 
@@ -314,11 +340,12 @@ namespace Pecio.Core
 
             Wake.Step(dt, Time, Boat.X, Boat.Z, Boat.Ang, Boat.V, BoatSim.MaxSpeed);
             Announce(be, de);
+            StepKraken(dt);
             if ((de & DiverEvents.ReachedItem) != 0) Handle(Expedition.Reached(Diver.ReachedItem, Diver));
             if (CaseOpen) return;
             if (Expedition.StepDig(dt, InteractHeld && !Cam.Photo, Diver) != null) Sound(Sfx.Pick);
             else if (Expedition.Field.Digging != null && UnityEngine.Random.value < dt * 8) Sound(Sfx.Dig);
-            var we = Expedition.StepWorld(dt, Boat, Diver, Cam.CenX, Cam.CenZ, marketRandom);
+            var we = Expedition.StepWorld(dt, Boat, Diver, vitX, vitZ, marketRandom);
             var ce = Expedition.StepCreatures(dt, Diver);
             if (hud == null) return;
             if (ce.Growl) Sound(Sfx.Growl);
@@ -338,6 +365,84 @@ namespace Pecio.Core
         }
 
         void Sound(Sfx s) { if (sound != null) sound.Play(s); }
+
+        /// <summary>
+        /// La guarida del kraken: aparta la vitrina principal para no meterse en ella (pegada por el lado por donde se
+        /// llega), decide si se ve (sube de la mesa) y si ya están fundidas (la barca puede entrar).
+        /// </summary>
+        void StepLair(bool inLair, double dt)
+        {
+            if (!clipToVitrina) { vitX = Cam.CenX; vitZ = Cam.CenZ; lairShown = lairFused = false; return; }
+            if (!inLair && !Kraken.Engaged && Lair.Gap(Cam.CenX, Cam.CenZ) > 0) lairSide = Lair.SideOf(Cam.CenX, Cam.CenZ);
+            (vitX, vitZ) = Lair.Separate(Cam.CenX, Cam.CenZ, lairSide);
+            double gap = Lair.Gap(vitX, vitZ);
+            lairShown = lairShown ? gap < Lair.HideGap : gap < Lair.ShowGap;
+            lairFused = lairShown && gap <= Lair.FuseGap && lair != null && lair.Appear > 0.95f;
+            if (lairShown && !lairSeen && hud != null)
+            {
+                lairSeen = true;
+                hud.Toast(Kraken.Defeated ? "La Guarida del Kraken, en calma." : "Otra vitrina sube de la mesa… y algo enorme se mueve en su sima.", ToastTone.Bad);
+                Sound(Sfx.Growl);
+            }
+            if (!lairShown && gap > Lair.HideGap + 20) lairSeen = false;
+        }
+
+        /// <summary>El combate: las paredes de la guarida, el cañón, lo que lanza el kraken y lo que pasa.</summary>
+        void StepKraken(double dt)
+        {
+            bool inLair = Lair.Inside(Boat.X, Boat.Z);
+            if (inLair && lairShown)
+            {
+                // solo se sale por donde se funde con la vitrina principal
+                double x = Boat.X, z = Boat.Z;
+                if (Kraken.PushOut(ref x, ref z) | Lair.Confine(ref x, ref z, lairSide, KrakenFight.WallMargin))
+                {
+                    Boat.X = x; Boat.Z = z;
+                    if (Math.Abs(Boat.V) > 0.8) { Boat.Bump = 1; Sound(Sfx.Bump); }
+                    Boat.V *= -0.3;
+                }
+            }
+            double vx = Math.Sin(Boat.Ang) * Boat.V, vz = Math.Cos(Boat.Ang) * Boat.V;
+            var ke = Kraken.Step(dt, Boat.X, Boat.Z, vx, vz, inLair && lairFused && !Diver.InWater, firePressed && !Diver.InWater);
+            firePressed = false;
+            if (ke == KrakenEvents.None) return;
+            var tel = Expedition.Tel;
+            if ((ke & KrakenEvents.Woke) != 0)
+            {
+                Sound(Sfx.Roar);
+                hud?.Toast("¡El Kraken del Abismo! Esquiva los aros del agua y dispara con Espacio o F.", ToastTone.Bad);
+                tel.Log("kraken_start");
+            }
+            if ((ke & KrakenEvents.Surfaced) != 0) Sound(Sfx.Splash);
+            if ((ke & KrakenEvents.Threw) != 0) Sound(Sfx.Throw);
+            if ((ke & KrakenEvents.Fired) != 0) { Sound(Sfx.Cannon); Fx.Splash(Boat.X + Math.Sin(Kraken.AimAng) * 1.2, Boat.Z + Math.Cos(Kraken.AimAng) * 1.2); }
+            if ((ke & KrakenEvents.Reloading) != 0) Sound(Sfx.Click);
+            if ((ke & KrakenEvents.Splash) != 0) { Fx.Splash(Kraken.SplashX, Kraken.SplashZ); Sound(Sfx.Splash); }
+            if ((ke & KrakenEvents.Slam) != 0) Sound(Sfx.Bump);
+            if ((ke & KrakenEvents.Hit) != 0) Sound(Sfx.Hit);
+            if ((ke & KrakenEvents.BoatHit) != 0) { Sound(Sfx.Crack); Boat.Bump = 1; }
+            if ((ke & KrakenEvents.Dived) != 0) Sound(Sfx.Bubble);
+            if ((ke & KrakenEvents.Defeated) != 0)
+            {
+                Sound(Sfx.Roar); Sound(Sfx.Bell);
+                Expedition.Purse.Gold += KrakenFight.Reward;
+                hud?.Toast($"¡Has vencido al Kraken del Abismo! En su sima brillan {KrakenFight.Reward} doblones.", ToastTone.Gold);
+                Sound(Sfx.Coin);
+                tel.Log("kraken_win");
+            }
+            if ((ke & KrakenEvents.Fled) != 0)
+            {
+                hud?.Toast("El kraken se hunde en su sima a lamerse las heridas.");
+                tel.Log("kraken_flee");
+            }
+            if ((ke & KrakenEvents.Sunk) != 0)
+            {
+                hud?.Toast("La barca hace aguas: la tripulación rema de vuelta a Puerto Albor.", ToastTone.Bad);
+                tel.Log("kraken_sunk");
+                Boat = BoatSim.AtStart();
+                Cam.CenX = Boat.X; Cam.CenZ = Boat.Z;
+            }
+        }
 
         /// <summary>Los sonidos del maletín (items.js: bus.sfx).</summary>
         static Sfx? CaseSound(CaseSfx s)
@@ -380,7 +485,21 @@ namespace Pecio.Core
 
         void ReadButtons()
         {
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleDive();
+            // en la guarida, Espacio es el cañón (ahí no se bucea); F, siempre
+            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0))
+            {
+                if (lairShown && Lair.Inside(Boat.X, Boat.Z) && !Diver.InWater) firePressed = true;
+                else ToggleDive();
+            }
+            if (Input.GetKeyDown(KeyCode.F)) firePressed = true;
+#if UNITY_EDITOR
+            // para probar: F9 lleva la barca cerca de la guarida del kraken, mirando hacia ella
+            if (Input.GetKeyDown(KeyCode.F9) && !Diver.InWater)
+            {
+                Boat = new BoatSim(Lair.X + Lair.Half + 14, Lair.Z, -Math.PI / 2);
+                Cam.CenX = Boat.X; Cam.CenZ = Boat.Z;
+            }
+#endif
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2)) Handle(Expedition.Interact(Diver, Boat));
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton1))
             {

@@ -65,9 +65,16 @@ namespace Pecio.Audio.Logic
                     g += (Fast[i] - g) * fast;
                     if (m.Night) g = Math.Min(1.1, g * NightMul[i] + NightAdd[i]);
                 }
-                gains[i] = g;
+                g *= 1 - Math.Max(0, Math.Min(1, m.Threat)) * ThreatCut[i];
+                gains[i] = m.Combat ? 0 : g;
             }
         }
+
+        /// <summary>Cuánto se va cada instrumento cerca de la guarida (1: se va del todo; negativo: sube).</summary>
+        static readonly double[] ThreatCut = { -0.2, 0, 0.85, 0.7, -0.4, 0.3, 0.2, 0.95, 0.5 };
+
+        /// <summary>La música de combate: entera en el combate, si no, callada.</summary>
+        public static double CombatGain(Mood m) => m.Combat ? 1 : 0;
 
         /// <summary>Corte del filtro de paso bajo del conjunto (Hz): abierto fuera, apagado bajo el agua y más en lo hondo.</summary>
         public static double Cutoff(Mood m) =>

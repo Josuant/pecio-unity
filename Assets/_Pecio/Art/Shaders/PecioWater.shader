@@ -28,6 +28,7 @@ Shader "Pecio/Water"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -109,6 +110,9 @@ Shader "Pecio/Water"
                 float2 p = PecioProto(w);
                 float t = _PecioTime;
                 float ground = SAMPLE_TEXTURE2D(_PecioHeight, sampler_PecioHeight, (p + 120.5) / 241.0).r;
+            #if defined(PECIO_LAIR)
+                ground = -9.0; // la guarida tiene su propio fondo, hondo
+            #endif
                 float d = max(0.0, w.y - ground);
                 // rizado fino y ondas de la barca, sobre la normal de las olas (derivadas en x y z del prototipo)
                 const float e = 0.05;
@@ -129,9 +133,14 @@ Shader "Pecio/Water"
                 float foam = smoothstep(0.6, 0.0, d) * (0.55 + 0.45 * sin(d * 26.0 - t * 2.4 + PecioHash(floor(p * 3.0)) * 6.0));
                 foam = saturate(foam);
                 float rim = 0;
-                if (_PecioClip.w > 0.5)
+            #if defined(PECIO_LAIR)
+                float4 box = _PecioClip2;
+            #else
+                float4 box = _PecioClip;
+            #endif
+                if (box.w > 0.5)
                 {
-                    float edge = _PecioClip.z - max(abs(w.x - _PecioClip.x), abs(w.z - _PecioClip.y));
+                    float edge = box.z - max(abs(w.x - box.x), abs(w.z - box.y));
                     rim = smoothstep(0.12, 0.0, edge);
                 }
                 float streak = smoothstep(0.5, 0.56, pow(max(dot(N, H), 0.0), 60.0)) * 0.22;

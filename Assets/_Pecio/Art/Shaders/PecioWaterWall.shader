@@ -23,6 +23,7 @@ Shader "Pecio/WaterWall"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -34,7 +35,7 @@ Shader "Pecio/WaterWall"
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 du : TEXCOORD0; float y : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 du : TEXCOORD0; float y : TEXCOORD1; float3 w : TEXCOORD2; };
 
             Varyings vert(Attributes i)
             {
@@ -43,11 +44,17 @@ Shader "Pecio/WaterWall"
                 o.positionCS = TransformWorldToHClip(w);
                 o.du = i.uv;
                 o.y = w.y;
+                o.w = w;
                 return o;
             }
 
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
+            #if defined(PECIO_LAIR)
+                PecioLairClip(i.w);
+            #else
+                PecioLairCut(i.w);
+            #endif
                 float vU = i.du.x, vD = i.du.y;
                 float t = saturate(-i.y / 12.5);
                 float3 col = lerp(_Shallow.rgb * 0.8, _DeepWater.rgb * 0.6, pow(t, 0.6)) * _PecioBright;

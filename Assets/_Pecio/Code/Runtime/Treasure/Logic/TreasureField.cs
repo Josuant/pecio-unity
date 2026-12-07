@@ -85,7 +85,8 @@ namespace Pecio.Treasure.Logic
                 {
                     double px = x + Math.Cos(a) * r, pz = z + Math.Sin(a) * r;
                     if (Seabed.HeightAt(px, pz) < ValidBelow && Math.Abs(px) < Geography.Edge - EdgeMargin && Math.Abs(pz) < Geography.Edge - EdgeMargin
-                        && !Obstacles.Blocks(px, pz, ClearOfObstacles)) return (px, pz);
+                        && !Obstacles.Blocks(px, pz, ClearOfObstacles)
+                        && !(Obstacles.Enabled && Lair.Inside(px, pz, -1))) return (px, pz); // la guarida del kraken es otro diorama
                 }
             return (x, z);
         }

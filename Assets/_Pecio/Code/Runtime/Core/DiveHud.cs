@@ -93,7 +93,98 @@ namespace Pecio.Core
             SetHelp(false);
             help.style.color = new Color(Ink.r, Ink.g, Ink.b, 0.8f);
 
+            BuildKraken();
             BuildWin();
+        }
+
+        // ---------------------------------------------------------------- combate con el kraken (estilo carta náutica)
+
+        static readonly Color Parch = new Color(0.94f, 0.89f, 0.76f, 0.96f), TealDeep = new Color(0.04f, 0.17f, 0.2f),
+            Rust = new Color(0.71f, 0.33f, 0.24f), Sepia = new Color(0.29f, 0.23f, 0.13f), Brass = new Color(0.79f, 0.64f, 0.35f);
+        VisualElement krakenPanel, krakenFill, krakenGhost, hullRow, reloadFill;
+        Label krakenName, cannonLabel;
+        float krakenShown = -1;
+
+        void BuildKraken()
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.position = Position.Absolute; row.style.left = 0; row.style.right = 0; row.style.top = 22;
+            row.style.alignItems = Align.Center;
+            root.Add(row);
+            krakenPanel = new VisualElement { pickingMode = PickingMode.Ignore };
+            krakenPanel.style.backgroundColor = Parch;
+            krakenPanel.style.paddingLeft = krakenPanel.style.paddingRight = 22; krakenPanel.style.paddingTop = 8; krakenPanel.style.paddingBottom = 10;
+            krakenPanel.style.alignItems = Align.Center;
+            krakenPanel.style.borderTopWidth = krakenPanel.style.borderBottomWidth = krakenPanel.style.borderLeftWidth = krakenPanel.style.borderRightWidth = 3;
+            krakenPanel.style.borderTopColor = krakenPanel.style.borderBottomColor = krakenPanel.style.borderLeftColor = krakenPanel.style.borderRightColor = TealDeep;
+            SetRadius(krakenPanel, 4);
+            krakenPanel.style.display = DisplayStyle.None;
+            row.Add(krakenPanel);
+
+            krakenName = Text(krakenPanel, 19);
+            krakenName.text = "~ Kraken del Abismo ~";
+            krakenName.style.color = Sepia; krakenName.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
+            krakenName.style.letterSpacing = 2;
+
+            var bar = new VisualElement { pickingMode = PickingMode.Ignore };
+            bar.style.width = 420; bar.style.height = 14; bar.style.marginTop = 5;
+            bar.style.backgroundColor = new Color(Sepia.r, Sepia.g, Sepia.b, 0.25f);
+            SetBorder(bar, Sepia);
+            krakenPanel.Add(bar);
+            krakenGhost = new VisualElement { pickingMode = PickingMode.Ignore }; // lo que acaba de perder, en blanco, que se va
+            krakenGhost.style.position = Position.Absolute; krakenGhost.style.left = 0; krakenGhost.style.top = 0; krakenGhost.style.bottom = 0;
+            krakenGhost.style.backgroundColor = new Color(1f, 0.97f, 0.88f);
+            bar.Add(krakenGhost);
+            krakenFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            krakenFill.style.position = Position.Absolute; krakenFill.style.left = 0; krakenFill.style.top = 0; krakenFill.style.bottom = 0;
+            krakenFill.style.backgroundColor = Rust;
+            bar.Add(krakenFill);
+
+            var low = new VisualElement { pickingMode = PickingMode.Ignore };
+            low.style.flexDirection = FlexDirection.Row; low.style.alignItems = Align.Center; low.style.marginTop = 7;
+            krakenPanel.Add(low);
+            var hl = Text(low, 14); hl.text = "Casco"; hl.style.color = Sepia; hl.style.marginRight = 6;
+            hullRow = new VisualElement { pickingMode = PickingMode.Ignore };
+            hullRow.style.flexDirection = FlexDirection.Row;
+            low.Add(hullRow);
+            for (int i = 0; i < Pecio.Core.Logic.KrakenFight.MaxHull; i++)
+            {
+                var plank = new VisualElement { pickingMode = PickingMode.Ignore };
+                plank.style.width = 22; plank.style.height = 12; plank.style.marginRight = 3;
+                plank.style.rotate = new Rotate(-8);
+                SetRadius(plank, 2); SetBorder(plank, Sepia);
+                hullRow.Add(plank);
+            }
+            cannonLabel = Text(low, 14); cannonLabel.style.color = Sepia; cannonLabel.style.marginLeft = 18; cannonLabel.text = "Cañón";
+            var rb = new VisualElement { pickingMode = PickingMode.Ignore };
+            rb.style.width = 70; rb.style.height = 8; rb.style.marginLeft = 6;
+            rb.style.backgroundColor = new Color(Sepia.r, Sepia.g, Sepia.b, 0.2f);
+            SetBorder(rb, Sepia);
+            low.Add(rb);
+            reloadFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            reloadFill.style.position = Position.Absolute; reloadFill.style.left = 0; reloadFill.style.top = 0; reloadFill.style.bottom = 0;
+            reloadFill.style.backgroundColor = Brass;
+            rb.Add(reloadFill);
+        }
+
+        /// <summary>
+        /// La cartela del combate: la vida del kraken (0–1), el casco que le queda a la barca y lo cargado que está el
+        /// cañón (0–1). «show» false la esconde.
+        /// </summary>
+        public void SetKraken(bool show, double hp, int hull, double loaded)
+        {
+            if (krakenPanel == null) return;
+            krakenPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            help.style.display = show ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!show) { krakenShown = -1; return; }
+            if (krakenShown < 0) krakenShown = (float)hp;
+            krakenShown = Mathf.MoveTowards(krakenShown, (float)hp, Time.unscaledDeltaTime * 0.35f);
+            krakenFill.style.width = Length.Percent((float)Clamp01(hp) * 100);
+            krakenGhost.style.width = Length.Percent((float)Clamp01(krakenShown) * 100);
+            for (int i = 0; i < hullRow.childCount; i++)
+                hullRow[i].style.backgroundColor = i < hull ? new Color(0.55f, 0.36f, 0.2f) : new Color(0, 0, 0, 0);
+            reloadFill.style.width = Length.Percent((float)Clamp01(loaded) * 100);
+            cannonLabel.text = loaded >= 1 ? "Cañón · ¡listo! (Espacio / F)" : "Cañón · cargando";
         }
 
         void SetHelp(bool withSonar)
@@ -189,7 +280,8 @@ namespace Pecio.Core
             if (e.HasSonar) sonar.text = e.SonarWait > 0 ? $"Sonar · {System.Math.Ceiling(e.SonarWait):0} s" : "Sonar listo (Q)";
             if (e.HasSonar != sonarHelp) SetHelp(e.HasSonar);
 
-            string p = g.CaseOpen || WinShown ? "" : e.Prompt(d, b);
+            string p = g.CaseOpen || WinShown ? "" : g.Kraken.Engaged ? (g.Kraken.Targetable ? "Espacio o F · ¡Cañonazo!" : "Esquiva los aros rojos del agua")
+                : g.InLair ? "Aquí no se bucea: es la guarida del kraken" : e.Prompt(d, b);
             prompt.text = p;
             prompt.style.display = string.IsNullOrEmpty(p) ? DisplayStyle.None : DisplayStyle.Flex;
 

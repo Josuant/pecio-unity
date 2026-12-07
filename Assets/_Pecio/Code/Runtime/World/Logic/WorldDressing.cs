@@ -38,13 +38,13 @@ namespace Pecio.World.Logic
 
         const double Step = 3.2;
 
-        /// <summary>Lejos del puerto, del Pozo Azul, del Coloso y del pecio: ahí manda el prototipo.</summary>
+        /// <summary>Lejos del puerto, del Pozo Azul, del Coloso y del pecio (ahí manda el prototipo) y fuera de la guarida del kraken.</summary>
         public static bool Free(double x, double z)
         {
             static bool Near((double X, double Z) c, double x, double z, double r) => (x - c.X) * (x - c.X) + (z - c.Z) * (z - c.Z) < r * r;
             return !Near(Geography.PortCenter, x, z, 16) && !Near((Geography.Hole.X, Geography.Hole.Z), x, z, 15)
                 && !Near((Geography.Statue.X, Geography.Statue.Z), x, z, 10) && !Near((Geography.Wreck.X, Geography.Wreck.Z), x, z, 7)
-                && !Near((Geography.Start.X, Geography.Start.Z), x, z, 6) && Math.Abs(x) < Geography.Edge - 4 && Math.Abs(z) < Geography.Edge - 4;
+                && !Near((Geography.Start.X, Geography.Start.Z), x, z, 6) && !Lair.Inside(x, z, -4) && Math.Abs(x) < Geography.Edge - 4 && Math.Abs(z) < Geography.Edge - 4;
         }
 
         /// <summary>Lo alto (árboles, ruinas) deja despejados el puerto y su salida: ahí se aprende a navegar.</summary>

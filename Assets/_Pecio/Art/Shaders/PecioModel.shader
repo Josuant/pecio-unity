@@ -18,6 +18,8 @@ Shader "Pecio/Model"
         _Caustics ("Cáusticas", Float) = 1
         [Toggle] _Clip ("Recortar a la vitrina", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Caras", Float) = 2
+        _Wobble ("Tentáculos: fuerza, tamaño (m), alzar, golpe", Vector) = (0, 1, 0, 0)
+        _WobbleC ("Tentáculos: centro del cuerpo (mundo)", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -42,7 +44,31 @@ Shader "Pecio/Model"
             float _Caustics;
             float _Clip;
             float _Cull;
+            float4 _Wobble;
+            float4 _WobbleC;
         CBUFFER_END
+
+        /// Los tentáculos del kraken (solo si _Wobble.x > 0): lo que se aleja del cuerpo (_WobbleC) ondula de lado y de
+        /// arriba abajo como una ola que corre hacia las puntas; «alzar» levanta las puntas para lanzar y el golpe lo encoge.
+        float3 PecioWobble(float3 w)
+        {
+            if (_Wobble.x <= 0.0) return w;
+            float s = max(_Wobble.y, 0.01);
+            float3 d = w - _WobbleC.xyz;
+            float rl = length(d.xz);
+            float r = rl / s;
+            float k = saturate((r - 0.1) / 0.45);
+            float a = atan2(d.z, d.x);
+            float t = _PecioTime;
+            float2 tang = float2(-d.z, d.x) / max(rl, 1e-3);
+            float sway = sin(t * 2.2 - r * 10.0 + a * 3.0) * 0.1 + sin(t * 1.3 - r * 6.0 + a * 5.0) * 0.05;
+            w.xz += tang * sway * k * s * _Wobble.x;
+            w.y += (sin(t * 1.8 - r * 8.0 + a * 2.0) * 0.07 + _Wobble.z * 0.32 * k) * s * k * _Wobble.x;
+            w.xz += d.xz * k * _Wobble.z * 0.12 * _Wobble.x;    // al alzar, se abren
+            w -= d * _Wobble.w * 0.07;                          // el golpe: se encoge
+            w.y += sin(t * 1.6) * 0.025 * s * (1.0 - k) * _Wobble.x; // respira
+            return w;
+        }
 
         void ModelClip(float3 positionWS) { if (_Clip > 0.5) PecioClip(positionWS); }
         // la mirilla (PecioPeek) solo en lo que es decorado (lo recortado), nunca en la barca ni el buzo, ni en la sombra
@@ -57,6 +83,7 @@ Shader "Pecio/Model"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -83,13 +110,13 @@ Shader "Pecio/Model"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 Varyings o;
-                VertexPositionInputs p = GetVertexPositionInputs(i.positionOS.xyz);
-                o.positionCS = p.positionCS;
-                o.positionWS = p.positionWS;
+                float3 pw = PecioWobble(TransformObjectToWorld(i.positionOS.xyz));
+                o.positionCS = TransformWorldToHClip(pw);
+                o.positionWS = pw;
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
                 o.color = i.color;
-                o.fog = ComputeFogFactor(p.positionCS.z);
+                o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
@@ -137,6 +164,7 @@ Shader "Pecio/Model"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -151,7 +179,7 @@ Shader "Pecio/Model"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 Varyings o;
-                float3 w = TransformObjectToWorld(i.positionOS.xyz);
+                float3 w = PecioWobble(TransformObjectToWorld(i.positionOS.xyz));
                 float3 n = TransformObjectToWorldNormal(i.normalOS);
             #if _CASTING_PUNCTUAL_LIGHT_SHADOW
                 float3 L = normalize(_LightPosition - w);
@@ -183,6 +211,7 @@ Shader "Pecio/Model"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile_instancing
 
@@ -193,7 +222,7 @@ Shader "Pecio/Model"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 Varyings o;
-                o.positionWS = TransformObjectToWorld(i.positionOS.xyz);
+                o.positionWS = PecioWobble(TransformObjectToWorld(i.positionOS.xyz));
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 return o;
             }
@@ -211,6 +240,7 @@ Shader "Pecio/Model"
 
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ PECIO_LAIR
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
@@ -222,7 +252,7 @@ Shader "Pecio/Model"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 Varyings o;
-                o.positionWS = TransformObjectToWorld(i.positionOS.xyz);
+                o.positionWS = PecioWobble(TransformObjectToWorld(i.positionOS.xyz));
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 return o;

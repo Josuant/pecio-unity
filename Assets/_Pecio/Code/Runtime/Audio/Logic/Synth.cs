@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 namespace Pecio.Audio.Logic
 {
-    public enum Sfx { Pick, Place, Combine, Coin, Sell, Splash, Bubble, Ping, Bump, Deny, Dig, Growl, Bite, Warn, Click, Upgrade, Bell }
+    public enum Sfx { Pick, Place, Combine, Coin, Sell, Splash, Bubble, Ping, Bump, Deny, Dig, Growl, Bite, Warn, Click, Upgrade, Bell, Cannon, Hit, Roar, Throw, Crack }
 
     public enum Wave { Sine, Triangle, Square, Sawtooth }
 
@@ -22,6 +22,10 @@ namespace Pecio.Audio.Logic
         public double Speed;
         /// <summary>Al buzo le queda poco aire.</summary>
         public bool LowAir;
+        /// <summary>Cerca de la guarida del kraken (0–1): la melodía se retira y queda el pulso.</summary>
+        public double Threat;
+        /// <summary>Se pelea con el kraken: suena la música de combate en lugar de la canción.</summary>
+        public bool Combat;
     }
 
     /// <summary>Filtro biquad como el BiquadFilterNode de WebAudio (en paso bajo, Q va en dB; en paso banda, lineal).</summary>
@@ -276,6 +280,12 @@ namespace Pecio.Audio.Logic
                     case Sfx.Click: Tone(1200, 0.04, Wave.Triangle, 0.04); break;
                     case Sfx.Upgrade: for (int i = 0; i < 4; i++) Tone(new[] { 392.0, 494, 587, 784 }[i], 0.35, Wave.Triangle, 0.07, i * 0.08); break;
                     case Sfx.Bell: Tone(1568, 2.2, Wave.Sine, 0.08); Tone(2352, 1.5, Wave.Sine, 0.03); break;
+                    // el combate con el kraken: el cañonazo, la bala que da, el rugido, el erizo que sale y el casco que cruje
+                    case Sfx.Cannon: Tone(70, 0.5, Wave.Sine, 0.45, 0, 0.45); NoiseBurst(0.45, 250, 0.7, 0.5); NoiseBurst(0.25, 1400, 0.8, 0.18); break;
+                    case Sfx.Hit: Tone(160, 0.35, Wave.Square, 0.12, 0, 0.5); NoiseBurst(0.3, 600, 1, 0.3); Tone(95, 0.6, Wave.Sawtooth, 0.12, 0.05, 0.6); break;
+                    case Sfx.Roar: Tone(62, 1.8, Wave.Sawtooth, 0.16, 0, 0.6); Tone(93, 1.5, Wave.Sawtooth, 0.08, 0.08, 0.55); NoiseBurst(1.4, 300, 0.6, 0.12, 0.05); break;
+                    case Sfx.Throw: NoiseBurst(0.35, 1800, 1.2, 0.1); Tone(420, 0.3, Wave.Sine, 0.04, 0, 1.8); break;
+                    case Sfx.Crack: NoiseBurst(0.25, 2200, 0.9, 0.3); Tone(120, 0.4, Wave.Square, 0.1, 0, 0.6); NoiseBurst(0.5, 500, 0.8, 0.25, 0.05); break;
                 }
             }
         }

@@ -17,6 +17,9 @@ namespace Pecio.Audio
         [Tooltip("La canción separada en instrumentos (Drums, Bass, Guitar…): suenan a la vez y MusicMix decide cuánto cada uno. Si hay, manda sobre «music».")]
         [SerializeField] AudioClip[] stems;
         [SerializeField, Range(0, 1)] float musicVolume = 0.32f;
+        [Tooltip("La música del combate con el kraken (Audio/Combat): entra en lugar de la canción y vuelve a empezar en cada pelea.")]
+        [SerializeField] AudioClip combatMusic;
+        [SerializeField, Range(0, 1.5f)] float combatVolume = 1.1f;
 
         // una fuente por capa (o una sola, la canción entera): todas arrancan a la vez y se igualan si se descompasan
         AudioSource[] sources;
@@ -29,12 +32,21 @@ namespace Pecio.Audio
 
         Synth synth;
         float[] scratch;
+        AudioSource combat;
+        float combatGain, combatTarget;
 
         public bool Muted => synth != null && synth.Muted;
 
         void Awake()
         {
             synth = new Synth(AudioSettings.outputSampleRate, System.Environment.TickCount);
+            if (combatMusic != null)
+            {
+                var go = new GameObject("Música · combate");
+                go.transform.SetParent(transform, false);
+                combat = go.AddComponent<AudioSource>();
+                combat.clip = combatMusic; combat.loop = true; combat.spatialBlend = 0; combat.playOnAwake = false; combat.volume = 0;
+            }
             var clips = new System.Collections.Generic.List<AudioClip>();
             foreach (var c in stems ?? new AudioClip[0]) if (c != null) clips.Add(c);
             layered = clips.Count > 1;
@@ -59,8 +71,16 @@ namespace Pecio.Audio
 
         void Update()
         {
-            if (sources == null || !started) return;
             float dt = Time.unscaledDeltaTime;
+            if (combat != null)
+            {
+                // entra rápido y se va despacio; si estaba callada, vuelve a empezar desde el principio
+                combatGain = Mathf.MoveTowards(combatGain, combatTarget * (Muted ? 0 : 1), dt / (combatTarget > combatGain ? 0.6f : 2.5f));
+                if (combatGain > 0 && !combat.isPlaying) { combat.time = 0; combat.Play(); }
+                if (combatGain <= 0 && combat.isPlaying) combat.Stop();
+                combat.volume = combatGain * musicVolume * combatVolume * volume;
+            }
+            if (sources == null || !started) return;
             cutoff = Mathf.Lerp(cutoff, cutoffTarget, 1 - Mathf.Exp(-dt / 0.8f));
             master = Mathf.MoveTowards(master, Muted ? 0 : 1, dt / 3f); // la entrada del principio y el silencio de N
             int lead = sources[0].timeSamples;
@@ -82,6 +102,7 @@ namespace Pecio.Audio
         public void SetMood(Mood m)
         {
             synth?.SetMood(m);
+            combatTarget = (float)MusicMix.CombatGain(m);
             if (sources == null) return;
             if (!started)
             {

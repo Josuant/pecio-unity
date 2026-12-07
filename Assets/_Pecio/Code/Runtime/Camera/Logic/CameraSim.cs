@@ -30,6 +30,9 @@ namespace Pecio.Camera.Logic
 
         /// <summary>Centro del bloque del diorama (CEN) y altura de su base (baseY, hacia la que va baseT).</summary>
         public double CenX, CenZ, BaseY = -7, BaseT = -7;
+
+        /// <summary>Lo más hondo de otro diorama que se ve al lado (la guarida del kraken): la base baja hasta él. 0: nada.</summary>
+        public double FloorHint;
         double baseClock;
 
         public CameraSim(double cenX, double cenZ) { CenX = cenX; CenZ = cenZ; }
@@ -114,7 +117,7 @@ namespace Pecio.Camera.Logic
                     for (int j = 0; j <= 16; j++)
                         mn = Math.Min(mn, Seabed.HeightAt(CenX - Geography.Half - 3 + (i / 16.0) * (Geography.Win + 6),
                                                           CenZ - Geography.Half - 3 + (j / 16.0) * (Geography.Win + 6)));
-                BaseT = Math.Min(mn - 1.8, -4.8);
+                BaseT = Math.Min(Math.Min(mn, FloorHint) - 1.8, -4.8);
             }
             Deep = Lerp(Deep, 1 + Math.Max(0, -BaseY - 14) / 26, 1 - Math.Exp(-2 * dt));
             BaseY = Lerp(BaseY, BaseT, 1 - Math.Exp(-(BaseT < BaseY ? 12 : 1.5) * Math.Max(dt, 0.05)));

@@ -104,9 +104,22 @@ namespace Pecio.Editor
             cam.orthographic = true;
             camGo.AddComponent<AudioListener>();
             var sound = camGo.AddComponent<Pecio.Audio.AudioDirector>();
-            // la canción de fondo (Art/../Audio/Music, la de Suno): la primera que haya; sin ella, la del sintetizador
-            Set(sound, "music", AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio/Music" })
-                .Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault());
+            // la canción de fondo (Audio/Music): si hay una carpeta con la canción separada en instrumentos, esas capas
+            // (MusicMix decide cuánto suena cada una); si no, la primera canción suelta; sin nada, la del sintetizador
+            var songs = AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio/Music" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p).ToList();
+            var layers = songs.GroupBy(System.IO.Path.GetDirectoryName).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).FirstOrDefault();
+            foreach (var path in layers ?? Enumerable.Empty<string>())
+            {
+                // largas y a la vez: comprimidas en memoria y cargadas de antemano, para que arranquen juntas
+                var ai = (AudioImporter)AssetImporter.GetAtPath(path);
+                var st = ai.defaultSampleSettings;
+                if (st.loadType == AudioClipLoadType.CompressedInMemory && ai.loadInBackground == false) continue;
+                st.loadType = AudioClipLoadType.CompressedInMemory; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = 0.6f; st.preloadAudioData = true;
+                ai.defaultSampleSettings = st; ai.loadInBackground = false;
+                ai.SaveAndReimport();
+            }
+            SetArray(sound, "stems", (layers ?? Enumerable.Empty<string>()).Select(p => (Object)AssetDatabase.LoadAssetAtPath<AudioClip>(p)).ToArray());
+            Set(sound, "music", layers != null ? null : songs.Select(AssetDatabase.LoadAssetAtPath<AudioClip>).FirstOrDefault());
             var dioramaCam = camGo.AddComponent<DioramaCamera>();
             camGo.AddComponent<StudioPost>(); // tilt-shift, ACES, viñeta y grano (fx.js: Post)
             UrpSetup.EnsureStudioPost();

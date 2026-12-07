@@ -270,7 +270,11 @@ namespace Pecio.Core
             {
                 sound.Wind(Paused ? 0 : Boat.Boost);
                 sound.Under(Diver.InWater);
-                sound.SetMood(new Mood { Under = Diver.InWater, Depth = Diver.InWater ? -Diver.Y : 0, Night = Expedition.Clock.IsNight });
+                sound.SetMood(new Mood
+                {
+                    Under = Diver.InWater, Depth = Diver.InWater ? -Diver.Y : 0, Night = Expedition.Clock.IsNight,
+                    Speed = System.Math.Abs(Boat.V) / BoatSim.MaxSpeed, LowAir = Diver.InWater && Diver.Air < Diver.AirMax * DiverSim.LowAirWarning,
+                });
             }
             if (Input.GetKeyDown(KeyCode.N) && sound != null) hud?.Toast(sound.ToggleMute() ? "Sonido apagado (N)" : "Sonido encendido (N)");
             effectsView?.Tick(Fx, Diver, Time, Cam.CenX, Cam.CenZ, cameraView.Camera, Diver.Air < Diver.AirMax * 0.25);

@@ -1,7 +1,8 @@
 // Pecio — hace sonar el sintetizador (Synth) en Unity: va junto al AudioListener y suma el sonido a la mezcla en
 // OnAudioFilterRead (hilo de audio). El juego le pide efectos, el viento, si está bajo el agua y el estado de la música.
-// Si hay una canción grabada («music», la de Suno), suena en bucle en lugar de la melodía del sintetizador: bajo el
-// agua se apaga con un filtro (como hacía el prototipo con su música), de noche baja un poco y N la silencia también.
+// Si hay una canción grabada suena en bucle en lugar de la melodía del sintetizador: entera («music») o separada en
+// instrumentos («stems», una carpeta de Audio/Music), que entran y salen según el momento (MusicMix). Bajo el agua se
+// apaga con un filtro (como hacía el prototipo con su música) y N la silencia también.
 using Pecio.Audio.Logic;
 using UnityEngine;
 
@@ -13,11 +14,18 @@ namespace Pecio.Audio
         [SerializeField, Range(0, 1)] float volume = 1;
         [Tooltip("Canción de fondo en bucle; sin ella, la melodía del sintetizador.")]
         [SerializeField] AudioClip music;
+        [Tooltip("La canción separada en instrumentos (Drums, Bass, Guitar…): suenan a la vez y MusicMix decide cuánto cada uno. Si hay, manda sobre «music».")]
+        [SerializeField] AudioClip[] stems;
         [SerializeField, Range(0, 1)] float musicVolume = 0.32f;
 
-        AudioSource musicSource;
-        AudioLowPassFilter musicFilter;
-        float cutoff = 22000, cutoffTarget = 22000, gain, gainTarget = 1;
+        // una fuente por capa (o una sola, la canción entera): todas arrancan a la vez y se igualan si se descompasan
+        AudioSource[] sources;
+        AudioLowPassFilter[] filters;
+        Stem[] kinds;
+        float[] gains;
+        readonly double[] targets = new double[MusicMix.Count];
+        bool layered, started;
+        float cutoff = 22000, cutoffTarget = 22000, master;
 
         Synth synth;
         float[] scratch;
@@ -27,26 +35,45 @@ namespace Pecio.Audio
         void Awake()
         {
             synth = new Synth(AudioSettings.outputSampleRate, System.Environment.TickCount);
-            if (music == null) return;
+            var clips = new System.Collections.Generic.List<AudioClip>();
+            foreach (var c in stems ?? new AudioClip[0]) if (c != null) clips.Add(c);
+            layered = clips.Count > 1;
+            if (clips.Count == 0 && music != null) clips.Add(music);
+            if (clips.Count == 0) return;
             synth.ExternalMusic = true;
-            var go = new GameObject("Música");
-            go.transform.SetParent(transform, false);
-            musicSource = go.AddComponent<AudioSource>();
-            musicSource.clip = music; musicSource.loop = true; musicSource.spatialBlend = 0; musicSource.playOnAwake = false;
-            musicSource.volume = 0;
-            musicFilter = go.AddComponent<AudioLowPassFilter>();
-            musicFilter.cutoffFrequency = cutoff;
+            sources = new AudioSource[clips.Count]; filters = new AudioLowPassFilter[clips.Count];
+            kinds = new Stem[clips.Count]; gains = new float[clips.Count];
+            for (int i = 0; i < clips.Count; i++)
+            {
+                var go = new GameObject(layered ? "Música · " + clips[i].name : "Música");
+                go.transform.SetParent(transform, false);
+                var src = go.AddComponent<AudioSource>();
+                src.clip = clips[i]; src.loop = true; src.spatialBlend = 0; src.playOnAwake = false; src.volume = 0;
+                sources[i] = src;
+                filters[i] = go.AddComponent<AudioLowPassFilter>();
+                filters[i].cutoffFrequency = cutoff;
+                kinds[i] = layered ? MusicMix.StemOf(clips[i].name) : Stem.Other;
+            }
+            for (int i = 0; i < targets.Length; i++) targets[i] = 1;
         }
 
         void Update()
         {
-            if (musicSource == null) return;
+            if (sources == null || !started) return;
             float dt = Time.unscaledDeltaTime;
-            // los mismos cortes que el filtro de la música del sintetizador: 3200 fuera, 900 bajo el agua, 420 en lo hondo
             cutoff = Mathf.Lerp(cutoff, cutoffTarget, 1 - Mathf.Exp(-dt / 0.8f));
-            gain = Mathf.MoveTowards(gain, Muted ? 0 : gainTarget, dt / 4f);
-            musicFilter.cutoffFrequency = cutoff;
-            musicSource.volume = gain * musicVolume * volume;
+            master = Mathf.MoveTowards(master, Muted ? 0 : 1, dt / 3f); // la entrada del principio y el silencio de N
+            int lead = sources[0].timeSamples;
+            for (int i = 0; i < sources.Length; i++)
+            {
+                float want = (float)targets[(int)kinds[i]];
+                gains[i] = Mathf.MoveTowards(gains[i], want, dt / (float)MusicMix.FadeSeconds(kinds[i]));
+                sources[i].volume = gains[i] * master * musicVolume * volume;
+                filters[i].cutoffFrequency = cutoff;
+                // las capas, al compás de la primera (si alguna se va más de 30 ms)
+                if (i > 0 && sources[i].isPlaying && Mathf.Abs(sources[i].timeSamples - lead) > sources[i].clip.frequency * 0.03f
+                    && lead < sources[i].clip.samples) sources[i].timeSamples = lead;
+            }
         }
 
         public void Play(Sfx s) => synth?.Play(s);
@@ -55,10 +82,25 @@ namespace Pecio.Audio
         public void SetMood(Mood m)
         {
             synth?.SetMood(m);
-            if (musicSource == null) return;
-            if (!musicSource.isPlaying) musicSource.Play(); // arranca con el primer estado, como la del sintetizador
-            cutoffTarget = m.Under && m.Depth > 14 ? 500 : m.Under ? 1100 : 22000;
-            gainTarget = m.Night ? 0.75f : 1f;
+            if (sources == null) return;
+            if (!started)
+            {
+                // arranca con el primer estado, como la del sintetizador; todas en el mismo instante
+                started = true;
+                double at = AudioSettings.dspTime + 0.25;
+                foreach (var s in sources) s.PlayScheduled(at);
+            }
+            if (layered)
+            {
+                MusicMix.Gains(m, targets);
+                cutoffTarget = (float)MusicMix.Cutoff(m);
+            }
+            else
+            {
+                // la canción entera: los cortes del filtro del prototipo, y de noche un poco más baja
+                cutoffTarget = m.Under && m.Depth > 14 ? 500 : m.Under ? 1100 : 22000;
+                targets[(int)Stem.Other] = m.Night ? 0.75 : 1;
+            }
         }
         public bool ToggleMute() => synth != null && synth.ToggleMute();
 

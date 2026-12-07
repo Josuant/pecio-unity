@@ -18,6 +18,10 @@ namespace Pecio.Audio.Logic
         public bool Under;
         public double Depth;
         public bool Night;
+        /// <summary>Para la canción por capas (MusicMix): la velocidad de la barca como parte de la máxima (con ráfaga pasa de 1).</summary>
+        public double Speed;
+        /// <summary>Al buzo le queda poco aire.</summary>
+        public bool LowAir;
     }
 
     /// <summary>Filtro biquad como el BiquadFilterNode de WebAudio (en paso bajo, Q va en dB; en paso banda, lineal).</summary>

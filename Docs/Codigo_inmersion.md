@@ -148,6 +148,14 @@ Falta respecto al prototipo: los modelos de `models.js` de los peces, la serpien
 - **Iconos del maletín de los modelos 3D** (`Editor/IconRenderer`): «Pecio › Iconos de los tesoros» fotografía cada modelo de `Art/Models/Treasures` con la forma de sus casillas y fondo transparente, guarda un PNG por tesoro en `UI/Icons` y rellena `ItemIconSet` (maletín, Lonja y bitácora). «Crear escena de inmersión» hace los que falten. Ojo: Unity compila el cambio de un script del editor al ejecutar el menú, así que tras tocar `IconRenderer` hay que lanzarlo dos veces.
 - **El maletín y la Lonja, como una carta náutica antigua** (`Case.uss`, `ChartOrnaments`): marco verde azulado con filetes dorados y rosetas, pergamino en la cuadrícula y en la ficha (una textura hecha en código), retícula de rumbos con rosa de los vientos bajo las casillas, medallón graduado para el tesoro elegido y letra romana del sistema (Palatino, Book Antiqua, Georgia…; si no hay ninguna, la de siempre). Todo se dibuja con Painter2D: no hay imágenes que mantener.
 
+- **La canción por capas** (`MusicMix`, en `Audio/Logic`, y `AudioDirector`): si en `Audio/Music` hay una carpeta con la canción separada en instrumentos («Calm Tide»: Drums, Bass, Guitar, Keyboard, Percussion, Strings, Synth, Woodwinds, reconocidos por el nombre del archivo), todos suenan a la vez y sincronizados y solo cambia cuánto suena cada uno:
+  - parado o amarrado: guitarra, teclado y maderas, con las cuerdas detrás;
+  - al coger velocidad entran el bajo y la percusión; con la ráfaga, la batería;
+  - de noche se van la batería y casi toda la percusión, las maderas quedan lejos y suben teclado, cuerdas y sinte;
+  - bajo el agua quedan sinte, bajo, teclado y cuerdas con el filtro cerrado; en lo hondo (de 6 a 16 m), casi solo sinte y cuerdas;
+  - con poco aire vuelve la percusión.
+  Las tablas están al principio de `MusicMix.cs`: cambiar la mezcla es cambiar esos números. La escena la monta «Crear escena de inmersión» (la carpeta con más de un archivo son las capas; un archivo suelto sigue valiendo como canción entera).
+
 
 ## Pendiente
 

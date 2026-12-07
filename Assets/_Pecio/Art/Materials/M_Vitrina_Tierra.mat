@@ -32,6 +32,7 @@ Material:
     m_Floats:
     - _Caustics: 1
     - _Cull: 0
+    - _Moss: 0.35
     - _Underwater: 0
     - _VertexColors: 1
     m_Colors: []

@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _Caustics: 1
     - _Cull: 2
+    - _Moss: 1
     - _Sway: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}

@@ -118,6 +118,12 @@ Falta respecto al prototipo: los modelos de `models.js` (la barca, el buzo, los 
   - el pase final tiene una gradación de color (`Grade` en `PecioStudioPost.shader`, fuerza en `StudioPost.grade`; 0 = la del prototipo): el verde va hacia el turquesa, las sombras de lo frío se tiñen de azul marino y algo más de contraste. Lo cálido (la mesa, la madera, la arena) casi no cambia. Son unas cuentas en el sombreador en lugar de una textura LUT.
   - la espuma de la estela del prototipo, suavizada: más tenue (alfa 0,34 frente a 0,55) y se apaga a lo largo de su vida en vez de desaparecer de golpe (`EffectsView`). La lógica de `Effects` no cambia.
   - filtro pictórico (Kuwahara de cuatro cuadrantes, cuarto pase de `PecioStudioPost.shader`, antes del tilt-shift): aplana las superficies en manchas de color con los bordes nítidos y devuelve encima los destellos, que el filtro se comería. Radio en `StudioPost.paint` (3 px a 1080 de alto; 0 lo quita).
+- Modelos de verdad (los de Meshy):
+  - se dejan en `Art/Models/<carpeta>` como FBX. `PecioModelImporter` (Editor/Importers) saca las texturas que el FBX trae dentro a `<Modelo>.fbm`, vuelve a importar y pasa sus materiales a `Pecio/Model` con esa textura;
+  - `Pecio/Model` es el sombreador de los modelos con textura: luz por escalones, sombra blanda y azul bajo el agua, brillo de borde limpio para metal y gemas (`_Specular`, que se activa si el material venía metálico), musgo (`_Moss`) y parche bajo el agua; recorta a la vitrina si `_Clip`;
+  - según la carpeta: `Boat/` y `Diver/` sin recorte ni musgo; `Treasures/` y `Props/` recortados con algo de musgo (0,4); `Sites/`, `Diorama/` y `Terrain/` recortados con todo el musgo; el resto, recortado sin musgo;
+  - la barca: `BoatView.model` (lo rellena `Pecio › Crear escena de inmersión` con el primer modelo de `Art/Models/Boat`), con `modelScale`, `modelYaw` y `modelOffset` para ajustar escala, frente y altura. Sin modelo, sigue la de cajas;
+  - probado con una barca hecha en Blender con la textura dentro del FBX (no se ha subido).
 
 
 ## Pendiente

@@ -132,6 +132,7 @@ namespace Pecio.Editor
             Set(studio, "trimMaterial", mTrim);
 
             var boat = new GameObject("Barca").AddComponent<BoatView>();
+            Set(boat, "model", FirstModel("Boat")); // el de Meshy, si ya está en Art/Models/Boat
             Set(boat, "placeholderMaterial", mWood);
             Set(boat, "placeholderAccent", mCabin);
             // el farol de la barca (main.js: boat.light): se enciende de noche
@@ -315,6 +316,14 @@ namespace Pecio.Editor
             }
             AssetDatabase.CreateAsset(m, path);
             return AssetDatabase.LoadAssetAtPath<Material>(path);
+        }
+
+        /// <summary>El primer modelo importado en Art/Models/«folder» (o nada, y se usa el provisional).</summary>
+        static GameObject FirstModel(string folder)
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Models/" + folder }))
+                return AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            return null;
         }
 
         static void Set(Object target, string field, Object value)

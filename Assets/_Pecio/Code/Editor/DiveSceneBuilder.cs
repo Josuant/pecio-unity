@@ -155,6 +155,12 @@ namespace Pecio.Editor
             Set(diver, "suitMaterial", mSuit);
             Set(diver, "brassMaterial", mBrass);
             Set(diver, "hose", hose);
+            // el de Meshy, si ya está en Art/Models/Diver: el personaje (el FBX que no es una animación) y su caminar
+            var diverModels = Models("Diver");
+            Set(diver, "buzoModel", diverModels.FirstOrDefault(m => !m.name.Contains("_")));
+            var walkFbx = diverModels.FirstOrDefault(m => m.name.EndsWith("_Caminar"));
+            Set(diver, "walkClip", walkFbx == null ? null : AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(walkFbx))
+                .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
 
             var treasures = new GameObject("Tesoros").AddComponent<TreasureView>();
             Set(treasures, "itemMaterial", mTreasure);

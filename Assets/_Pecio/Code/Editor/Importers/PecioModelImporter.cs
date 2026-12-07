@@ -31,7 +31,7 @@ namespace Pecio.Editor.Importers
         public override int GetPostprocessOrder() => 100; // después del de URP, que crea el material Lit
 
         /// <summary>Subirla vuelve a importar todos los modelos (hace falta al cambiar lo que hace este importador).</summary>
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         void OnPreprocessModel()
         {
@@ -42,6 +42,12 @@ namespace Pecio.Editor.Importers
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.materialSearch = ModelImporterMaterialSearch.Local;
+            // el buzo trae esqueleto y animaciones (caminar, correr): «legacy», que DiverView mueve a mano al paso de la simulación
+            if (assetPath.Replace('\\', '/').StartsWith(Root + "Diver/"))
+            {
+                mi.animationType = ModelImporterAnimationType.Legacy;
+                mi.importAnimation = true;
+            }
         }
 
         /// <summary>
@@ -51,7 +57,7 @@ namespace Pecio.Editor.Importers
         /// </summary>
         void OnPostprocessModel(GameObject root)
         {
-            if (!Ours(assetPath)) return;
+            if (!Ours(assetPath) || root.GetComponentInChildren<Renderer>() == null) return; // solo animación: no hay texturas
             string path = assetPath, folder = System.IO.Path.ChangeExtension(path, null) + ".fbm";
             if (AssetDatabase.IsValidFolder(folder) || System.IO.File.Exists(Sibling(path, "_Color.png"))) return;
             EditorApplication.delayCall += () =>

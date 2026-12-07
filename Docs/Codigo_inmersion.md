@@ -117,6 +117,7 @@ Falta respecto al prototipo: los modelos de `models.js` (la barca, el buzo, los 
   - la luz del sol va por escalones (`PecioToon`: tres tonos de borde casi limpio) en `Pecio/Decor` y `Pecio/Ground`;
   - el pase final tiene una gradación de color (`Grade` en `PecioStudioPost.shader`, fuerza en `StudioPost.grade`; 0 = la del prototipo): el verde va hacia el turquesa, las sombras de lo frío se tiñen de azul marino y algo más de contraste. Lo cálido (la mesa, la madera, la arena) casi no cambia. Son unas cuentas en el sombreador en lugar de una textura LUT.
   - la espuma de la estela del prototipo, suavizada: más tenue (alfa 0,34 frente a 0,55) y se apaga a lo largo de su vida en vez de desaparecer de golpe (`EffectsView`). La lógica de `Effects` no cambia.
+  - filtro pictórico (Kuwahara de cuatro cuadrantes, cuarto pase de `PecioStudioPost.shader`, antes del tilt-shift): aplana las superficies en manchas de color con los bordes nítidos y devuelve encima los destellos, que el filtro se comería. Radio en `StudioPost.paint` (3 px a 1080 de alto; 0 lo quita).
 
 
 ## Pendiente

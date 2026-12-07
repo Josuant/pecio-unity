@@ -1,5 +1,5 @@
 // Pecio — el pase de postproceso del estudio en el Universal Renderer (fx.js: Post.render). Después de lo
-// transparente: tilt-shift horizontal, vertical y el pase final, y la imagen resultante pasa a ser el color de la
+// transparente: si se pide, el filtro pictórico del estilo anime; luego tilt-shift horizontal, vertical y el pase final, y la imagen resultante pasa a ser el color de la
 // cámara. Solo actúa en cámaras de juego que llevan StudioPost.
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -31,8 +31,10 @@ namespace Pecio.Camera
                 if (shader == null) return;
                 material = CoreUtils.CreateEngineMaterial(shader);
             }
-            post.Write(material);
+            int height = renderingData.cameraData.cameraTargetDescriptor.height;
+            post.Write(material, height);
             pass.Material = material;
+            pass.Paint = post.PaintRadius(height) > 0;
             renderer.EnqueuePass(pass);
         }
 
@@ -46,6 +48,7 @@ namespace Pecio.Camera
         {
             static readonly int ResId = Shader.PropertyToID("_PecioRes");
             public Material Material;
+            public bool Paint;
 
             public StudioPass() { requiresIntermediateTexture = true; }
 
@@ -60,6 +63,13 @@ namespace Pecio.Camera
                 desc.msaaSamples = MSAASamples.None;
                 Material.SetVector(ResId, new Vector4(desc.width, desc.height, 0, 0));
 
+                if (Paint)
+                {
+                    desc.name = "Pecio_Paint";
+                    var painted = graph.CreateTexture(desc);
+                    graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src, painted, Material, 3), "Pecio filtro pictórico");
+                    src = painted;
+                }
                 desc.name = "Pecio_TiltH";
                 var h = graph.CreateTexture(desc);
                 desc.name = "Pecio_TiltV";

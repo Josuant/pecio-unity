@@ -3,6 +3,8 @@
 // prototipo), cada instancia con su color (setColorAt, que multiplica el de los vértices), el vaivén de la hierba
 // (SWAY de world.js: en espacio del objeto, con la fase según dónde está la instancia) y un brillo propio (los tubos
 // del fondo y las monedas). Recorta a la vitrina en todos los pases y bajo el agua lleva el parche de fx.js.
+// Bajo el agua, además, el musgo de lo hundido (PecioMoss): cuánto admite cada pieza va en el alfa del color de la
+// instancia (DecorView lo pone por tipo) y del vértice, por _Moss.
 Shader "Pecio/Decor"
 {
     Properties
@@ -10,6 +12,7 @@ Shader "Pecio/Decor"
         _BaseColor ("Color", Color) = (1, 1, 1, 1)
         [HDR] _EmissionColor ("Brillo (lineal)", Color) = (0, 0, 0, 0)
         _Sway ("Vaivén (hierba)", Float) = 0
+        _Moss ("Musgo bajo el agua", Range(0, 1)) = 1
         _Caustics ("Cáusticas", Float) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Caras", Float) = 2
     }
@@ -27,6 +30,7 @@ Shader "Pecio/Decor"
             float4 _BaseColor;
             float4 _EmissionColor;
             float _Sway;
+            float _Moss;
             float _Caustics;
             float _Cull;
         CBUFFER_END
@@ -110,7 +114,8 @@ Shader "Pecio/Decor"
                     lit += a.color * a.distanceAttenuation * saturate(dot(n, a.direction));
                 }
             #endif
-                float3 c = i.color.rgb * lit + _EmissionColor.rgb;
+                float3 albedo = PecioMoss(i.color.rgb, i.positionWS, n, i.color.a * _Moss);
+                float3 c = albedo * lit + _EmissionColor.rgb;
                 c = PecioUnderwater(c, i.positionWS, _Caustics, sh);
                 c = MixFog(c, i.fog);
                 return half4(c, 1);

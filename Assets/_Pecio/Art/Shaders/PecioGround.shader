@@ -11,6 +11,7 @@ Shader "Pecio/Ground"
         _BaseMap ("Colores", 2D) = "white" {}
         [Toggle] _VertexColors ("Usar colores de vértice", Float) = 0
         _Caustics ("Cáusticas", Float) = 1
+        _Moss ("Musgo bajo el agua", Range(0, 1)) = 0.35
         [Toggle] _Underwater ("Parche bajo el agua y corte", Float) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Caras", Float) = 2
     }
@@ -29,6 +30,7 @@ Shader "Pecio/Ground"
             float4 _BaseMap_ST;
             float _VertexColors;
             float _Caustics;
+            float _Moss;
             float _Underwater;
             float _Cull;
         CBUFFER_END
@@ -79,6 +81,8 @@ Shader "Pecio/Ground"
                 GroundClip(i.positionWS);
                 float3 albedo = _VertexColors > 0.5 ? i.color.rgb : SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
+                // el fondo, con algo del musgo de lo hundido (estilo anime: manchas verdes en lo que no es arena somera)
+                if (_Underwater > 0.5) albedo = PecioMoss(albedo, i.positionWS, n, _Moss);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 // los cortes no reciben sombra: el fondo recortado justo encima les deja rayas
                 float sh = _Underwater > 0.5 ? PecioSoftShadow(i.positionWS, l) : 1.0;

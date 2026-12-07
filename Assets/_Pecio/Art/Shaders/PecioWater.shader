@@ -47,21 +47,13 @@ Shader "Pecio/Water"
 
             float4 _PecioWake[24];   // ondas de la barca: x, z del prototipo, cuándo nacieron, fuerza (Wake.cs)
 
-            float Noise(float2 p)
-            {
-                float2 i = floor(p), f = frac(p);
-                f = f * f * (3.0 - 2.0 * f);
-                float a = PecioHash(i), b = PecioHash(i + float2(1, 0)), c = PecioHash(i + float2(0, 1)), d = PecioHash(i + float2(1, 1));
-                return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
-            }
-
             /// El rizado fino: dos capas de ruido estiradas y giradas, como pinceladas, que se desplazan sin repetirse.
             float Ripple(float2 p, float t)
             {
                 float2 a = float2(p.x * 0.866 + p.y * 0.5, -p.x * 0.5 + p.y * 0.866);
                 float2 b = float2(p.x * 0.5 - p.y * 0.866, p.x * 0.866 + p.y * 0.5);
-                return Noise(float2(a.x * 0.9, a.y * 2.6) + float2(t * 0.31, t * 0.12)) * 0.6
-                     + Noise(float2(b.x * 1.7, b.y * 4.2) - float2(t * 0.23, -t * 0.37)) * 0.4;
+                return PecioNoise(float2(a.x * 0.9, a.y * 2.6) + float2(t * 0.31, t * 0.12)) * 0.6
+                     + PecioNoise(float2(b.x * 1.7, b.y * 4.2) - float2(t * 0.23, -t * 0.37)) * 0.4;
             }
 
             /// Las ondas de la barca: cada una, un anillo que se abre a 1,7 m/s y se apaga en 3,2 s (Wake.Speed, Wake.Life).

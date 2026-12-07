@@ -19,6 +19,16 @@ float PecioWave(float2 p, float t)
     return 0.05 * sin(p.x * 0.9 + t * 1.3) + 0.04 * sin(p.y * 1.1 - t * 1.1) + 0.025 * sin((p.x + p.y) * 1.7 + t * 2.1);
 }
 
+float PecioHash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+float PecioNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = PecioHash(i), b = PecioHash(i + float2(1, 0)), c = PecioHash(i + float2(0, 1)), d = PecioHash(i + float2(1, 1));
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
 float PecioMod(float x, float y) { return x - y * floor(x / y); }
 
 float PecioCaustic(float2 p, float t)
@@ -68,6 +78,24 @@ float3 PecioUnderwater(float3 c, float3 positionWS, float caus, float sh)
 
 float3 PecioUnderwater(float3 c, float3 positionWS, float caus) { return PecioUnderwater(c, positionWS, caus, 1.0); }
 
-float PecioHash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+/// El musgo de lo hundido (estilo de la referencia anime: los tejados de la ciudad hundida cubiertos de verde a
+/// manchas). Sobre el color propio (antes de la luz): en las caras que miran hacia arriba y a partir de medio metro
+/// bajo el agua, manchas de musgo de borde limpio en dos tonos, y en todas las caras unas motas oscuras (lapas,
+/// verdín). «amount» (0–1) dice cuánto musgo admite la pieza: la roca entera, el coral poco, la hierba nada.
+float3 PecioMoss(float3 albedo, float3 positionWS, float3 normalWS, float amount)
+{
+    float uwd = -positionWS.y;
+    if (amount <= 0.0 || uwd < 0.4) return albedo;
+    float deep = smoothstep(0.4, 1.6, uwd) * amount;
+    float2 p = PecioProto(positionWS) + positionWS.y * float2(0.7, -0.4);
+    float n = PecioNoise(p * 0.8) * 0.6 + PecioNoise(p * 2.7 + 17.0) * 0.4;
+    float up = saturate((normalWS.y - 0.3) / 0.45);
+    float mask = smoothstep(0.55, 0.6, n + up * 0.2) * up * deep;
+    float3 moss = lerp(float3(0.09, 0.25, 0.14), float3(0.2, 0.37, 0.17), step(0.66, n));
+    albedo = lerp(albedo, moss, mask * 0.85);
+    float dots = smoothstep(0.74, 0.78, PecioNoise(p * 7.0 + 41.0)) * deep;
+    return albedo * (1.0 - dots * 0.25);
+}
 
 #endif

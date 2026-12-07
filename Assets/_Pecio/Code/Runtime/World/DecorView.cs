@@ -78,7 +78,8 @@ namespace Pecio.World
                     Colors = new Vector4[s.Items.Count],
                 };
                 var cols = new Vector4[s.Colors.Length];
-                for (int c = 0; c < cols.Length; c++) { var v = Col.Hex(s.Colors[c]); cols[c] = new Vector4((float)v.X, (float)v.Y, (float)v.Z, 1); }
+                float moss = MossOf(s.Name);
+                for (int c = 0; c < cols.Length; c++) { var v = Col.Hex(s.Colors[c]); cols[c] = new Vector4((float)v.X, (float)v.Y, (float)v.Z, moss); }
                 for (int i = 0; i < s.Items.Count; i++)
                 {
                     kind.All[i] = ToUnity(s.Items[i].Matrix);
@@ -88,6 +89,18 @@ namespace Pecio.World
             }
             built = true;
         }
+
+        /// <summary>
+        /// Cuánto musgo admite cada tipo del arrecife bajo el agua (va en el alfa del color de la instancia; Pecio/Decor):
+        /// la roca entera, los corales un poco, lo que se mueve o brilla nada. Las piezas fijas, todo (alfa del vértice 1).
+        /// </summary>
+        static float MossOf(string kind) => kind switch
+        {
+            "rock" => 1f,
+            "brain" or "plate" => 0.35f,
+            "branch" => 0.2f,
+            _ => 0f,
+        };
 
         /// <summary>El color lineal que hay que dar a SetColor (que pasa de gamma a lineal).</summary>
         static Color Linear(V3 c) => new Color((float)c.X, (float)c.Y, (float)c.Z).gamma;

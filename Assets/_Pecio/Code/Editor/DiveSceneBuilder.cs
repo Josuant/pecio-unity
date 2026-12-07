@@ -103,6 +103,9 @@ namespace Pecio.Editor
             cam.orthographic = true;
             camGo.AddComponent<AudioListener>();
             var sound = camGo.AddComponent<Pecio.Audio.AudioDirector>();
+            // la canción de fondo (Art/../Audio/Music, la de Suno): la primera que haya; sin ella, la del sintetizador
+            Set(sound, "music", AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio/Music" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault());
             var dioramaCam = camGo.AddComponent<DioramaCamera>();
             camGo.AddComponent<StudioPost>(); // tilt-shift, ACES, viñeta y grano (fx.js: Post)
             UrpSetup.EnsureStudioPost();
@@ -189,7 +192,12 @@ namespace Pecio.Editor
             // lo que viste el mundo para el ambiente de las referencias: árboles, islotes que flotan, ruinas, corales,
             // kelp y nadadores (modelos de Meshy), y las nubes por encima del diorama
             var dressing = new GameObject("Ambiente").AddComponent<DressingView>();
-            SetArray(dressing, "models", Models("Props").Concat(Models("Sites")).Concat(Models("Creatures")).ToArray());
+            var dressingModels = Models("Props").Concat(Models("Trees")).Concat(Models("Sites")).Concat(Models("Creatures")).ToArray();
+            SetArray(dressing, "models", dressingModels);
+            // con la mano gigante de Meshy, el Coloso de piezas sobra
+            var decorSo = new SerializedObject(decor);
+            decorSo.FindProperty("colossus").boolValue = !dressingModels.Any(m => m.name == "ManoColoso");
+            decorSo.ApplyModifiedPropertiesWithoutUndo();
             var clouds = new GameObject("Nubes").AddComponent<CloudsView>();
             Set(clouds, "cloudMaterial", ShaderMat("M_Nube", "Pecio/Cloud"));
 

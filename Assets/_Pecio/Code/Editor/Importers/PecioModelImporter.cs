@@ -22,6 +22,7 @@ namespace Pecio.Editor.Importers
             string rel = path.Substring(Root.Length);
             if (rel.StartsWith("Boat/") || rel.StartsWith("Diver/")) return (false, 0f);
             if (rel.StartsWith("Treasures/") || rel.StartsWith("Props/")) return (true, 0.4f);
+            if (rel.StartsWith("Trees/")) return (true, 0f); // salen del mar: el musgo no les va
             if (rel.StartsWith("Sites/") || rel.StartsWith("Diorama/") || rel.StartsWith("Terrain/")) return (true, 1f);
             return (true, 0f); // Creatures y lo demás
         }

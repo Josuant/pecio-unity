@@ -58,6 +58,21 @@ void PecioClip(float3 positionWS)
     }
 }
 
+float4 _PecioFocus;     // lo que se juega (la barca o el buzo), en Unity; w > 0,5 si hay
+
+/// La mirilla: lo que queda por encima de lo que se juega y más cerca de la cámara (copas de árboles, ruinas altas) se
+/// abre en un círculo de trama alrededor, para no tapar nunca la barca ni al buzo. «pixel»: SV_POSITION.xy.
+void PecioPeek(float3 positionWS, float2 pixel)
+{
+    if (_PecioFocus.w < 0.5 || positionWS.y < _PecioFocus.y + 1.2) return;
+    float3 fv = TransformWorldToView(_PecioFocus.xyz), mv = TransformWorldToView(positionWS);
+    if (mv.z < fv.z) return; // detrás de la barca: no la tapa
+    float4 a = TransformWorldToHClip(positionWS), f = TransformWorldToHClip(_PecioFocus.xyz);
+    float2 d = (a.xy / a.w - f.xy / f.w) * float2(_ScreenParams.x / _ScreenParams.y, 1.0) * 0.5;
+    float noise = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
+    clip(smoothstep(0.12, 0.24, length(d)) - noise * 0.999);
+}
+
 /// El parche uw de fx.js: bajo la superficie, el color se tiñe de azul con la profundidad, le bailan las
 /// cáusticas y al final se funde con el color de lo hondo. Con «sh» (la sombra del sol, 0–1), para el estilo de la
 /// referencia anime: las cáusticas no entran en la sombra de lo que flota y la sombra se vuelve azul, no gris.

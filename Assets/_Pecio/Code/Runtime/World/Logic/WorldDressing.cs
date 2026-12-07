@@ -14,14 +14,21 @@ namespace Pecio.World.Logic
         public double X, Y, Z, Yaw, Size;
         /// <summary>El tamaño es el alto (árboles, kelp) o el lado más largo (ruinas, corales, islotes).</summary>
         public bool ByHeight;
+        /// <summary>Qué fracción del alto del modelo queda a la altura Y (0: la base; la mano, la palma).</summary>
+        public double Lift;
     }
 
     public static class WorldDressing
     {
-        public static readonly string[] Trees = { "CerezoRosa", "ArceNaranja", "CopaDorada" };
+        /// <summary>Realistas (Art/Models/Trees): en este mundo los árboles crecen en el mar y sacan la copa del agua.</summary>
+        public static readonly string[] Trees = { "CerezoReal", "ArceReal", "DoradoReal", "Manglar" };
         public static readonly string[] Corals = { "CoralRojo", "CoralCerebro", "AbanicoMar" };
-        public static readonly string[] Ruins = { "ColumnaRota", "ArcoCaido", "Escalinata", "MuroVentana", "CabezaEstatua" };
-        public const string Kelp = "Kelp", FloatingRock = "RocaArbol";
+        /// <summary>Realistas y grandes (Art/Models/Sites): asoman del agua donde el fondo es poco hondo.</summary>
+        public static readonly string[] Ruins = { "ColumnaGrande", "Columnata", "Templo", "Torre" };
+        public const string Kelp = "Kelp", FloatingRock = "RocaArbol", Hand = "ManoColoso";
+
+        /// <summary>La mano del Coloso: el rubí descansa en la palma (Geography.StatueHand, a StatueHandY).</summary>
+        public const double HandLength = 13, HandPalm = 0.5, HandReach = 0.2;
 
         const double Step = 3.2;
 
@@ -32,6 +39,13 @@ namespace Pecio.World.Logic
             return !Near(Geography.PortCenter, x, z, 16) && !Near((Geography.Hole.X, Geography.Hole.Z), x, z, 15)
                 && !Near((Geography.Statue.X, Geography.Statue.Z), x, z, 10) && !Near((Geography.Wreck.X, Geography.Wreck.Z), x, z, 7)
                 && !Near((Geography.Start.X, Geography.Start.Z), x, z, 6) && Math.Abs(x) < Geography.Edge - 4 && Math.Abs(z) < Geography.Edge - 4;
+        }
+
+        /// <summary>Lo alto (árboles, ruinas) deja despejados el puerto y su salida: ahí se aprende a navegar.</summary>
+        public static bool Open(double x, double z)
+        {
+            double dx = x - Geography.PortCenter.X, dz = z - Geography.PortCenter.Z;
+            return dx * dx + dz * dz > 30 * 30;
         }
 
         static double R(int i, int j, int k) => Geography.Hash2((int)(Geography.Hash2(i + 911, j - 377) * 1e9) + k * 7919, k * 104729 + 31);
@@ -47,29 +61,49 @@ namespace Pecio.World.Logic
                     double x = i * Step + (R(i, j, 1) - 0.5) * Step * 0.8, z = j * Step + (R(i, j, 2) - 0.5) * Step * 0.8;
                     if (!Free(x, z)) continue;
                     double h = Seabed.HeightAt(x, z), roll = R(i, j, 3), yaw = R(i, j, 4) * Math.PI * 2, s = R(i, j, 5);
-                    bool ruinsIsle = Math.Abs(x - Geography.Ruins.X) < 18 && Math.Abs(z - Geography.Ruins.Z) < 18;
-                    if (h > 0.6)
-                    {
-                        if (roll < 0.4) list.Add(new Dressing { Model = Trees[(int)(R(i, j, 6) * Trees.Length)], X = x, Y = h - 0.1, Z = z, Yaw = yaw, Size = 2.6 + s * 2.2, ByHeight = true });
-                    }
-                    else if (h > -2.5 && roll < 0.13)
-                    {
-                        // en lo somero, árboles que salen del agua y abren la copa por encima del diorama
-                        list.Add(new Dressing { Model = Trees[(int)(R(i, j, 6) * Trees.Length)], X = x, Y = h - 0.1, Z = z, Yaw = yaw, Size = -h + 3 + s * 2.5, ByHeight = true });
-                    }
-                    else if (h < -1.5 && h > -13 && roll < (ruinsIsle ? 0.35 : 0.03))
-                    {
-                        string m = Ruins[(int)(R(i, j, 6) * (Ruins.Length - (ruinsIsle ? 0 : 1)))]; // la cabeza, solo en la isla
-                        list.Add(new Dressing { Model = m, X = x, Y = h - 0.15, Z = z, Yaw = yaw, Size = m == "CabezaEstatua" ? 5.5 : 3 + s * 2.5 });
-                    }
-                    else if (h < -0.8 && h > -9 && roll < 0.42)
+                    if (h < -0.8 && h > -9 && roll < 0.42)
                         list.Add(new Dressing { Model = Corals[(int)(R(i, j, 6) * Corals.Length)], X = x, Y = h - 0.05, Z = z, Yaw = yaw, Size = 1.0 + s * 1.2 });
-                    else if (h < -2 && h > -11 && roll < 0.5)
+                    else if (h < -2 && h > -11 && roll < 0.3)
                     {
                         double top = Math.Min(-h - 0.6, 2 + s * 3); // la punta, por debajo del agua
                         if (top > 1.2) list.Add(new Dressing { Model = Kelp, X = x, Y = h - 0.05, Z = z, Yaw = yaw, Size = top, ByHeight = true });
                     }
                 }
+            // árboles: en arboledas (ruido grande), desde tierra hasta 14 m de fondo, con la copa siempre fuera del agua
+            for (int i = -n / 2; i <= n / 2; i++)
+                for (int j = -n / 2; j <= n / 2; j++)
+                {
+                    const double S = Step * 2;
+                    double x = i * S + (R(i, j, 21) - 0.5) * S * 0.9, z = j * S + (R(i, j, 22) - 0.5) * S * 0.9;
+                    if (!Free(x, z) || !Open(x, z)) continue;
+                    double h = Seabed.HeightAt(x, z);
+                    if (h < -14) continue;
+                    double grove = Geography.VNoise(x * 0.045 + 17, z * 0.045 - 5);
+                    if (R(i, j, 23) > (grove > 0.6 ? 0.55 : grove > 0.48 ? 0.16 : 0.03)) continue;
+                    string m = h > -3 && R(i, j, 24) < 0.45 ? "Manglar" : Trees[(int)(R(i, j, 25) * 3)];
+                    list.Add(new Dressing { Model = m, X = x, Y = h - 0.2, Z = z, Yaw = R(i, j, 26) * Math.PI * 2, Size = Math.Max(0, -h) + 2.8 + R(i, j, 27) * 2.6, ByHeight = true });
+                }
+            // ruinas grandes: sueltas por el mar y muchas en la Isla de las Columnas
+            for (int i = -8; i <= 8; i++)
+                for (int j = -8; j <= 8; j++)
+                {
+                    const double S = 13;
+                    double x = i * S + (R(i, j, 31) - 0.5) * S * 0.6, z = j * S + (R(i, j, 32) - 0.5) * S * 0.6;
+                    if (!Free(x, z) || !Open(x, z)) continue;
+                    double h = Seabed.HeightAt(x, z);
+                    bool isle = Math.Abs(x - Geography.Ruins.X) < 22 && Math.Abs(z - Geography.Ruins.Z) < 22;
+                    if (h > -2 || h < -22 || R(i, j, 33) > (isle ? 0.9 : 0.2)) continue;
+                    list.Add(new Dressing { Model = Ruins[(int)(R(i, j, 34) * Ruins.Length)], X = x, Y = h - 0.3, Z = z, Yaw = R(i, j, 35) * Math.PI * 2, Size = 6.5 + R(i, j, 36) * 5 });
+                }
+            // la mano del Coloso (un antebrazo tendido, palma arriba): la palma, bajo el rubí. El modelo mira con la muñeca
+            // hacia su frente, así que el centro queda un trecho hacia la muñeca desde la palma
+            const double handYaw = 0.6;
+            list.Add(new Dressing
+            {
+                Model = Hand, Yaw = handYaw, Size = HandLength, Lift = HandPalm, Y = Geography.StatueHandY,
+                X = Geography.StatueHand.X - Math.Sin(handYaw) * HandLength * HandReach,
+                Z = Geography.StatueHand.Z + Math.Cos(handYaw) * HandLength * HandReach,
+            });
             // islotes de roca con árboles que flotan por encima del diorama (las referencias), sobre lo poco hondo
             int found = 0;
             for (int k = 0; k < 400 && found < 12; k++)

@@ -86,6 +86,7 @@ namespace Pecio.World.Logic
             ["Props"] = new Preset(3000, 0.6, "max", "suelo", 512),
             ["Creatures"] = new Preset(6000, 1.0, "largo", "suelo", 512),
             ["Sites"] = new Preset(30000, 12, "max", "suelo", 2048),
+            ["Trees"] = new Preset(40000, 8, "alto", "suelo", 2048),        // realistas: la copa necesita detalle
         };
 
         static string Ext(string f) { int i = f.LastIndexOf('.'); return i < 0 ? "" : f.Substring(i).ToLowerInvariant(); }

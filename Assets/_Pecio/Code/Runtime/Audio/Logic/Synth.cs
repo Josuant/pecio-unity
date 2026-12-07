@@ -221,6 +221,10 @@ namespace Pecio.Audio.Logic
         /// <summary>Silencia o vuelve a sonar. Devuelve si queda en silencio.</summary>
         public bool ToggleMute() { lock (sync) return muted = !muted; }
 
+        /// <summary>Con una canción grabada de fondo (AudioDirector), el secuenciador calla y solo queda el bordón de lo hondo.</summary>
+        public bool ExternalMusic { get { lock (sync) return externalMusic; } set { lock (sync) externalMusic = value; } }
+        bool externalMusic;
+
         /// <summary>El mar se apaga bajo el agua (A.under).</summary>
         public void Under(bool under) { lock (sync) ambFreq.To(under ? 240 : 650, 0.4); }
 
@@ -321,6 +325,7 @@ namespace Pecio.Audio.Logic
             musicCut.To(deep ? 420 : mood.Under ? 900 : 3200, 0.8);
             if (deep && !drone) { drone = true; droneGain.To(0.05, 2); }
             else if (!deep && drone) { drone = false; droneGain.To(0.0001, 1.5); }
+            if (externalMusic) { musT = now + 0.4; return; } // la melodía la pone una canción grabada; aquí solo el bordón
             while (musT < now + 0.4)
             {
                 double t = musT;

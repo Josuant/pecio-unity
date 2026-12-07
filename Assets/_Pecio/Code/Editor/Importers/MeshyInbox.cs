@@ -1,6 +1,6 @@
 // Pecio — la entrada de modelos de Meshy. Se deja el zip descargado (o sus archivos sueltos) en
 // MeshyEntrada/<Carpeta>/ en la raíz del proyecto (fuera de Assets: los originales pesan decenas de megas y no se
-// suben), con <Carpeta> = Boat, Diver, Treasures, Props, Creatures o Sites. Con el editor abierto, cada pocos segundos:
+// suben), con <Carpeta> = Boat, Diver, Treasures, Props, Creatures, Sites o Trees. Con el editor abierto, cada pocos segundos:
 //   1. descomprime los zips;
 //   2. por cada modelo, le pone un nombre corto (MeshyNames.Clean) y guarda los originales en MeshyEntrada/_Hechos/<Nombre>;
 //   3. lanza Blender sin ventana (Tools/Meshy/meshy_prepare.py): reduce los triángulos, lo orienta, lo pone a escala,

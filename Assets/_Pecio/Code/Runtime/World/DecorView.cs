@@ -14,6 +14,8 @@ namespace Pecio.World
     {
         [Tooltip("Pecio/Decor: el material de todo el decorado (se copia para cada tipo que cambia algo).")]
         [SerializeField] Material material;
+        [Tooltip("El Coloso Dormido de piezas; se quita cuando está la mano de Meshy (DressingView, ManoColoso).")]
+        [SerializeField] bool colossus = true;
 
         static readonly int InstColorId = Shader.PropertyToID("_InstColor"), EmissionId = Shader.PropertyToID("_EmissionColor"),
             SwayId = Shader.PropertyToID("_Sway"), CullId = Shader.PropertyToID("_Cull");
@@ -43,7 +45,7 @@ namespace Pecio.World
             var d = WorldDecor.Build();
             Fixed("Puerto Albor", d.Port, material);
             Fixed("Isla de las Columnas", d.Ruins, material);
-            Fixed("El Coloso Dormido", d.Statue, material);
+            if (colossus) Fixed("El Coloso Dormido", d.Statue, material);
             Fixed("La Garza de Plata", d.Wreck, material);
             // monedas: MeshStandardMaterial dorado con brillo #5a3c00 · 0,3
             var coins = new Material(material) { name = "Monedas" };

@@ -23,15 +23,26 @@ namespace Pecio.Tests
             foreach (var d in WorldDressing.Build())
             {
                 double h = Seabed.HeightAt(d.X, d.Z);
+                if (d.Model == WorldDressing.Hand) continue;
                 Assert.That(WorldDressing.Free(d.X, d.Z), Is.True, $"{d.Model} en un sitio del prototipo");
-                if (WorldDressing.Trees.Contains(d.Model)) { Assert.That(h, Is.GreaterThan(-2.5), "los árboles, en tierra o en lo somero"); Assert.That(d.Y + d.Size, Is.GreaterThan(2.5), "con la copa por encima del agua"); }
+                if (WorldDressing.Trees.Contains(d.Model)) { Assert.That(h, Is.GreaterThan(-14), "los árboles, hasta 14 m de fondo"); Assert.That(d.Y + d.Size, Is.GreaterThan(2.2), "con la copa fuera del agua"); Assert.That(WorldDressing.Open(d.X, d.Z), Is.True, "lejos del puerto"); }
                 else if (d.Model == WorldDressing.FloatingRock) Assert.That(d.Y, Is.GreaterThan(1.5), "los islotes flotan");
                 else Assert.That(h, Is.LessThan(-0.8), $"{d.Model}, bajo el agua");
                 if (d.Model == WorldDressing.Kelp) Assert.That(d.Y + d.Size, Is.LessThan(0), "el kelp no asoma");
             }
             var models = WorldDressing.Build().Select(d => d.Model).Distinct().ToList();
-            foreach (var m in WorldDressing.Trees.Concat(WorldDressing.Corals).Concat(WorldDressing.Ruins).Append(WorldDressing.Kelp).Append(WorldDressing.FloatingRock))
+            foreach (var m in WorldDressing.Trees.Concat(WorldDressing.Corals).Concat(WorldDressing.Ruins).Append(WorldDressing.Kelp).Append(WorldDressing.FloatingRock).Append(WorldDressing.Hand))
                 Assert.That(models, Does.Contain(m), $"falta {m}");
+        }
+
+        [Test]
+        public void LaManoDelColosoSujetaElRubi()
+        {
+            var hand = WorldDressing.Build().Single(d => d.Model == WorldDressing.Hand);
+            double d = System.Math.Sqrt(System.Math.Pow(hand.X - Geography.StatueHand.X, 2) + System.Math.Pow(hand.Z - Geography.StatueHand.Z, 2));
+            Assert.That(d, Is.LessThan(WorldDressing.HandLength * 0.3), "el rubí cae dentro de la mano");
+            Assert.That(hand.Y, Is.EqualTo(Geography.StatueHandY), "la palma, a la altura del rubí");
+            Assert.That(hand.Y - hand.Lift * WorldDressing.HandLength, Is.LessThan(Seabed.HeightAt(hand.X, hand.Z) + 4), "apoyada en el fondo, no flotando");
         }
 
         [Test]

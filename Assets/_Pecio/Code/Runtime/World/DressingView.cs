@@ -1,5 +1,6 @@
 // Pecio — el decorado nuevo en pantalla (WorldDressing y AmbientLife): los modelos de Meshy de Art/Models/Props,
-// Sites y Creatures (árboles, islotes que flotan, ruinas, corales, kelp, tortugas y koi de paso). Cada pieza se crea
+// Trees, Sites y Creatures (árboles que salen del mar, islotes que flotan, ruinas grandes, la mano del Coloso, corales,
+// kelp, tortugas y koi de paso). Cada pieza se crea
 // la primera vez que entra en la vitrina y luego solo se enciende o se apaga; los materiales Pecio/Model ya se recortan
 // a la vitrina. El modelo se mide una vez y se monta con su base en el suelo y el tamaño que pide la pieza. Lo que
 // falta (un modelo que aún no está) simplemente no se pone.
@@ -23,6 +24,7 @@ namespace Pecio.World
         GameObject[] made;
         Transform[] swimmers;
         Transform root;
+        bool started;
 
         void Awake()
         {
@@ -57,7 +59,7 @@ namespace Pecio.World
         }
 
         /// <summary>Pone el modelo bajo «holder» a la medida: el alto o el lado más largo, con la base (o el centro) en el origen.</summary>
-        static void Place(Fit f, Transform holder, double size, bool byHeight, float yaw, bool centered = false)
+        static void Place(Fit f, Transform holder, double size, bool byHeight, float yaw, bool centered = false, double lift = 0)
         {
             var b = f.B;
             float k = (float)size / Mathf.Max(1e-3f, byHeight ? b.size.y : Mathf.Max(b.size.x, b.size.y, b.size.z));
@@ -67,9 +69,14 @@ namespace Pecio.World
             m.transform.localRotation = spin * f.Prefab.transform.localRotation;
             m.transform.localScale = f.Prefab.transform.localScale * k;
             var c = b.center;
-            m.transform.localPosition = spin * new Vector3(-c.x, centered ? -c.y : -b.min.y, -c.z) * k;
+            m.transform.localPosition = spin * new Vector3(-c.x, centered ? -c.y : -(b.min.y + (float)lift * b.size.y), -c.z) * k;
             foreach (var col in m.GetComponentsInChildren<Collider>()) Destroy(col);
-            foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            foreach (var r in m.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                // las flores del cerezo son casi blancas y la luz del diorama las quema: un rosa que aguante
+                if (f.Prefab.name == "CerezoReal") { var mpb = new MaterialPropertyBlock(); mpb.SetColor("_BaseColor", new Color(0.86f, 0.6f, 0.68f)); r.SetPropertyBlock(mpb); }
+            }
         }
 
         /// <summary>Enciende lo que cae en la vitrina alrededor de (cx, cz) y mueve a los nadadores (t: segundos de juego).</summary>
@@ -77,16 +84,20 @@ namespace Pecio.World
         {
             if (pieces == null) return;
             double reach = Geography.Half + (clip ? 3 : 30);
+            // crear cuesta: al principio todo lo que se ve, y luego unas pocas piezas por fotograma, sin tirones al navegar
+            int budget = started ? 6 : int.MaxValue;
+            started = true;
             for (int i = 0; i < pieces.Count; i++)
             {
                 var d = pieces[i];
                 bool on = System.Math.Abs(d.X - cx) < reach + d.Size && System.Math.Abs(d.Z - cz) < reach + d.Size;
-                if (on && made[i] == null && fits.TryGetValue(d.Model, out var f))
+                if (on && made[i] == null && budget > 0 && fits.TryGetValue(d.Model, out var f))
                 {
+                    budget--;
                     var holder = new GameObject(d.Model);
                     holder.transform.SetParent(root, false);
                     holder.transform.localPosition = ProtoSpace.ToUnity(d.X, d.Y, d.Z);
-                    Place(f, holder.transform, d.Size, d.ByHeight, (float)(d.Yaw * Mathf.Rad2Deg));
+                    Place(f, holder.transform, d.Size, d.ByHeight, (float)(d.Yaw * Mathf.Rad2Deg), lift: d.Lift);
                     made[i] = holder;
                 }
                 if (made[i] != null && made[i].activeSelf != on) made[i].SetActive(on);

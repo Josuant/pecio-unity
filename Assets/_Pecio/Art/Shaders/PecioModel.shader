@@ -45,6 +45,8 @@ Shader "Pecio/Model"
         CBUFFER_END
 
         void ModelClip(float3 positionWS) { if (_Clip > 0.5) PecioClip(positionWS); }
+        // la mirilla (PecioPeek) solo en lo que es decorado (lo recortado), nunca en la barca ni el buzo, ni en la sombra
+        void ModelPeek(float3 positionWS, float2 pixel) { if (_Clip > 0.5) PecioPeek(positionWS, pixel); }
         ENDHLSL
 
         Pass
@@ -94,6 +96,7 @@ Shader "Pecio/Model"
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 ModelClip(i.positionWS);
+                ModelPeek(i.positionWS, i.positionCS.xy);
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 float3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
                 if (_VertexColors > 0.5) albedo *= i.color.rgb;
@@ -195,7 +198,7 @@ Shader "Pecio/Model"
                 return o;
             }
 
-            half frag(Varyings i) : SV_Target { ModelClip(i.positionWS); return i.positionCS.z; }
+            half frag(Varyings i) : SV_Target { ModelClip(i.positionWS); ModelPeek(i.positionWS, i.positionCS.xy); return i.positionCS.z; }
             ENDHLSL
         }
 
@@ -228,6 +231,7 @@ Shader "Pecio/Model"
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 ModelClip(i.positionWS);
+                ModelPeek(i.positionWS, i.positionCS.xy);
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
             #if defined(_GBUFFER_NORMALS_OCT)
                 float2 oct = saturate(PackNormalOctQuadEncode(n) * 0.5 + 0.5);

@@ -27,6 +27,8 @@ namespace Pecio.Core
     public sealed class DiveGame : MonoBehaviour
     {
         [Header("Escena")]
+        static readonly int FocusId = Shader.PropertyToID("_PecioFocus");
+
         [SerializeField] BoatView boatView;
         [SerializeField] DiverView diverView;
         [SerializeField] DioramaCamera cameraView;
@@ -286,8 +288,11 @@ namespace Pecio.Core
             buoyView?.Tick(Time, Expedition.MapRevealed, Cam.CenX, Cam.CenZ);
             if (lighthouse != null) lighthouse.Tick(Time, light.Night, Cam.CenX, Cam.CenZ);
             if (decor != null) decor.Tick(Cam.CenX, Cam.CenZ, clipToVitrina);
+            // lo que se juega: las nubes se apartan y el decorado alto abre una mirilla (PecioPeek) para no taparlo
+            Vector3 focus = Diver.InWater ? diverView.transform.position : boatView.transform.position;
+            Shader.SetGlobalVector(FocusId, new Vector4(focus.x, focus.y, focus.z, 1));
             dressing?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina);
-            clouds?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina, Diver.InWater ? diverView.transform.position : boatView.transform.position, cameraView.Camera);
+            clouds?.Tick(Time, Cam.CenX, Cam.CenZ, clipToVitrina, focus, cameraView.Camera);
             hud?.SetDanger(Paused ? 0 : Expedition.ScreenDanger(Diver));
             hud?.Show(this);
         }

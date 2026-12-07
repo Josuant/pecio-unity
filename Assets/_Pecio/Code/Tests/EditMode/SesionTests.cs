@@ -239,6 +239,19 @@ namespace Pecio.Tests
         }
 
         [Test]
+        public void ConCancionGrabadaElSecuenciadorCalla()
+        {
+            var s = new Synth(48000, 5) { ExternalMusic = true };
+            var buf = new float[4800];
+            s.SetMood(new Mood());
+            s.Render(buf, 1);
+            Assert.That(s.VoiceCount, Is.EqualTo(0), "ni acordes ni notas: la melodía es la canción");
+            s.SetMood(new Mood { Under = true, Depth = 20 });
+            s.Render(buf, 1);
+            Assert.That(s.DronePlaying, Is.True, "el bordón de lo hondo sigue");
+        }
+
+        [Test]
         public void MusicaGenerativa()
         {
             var s = new Synth(48000, 5);

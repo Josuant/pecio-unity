@@ -111,7 +111,9 @@ Shader "Pecio/Water"
                 float t = _PecioTime;
                 float ground = SAMPLE_TEXTURE2D(_PecioHeight, sampler_PecioHeight, (p + 120.5) / 241.0).r;
             #if defined(PECIO_LAIR)
-                ground = -9.0; // la guarida tiene su propio fondo, hondo
+                // la guarida tiene su propio fondo, hondo, que hacia las paredes vuelve a ser el de fuera (Lair.Edge)
+                float lairEdge = max(abs(w.x - _PecioClip2.x), abs(w.z - _PecioClip2.y)) / max(_PecioClip2.z, 1e-3);
+                ground = lerp(-9.0, ground, smoothstep(0.6, 1.0, lairEdge));
             #endif
                 float d = max(0.0, w.y - ground);
                 // rizado fino y ondas de la barca, sobre la normal de las olas (derivadas en x y z del prototipo)
@@ -159,7 +161,11 @@ Shader "Pecio/Water"
                 float thick = EyeDepth(SampleSceneDepth(suv)) - surf;
                 float3 nV = TransformWorldToViewDir(N);
                 float2 ruv = suv + nV.xy * 0.035 * saturate(thick / 3.0);
-                if (EyeDepth(SampleSceneDepth(ruv)) < surf) ruv = suv;
+                // lo que se lee desplazado tiene que estar bajo el agua: ni delante de ella ni por encima (la barca, al
+                // fondo de la pantalla, puede estar más lejos que el agua de delante y aun así fuera: salía repetida)
+                float rawR = SampleSceneDepth(ruv);
+                float3 pr = ComputeWorldSpacePosition(ruv, rawR, UNITY_MATRIX_I_VP);
+                if (EyeDepth(rawR) < surf || pr.y > w.y - 0.05) ruv = suv;
                 float3 under = SampleSceneColor(ruv);
                 return half4(lerp(under, c, alpha), 1.0);
             }

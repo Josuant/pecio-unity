@@ -52,10 +52,9 @@ namespace Pecio.World
             root = new GameObject("Guarida del Kraken").transform;
             root.SetParent(transform, false);
             var floorMat = ForLair(earthMaterial);
-            if (floorMat != null) { floorMat.SetFloat("_Underwater", 1); floorMat.SetFloat("_VertexColors", 1); floorMat.SetFloat("_Moss", 0.25f); }
+            if (floorMat != null) { floorMat.SetFloat("_Underwater", 1); floorMat.SetFloat("_VertexColors", 1); }
             var earthMat = ForLair(earthMaterial);
             var waterMat = ForLair(waterMaterial);
-            if (waterMat != null && waterMat.HasProperty("_DeepWater")) waterMat.SetColor("_DeepWater", waterMat.GetColor("_DeepWater") * new Color(0.75f, 0.7f, 0.95f));
             var wallMat = ForLair(waterWallMaterial);
 
             floor = BuildFloor();
@@ -142,7 +141,15 @@ namespace Pecio.World
             var c = Color.Lerp(pit, basalt, Mathf.SmoothStep(0, 1, hi * 1.6f));
             c = Color.Lerp(c, sand, Mathf.SmoothStep(0.55f, 0.75f, n) * hi * 0.8f);
             c = Color.Lerp(c, coral, Mathf.SmoothStep(0.62f, 0.8f, m) * Mathf.SmoothStep(0.3f, 0.8f, hi) * 0.7f);
-            return c.linear * (0.85f + 0.3f * m);
+            c = c.linear * (0.85f + 0.3f * m);
+            // hacia las paredes, los colores del fondo de fuera (TerrainColors, en gamma: a lineal)
+            float e = (float)Lair.Edge(x, z);
+            if (e > 0)
+            {
+                double sl = System.Math.Abs(Lair.Floor(x + 0.5, z) - Lair.Floor(x - 0.5, z)) + System.Math.Abs(Lair.Floor(x, z + 0.5) - Lair.Floor(x, z - 0.5));
+                c = Color.Lerp(c, TerrainColors.At(x, z, h, sl * 0.5).linear, e);
+            }
+            return c;
         }
 
         static Mesh BuildFloor()
@@ -289,7 +296,7 @@ namespace Pecio.World
                             double y = top + (baseY - top) * j / M;
                             int k = i * (M + 1) + j;
                             ep[s][k] = ProtoSpace.ToUnity(x, y, z); en[s][k] = normal;
-                            ec[s][k] = VitrinaView.StrataColor(along, y, top, baseY) * new Color(0.82f, 0.78f, 0.9f); // más oscura, de basalto
+                            ec[s][k] = VitrinaView.StrataColor(along, y, top, baseY); // como las de la vitrina: no se nota la costura
                         }
                     double wy = Waves.Height(x, z, t), bot = System.Math.Min(top, wy);
                     int k2 = i * 2;

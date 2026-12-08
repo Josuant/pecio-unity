@@ -26,6 +26,23 @@ namespace Pecio.World.Logic
         /// </summary>
         public static double Gap(double cx, double cz) => Math.Max(Math.Abs(cx - X), Math.Abs(cz - Z)) - Reach;
 
+        /// <summary>
+        /// La vitrina principal (centro cx, cz), alineada con la guarida al acercarse: por el eje en que menos se
+        /// separan se desliza hasta quedar en línea, para que juntas formen un rectángulo sin escalones. Solo si les
+        /// falta poco (como mucho AlignMax m, así la barca sigue dentro) y apagándose cerca de la diagonal, sin saltos.
+        /// </summary>
+        public static (double X, double Z) Align(double cx, double cz)
+        {
+            double dx = cx - X, dz = cz - Z, ax = Math.Abs(dx), az = Math.Abs(dz);
+            double near = 1 - Smooth(ShowGap * 0.4, ShowGap, Gap(cx, cz)); // ya alineadas antes de tocarse
+            double wx = (1 - Smooth(AlignMax - 5, AlignMax, ax)) * Smooth(0, 5, az - ax) * near;
+            double wz = (1 - Smooth(AlignMax - 5, AlignMax, az)) * Smooth(0, 5, ax - az) * near;
+            return (cx - dx * wx, cz - dz * wz);
+        }
+
+        /// <summary>Lo más que se desliza la vitrina principal para alinearse con la guarida.</summary>
+        public const double AlignMax = 13;
+
         /// <summary>¿Está (x, z) dentro de la guarida, a «margin» de sus paredes?</summary>
         public static bool Inside(double x, double z, double margin = 0) => Math.Abs(x - X) < Half - margin && Math.Abs(z - Z) < Half - margin;
 
@@ -46,6 +63,21 @@ namespace Pecio.World.Logic
         /// el centro, de donde sale el kraken, rodeada de lomas de roca que suben hacia las paredes.
         /// </summary>
         public static double Floor(double x, double z)
+        {
+            double own = OwnFloor(x, z), e = Edge(x, z);
+            return own + (Seabed.HeightAt(x, z) - own) * e;
+        }
+
+        /// <summary>
+        /// Cuánto se parece a su alrededor (0 en el centro, 1 en las paredes): hacia el borde, el fondo, sus colores y
+        /// el agua pasan a ser los del mar de siempre, para que al fundirse con la vitrina no se note la costura.
+        /// </summary>
+        public static double Edge(double x, double z) => Smooth(EdgeFrom, 1, Math.Max(Math.Abs(x - X), Math.Abs(z - Z)) / Half);
+
+        /// <summary>Desde qué fracción de la media anchura empieza a parecerse al mar de fuera (lo usa también el agua).</summary>
+        public const double EdgeFrom = 0.6;
+
+        static double OwnFloor(double x, double z)
         {
             double u = (x - X) / Half, v = (z - Z) / Half;
             double r = Math.Sqrt(u * u + v * v), a = Math.Atan2(v, u);

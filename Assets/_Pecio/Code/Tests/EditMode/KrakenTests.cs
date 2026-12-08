@@ -53,6 +53,31 @@ namespace Pecio.Tests
         }
 
         [Test]
+        public void SinCosturaEntreLasDosVitrinas()
+        {
+            // en las paredes, el fondo de la guarida es el del mar de fuera; en el centro, su sima
+            for (double t = -Lair.Half; t <= Lair.Half; t += 2)
+            {
+                Assert.That(Lair.Floor(Lair.X + Lair.Half, Lair.Z + t), Is.EqualTo(Seabed.HeightAt(Lair.X + Lair.Half, Lair.Z + t)).Within(1e-9));
+                Assert.That(Lair.Floor(Lair.X + t, Lair.Z - Lair.Half), Is.EqualTo(Seabed.HeightAt(Lair.X + t, Lair.Z - Lair.Half)).Within(1e-9));
+            }
+            Assert.That(Lair.Edge(Lair.X, Lair.Z), Is.EqualTo(0));
+            // al acercarse casi en línea, la vitrina se alinea con la guarida (sin escalón) y la barca sigue dentro
+            var a = Lair.Align(Lair.X + 40, Lair.Z + 6);
+            Assert.That(a.Z, Is.EqualTo(Lair.Z).Within(1e-9));
+            Assert.That(a.X, Is.EqualTo(Lair.X + 40));
+            // lejos, o en la diagonal, no se mueve
+            Assert.That(Lair.Align(Lair.X + 90, Lair.Z + 6), Is.EqualTo((Lair.X + 90, Lair.Z + 6)));
+            Assert.That(Lair.Align(Lair.X + 30, Lair.Z + 30), Is.EqualTo((Lair.X + 30, Lair.Z + 30)));
+            // y nunca más de lo que la deja con la barca dentro
+            for (double z = -30; z <= 30; z += 0.5)
+            {
+                var b = Lair.Align(Lair.X + 35, Lair.Z + z);
+                Assert.That(System.Math.Abs(b.Z - (Lair.Z + z)), Is.LessThanOrEqualTo(Lair.AlignMax + 1e-9));
+            }
+        }
+
+        [Test]
         public void DuranteLaPeleaNoSeSaleDeLaGuarida()
         {
             double x = Lair.X + 3, z = Lair.Z;

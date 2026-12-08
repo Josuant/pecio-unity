@@ -113,6 +113,7 @@ namespace Pecio.Core
 
         // la guarida del kraken: por qué lado se junta con la vitrina, si se ve, si están fundidas y el centro de la
         // vitrina principal (el de la cámara, apartado para no meterse en la guarida)
+        bool uiHidden;
         bool lairShown, lairFused, lairSeen, firePressed;
         double vitX, vitZ;
 
@@ -230,6 +231,7 @@ namespace Pecio.Core
             {
                 // el mundo sigue (se puede navegar), pero sin HUD ni acciones; arrastrar gira la cámara libremente
                 if (Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton1)) TogglePhoto();
+                else if (Input.GetKeyDown(KeyCode.U)) ToggleUi();
                 else
                 {
                     if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)) { orbiting = true; orbitStart = Input.mousePosition; orbitAz = Cam.AzT; orbitEl = Cam.ElT; }
@@ -374,6 +376,7 @@ namespace Pecio.Core
         {
             vitX = Cam.CenX; vitZ = Cam.CenZ;
             if (!clipToVitrina) { lairShown = lairFused = false; return; }
+            (vitX, vitZ) = Lair.Align(vitX, vitZ);
             double gap = Lair.Gap(vitX, vitZ);
             lairShown = lairShown ? gap < Lair.HideGap : gap < Lair.ShowGap;
             lairFused = lairShown && gap <= 0 && lair != null && lair.Appear > 0.95f;
@@ -495,8 +498,17 @@ namespace Pecio.Core
             Cam.TogglePhoto();
             down = false; orbiting = false;
             hud?.SetPhoto(Cam.Photo);
-            chartView?.SetMiniVisible(!Cam.Photo);
+            chartView?.SetMiniVisible(!Cam.Photo && !uiHidden);
             Expedition.Tel.Log(Cam.Photo ? "photo_on" : "photo_off");
+        }
+
+        /// <summary>U: esconde o enseña toda la interfaz (el HUD y la carta pequeña); el juego sigue igual.</summary>
+        void ToggleUi()
+        {
+            uiHidden = !uiHidden;
+            hud?.SetHidden(uiHidden);
+            chartView?.SetMiniVisible(!uiHidden && !Cam.Photo);
+            Sound(Sfx.Click);
         }
 
         void ShowWin()
@@ -537,6 +549,7 @@ namespace Pecio.Core
                 hud?.Toast(msg);
             }
             if (Input.GetKeyDown(KeyCode.P)) { TogglePhoto(); return; }
+            if (Input.GetKeyDown(KeyCode.U)) { ToggleUi(); return; }
             if ((Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.JoystickButton7)) && chartView != null) { down = false; orbiting = false; chartView.OpenFull(); Expedition.Tel.Log("map"); Sound(Sfx.Click); return; }
             if ((Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.H)) && logbookView != null) { down = false; orbiting = false; logbookView.Open(Logbook.Build(Expedition, notes)); Sound(Sfx.Click); return; }
             if ((Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.JoystickButton6))

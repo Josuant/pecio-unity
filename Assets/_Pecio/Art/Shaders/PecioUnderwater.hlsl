@@ -58,6 +58,15 @@ void PecioLairCut(float3 positionWS)
         clip(max(abs(positionWS.x - _PecioClip2.x), abs(positionWS.z - _PecioClip2.y)) - _PecioClip2.z - 0.05);
 }
 
+/// Las paredes de la vitrina principal (cortes de tierra y de agua) solo se abren donde quedan de verdad dentro de la
+/// guarida: si coinciden en el mismo plano con una pared de la guarida, se queda la de la vitrina (la de la guarida
+/// se abre, PecioMainCut), y así nunca se abren las dos y queda un hueco.
+void PecioLairCutWall(float3 positionWS)
+{
+    if (_PecioClip2.w > 0.5)
+        clip(max(abs(positionWS.x - _PecioClip2.x), abs(positionWS.z - _PecioClip2.y)) - _PecioClip2.z + 0.05);
+}
+
 /// Lo de la guarida (materiales con PECIO_LAIR) solo dentro de su bloque, y nada si no se ve.
 void PecioLairClip(float3 positionWS)
 {

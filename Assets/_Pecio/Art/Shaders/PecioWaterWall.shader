@@ -54,7 +54,7 @@ Shader "Pecio/WaterWall"
                 PecioLairClip(i.w);
                 PecioMainCut(i.w);
             #else
-                PecioLairCut(i.w);
+                PecioLairCutWall(i.w);
             #endif
                 float vU = i.du.x, vD = i.du.y;
                 float t = saturate(-i.y / 12.5);

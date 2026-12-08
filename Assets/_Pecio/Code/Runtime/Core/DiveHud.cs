@@ -191,7 +191,7 @@ namespace Pecio.Core
         {
             sonarHelp = withSonar;
             help.text = "WASD / flechas: navegar · Shift: ráfaga · Espacio: bucear / subir · E: coger, excavar, atracar · Tab o I: maletín · M: carta" + (withSonar ? " · Q: sonar" : "") + "\n" +
-                        "Clic: ir allí (doble: con ráfaga) · J: bitácora · Z / X: girar la cámara · C: vista cenital · Rueda: zoom · Botón derecho: orbitar";
+                        "Clic: ir allí (doble: con ráfaga) · J: bitácora · Z / X: girar la cámara · C: vista cenital · Rueda: zoom · Botón derecho: orbitar · U: ocultar la interfaz";
         }
 
         // ---------------------------------------------------------------- recibo final (index.html: #win)
@@ -315,6 +315,12 @@ namespace Pecio.Core
             foreach (var child in root.Children())
                 if (child != vignette && child != photoHint) child.visible = !on;
             photoHint.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>U: esconde toda la interfaz (también el aviso del modo foto) para ver solo el diorama.</summary>
+        public void SetHidden(bool on)
+        {
+            if (root != null) root.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         /// <summary>Transparente en el centro y opaca en los bordes.</summary>

@@ -18,7 +18,9 @@
                 </ui:VisualElement>
                 <ui:ScrollView name="infoPanel" class="info-panel" mode="Vertical" horizontal-scroller-visibility="Hidden">
                     <ui:VisualElement name="infoItem">
-                        <ui:VisualElement name="infoIcon" class="info-icon" />
+                        <ui:VisualElement name="infoMedal" class="info-medal">
+                            <ui:VisualElement name="infoIcon" class="info-icon" />
+                        </ui:VisualElement>
                         <ui:Label name="infoName" class="info-name" />
                         <ui:VisualElement name="infoMeta" class="info-meta" />
                         <ui:Label name="infoDesc" class="info-text" />
@@ -48,10 +50,31 @@
                     </ui:VisualElement>
                 </ui:ScrollView>
                 <ui:VisualElement name="shopPanel" class="shop-panel">
-                    <ui:Label text="Encargos de hoy" class="shop-title" />
-                    <ui:Label name="demandLabel" class="shop-demand" />
-                    <ui:VisualElement name="ordersList" />
-                    <ui:Button name="junkButton" text="Vender toda la chatarra" class="btn btn--small btn--ghost" />
+                    <ui:VisualElement name="shopTabs" class="shop-tabs">
+                        <ui:Button name="tabUpgrades" text="Mejoras" class="shop-tab" />
+                        <ui:Button name="tabOrders" text="Encargos" class="shop-tab" />
+                        <ui:Button name="tabDebt" text="Deuda" class="shop-tab" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="upgradesBody" class="shop-body" />
+                    <ui:VisualElement name="ordersBody" class="shop-body">
+                        <ui:Label text="Encargos de hoy" class="shop-title" />
+                        <ui:Label name="demandLabel" class="shop-demand" />
+                        <ui:VisualElement name="ordersList" />
+                        <ui:Button name="junkButton" text="Vender toda la chatarra" class="btn btn--small btn--ghost" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="debtBody" class="shop-body">
+                        <ui:Label text="El astillero Medusa te reclama lo que costó reflotar tu barca." class="info-text" />
+                        <ui:VisualElement class="debt-bar">
+                            <ui:VisualElement name="debtFill" class="debt-bar__fill" />
+                        </ui:VisualElement>
+                        <ui:Label name="debtLine" class="debt-line" />
+                        <ui:VisualElement name="debtActions" class="debt-actions">
+                            <ui:Button name="pay250" class="btn btn--small" />
+                            <ui:Button name="pay1000" class="btn btn--small" />
+                            <ui:Button name="payAll" text="Pagar todo lo posible" class="btn btn--small btn--gold" />
+                        </ui:VisualElement>
+                        <ui:Label name="debtDone" text="Deuda saldada. El mar es tuyo." class="shop-title" />
+                    </ui:VisualElement>
                     <ui:Label name="goldLabel" class="shop-gold" />
                 </ui:VisualElement>
             </ui:VisualElement>

@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.Core.Logic",
+  "rootNamespace": "Pecio.Core.Logic",
+  "references": ["Pecio.Data", "Pecio.Inventory", "Pecio.Market", "Pecio.UI.Logic", "Pecio.World.Logic", "Pecio.Boat.Logic", "Pecio.Diver.Logic", "Pecio.Treasure.Logic"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

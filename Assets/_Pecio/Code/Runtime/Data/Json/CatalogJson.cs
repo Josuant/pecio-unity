@@ -108,6 +108,79 @@ namespace Pecio.Data.Json
         public static string[] LoadLoreNotes(string textsJson) =>
             JObject.Parse(textsJson)["loreNotes"].Select(x => (string)x).ToArray();
 
+        /// <summary>Tesoros colocados: primero los de la lista a mano y luego las repisas del Pozo Azul, en el orden del prototipo.</summary>
+        public static List<TreasurePlacement> LoadPlacements(string placementsJson)
+        {
+            var p = JObject.Parse(placementsJson);
+            var list = new List<TreasurePlacement>();
+            foreach (var e in p["handPlaced"])
+            {
+                var note = (string)e["note"];
+                list.Add(new TreasurePlacement
+                {
+                    Id = (string)e["id"], X = (double)e["x"], Z = (double)e["z"], Buried = (bool?)e["buried"] ?? false,
+                    NoteIndex = string.IsNullOrEmpty(note) ? -1 : int.Parse(note, System.Globalization.CultureInfo.InvariantCulture),
+                });
+            }
+            foreach (var e in p["blueHole"])
+                list.Add(new TreasurePlacement
+                {
+                    Id = (string)e["id"], Buried = (bool?)e["buried"] ?? false,
+                    InBlueHole = true, HoleAngle = (double)e["angle"], HoleLedge = (int)e["ledge"],
+                });
+            return list;
+        }
+
+        public static SeabedLootConfig LoadSeabedLoot(string lootJson)
+        {
+            var s = JObject.Parse(lootJson)["seabedCommon"];
+            var cfg = new SeabedLootConfig
+            {
+                BuriedChance = (double)s["buriedChance"],
+                MinHeight = (double)s["depthRange"][0],
+                MaxHeight = (double)s["depthRange"][1],
+                RespawnSeconds = (double)s["respawnSeconds"],
+                MaxAlive = (int)s["maxAlive"],
+            };
+            foreach (var w in s["weights"]) cfg.Weights.Add(((string)w["id"], (double)w["weight"]));
+            return cfg;
+        }
+
+        /// <summary>Las botellas a la deriva (loot.json: driftBottles) con sus frases (texts.json: bottleNotes).</summary>
+        public static DriftBottleConfig LoadDriftBottles(string lootJson, string textsJson)
+        {
+            var b = JObject.Parse(lootJson)["driftBottles"];
+            return new DriftBottleConfig
+            {
+                Alive = (int)b["alive"],
+                SpawnMin = (double)b["spawnDistance"][0], SpawnMax = (double)b["spawnDistance"][1],
+                DriftSpeed = (double)b["driftSpeed"],
+                PickupRadius = (double)b["pickupRadius"],
+                MapChance = (double)b["mapChance"],
+                MapTreasures = b["mapTreasures"].Select(x => (string)x).ToArray(),
+                MapMin = (double)b["mapDistance"][0], MapMax = (double)b["mapDistance"][1],
+                BuriedChance = (double)b["buriedChance"],
+                GoldMin = (int)b["goldRange"][0], GoldMax = (int)b["goldRange"][1],
+                Notes = JObject.Parse(textsJson)["bottleNotes"].Select(x => (string)x).ToArray(),
+            };
+        }
+
+        /// <summary>Las mejoras de la Lonja (upgrades.json), en el orden en que se muestran.</summary>
+        public static List<UpgradeDef> LoadUpgrades(string upgradesJson)
+        {
+            var list = new List<UpgradeDef>();
+            foreach (var u in JObject.Parse(upgradesJson)["upgrades"])
+                list.Add(new UpgradeDef
+                {
+                    Id = (string)u["id"],
+                    Name = (string)u["name"],
+                    Description = (string)u["description"],
+                    Levels = u["levels"].Select(l => l is JArray a ? a.Select(v => (double)v).ToArray() : new[] { (double)l }).ToArray(),
+                    Costs = u["costs"].Select(c => (int)c).ToArray(),
+                });
+            return list;
+        }
+
         /// <summary>Carga todo desde la carpeta Data/Json.</summary>
         public static (ItemCatalog catalog, MarketConfig market) LoadFolder(string dir)
         {

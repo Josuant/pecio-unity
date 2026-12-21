@@ -154,6 +154,9 @@ namespace Pecio.Editor
             Run(25); Shot("5_oasis");
             Move(game.Desert, 25, 1); Run(2); Shot("6_desierto_aparte");
             game.Begin(); Run(5); Move(game.Sea, 0, 34); Join(0, 16); Run(4); Shot("7_por_el_fondo");
+            Run(4); Move(game.Sea, 25, 27); Run(4); Move(game.Jungle, -16, 0); Run(12); Shot("8_la_selva_entra");
+            Run(40); Move(game.Desert, 16, 0); Run(28); Shot("9_lianas_y_oasis");
+            game.Begin(); Move(game.Jungle, 0, 16); Run(100); Shot("10_la_selva_arde");
             cam.targetTexture = null;
             RenderTexture.active = null;
             EditorSceneManager.OpenScene(ScenePath); // la partida de las capturas no se queda en la escena

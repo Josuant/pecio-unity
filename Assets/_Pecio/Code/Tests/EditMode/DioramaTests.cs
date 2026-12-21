@@ -50,6 +50,31 @@ namespace Pecio.Tests
             Assert.IsNull(city.Link[(int)Side.West], "hasta soltarla no se unen");
         }
 
+        [Test]
+        public void MesaDelJuego_ElMarEncajaPorLosLadosLibresDeLaCiudad()
+        {
+            foreach (var (x, z) in new[] { (0.0, 16.0), (-16.0, 0.0), (0.0, -16.0) })
+                foreach (var (offX, offZ) in new[] { (0.0, 0.0), (-1.2, 1.2), (1.4, 0.6) }) // soltándola más o menos cerca
+                {
+                    var p = Worlds.Start;
+                    var t = new DioramaTable();
+                    var sea = Worlds.Sea(p[0, 0], p[0, 1]); var city = Worlds.City(p[1, 0], p[1, 1], Worlds.Houses());
+                    t.Boxes.Add(sea); t.Boxes.Add(city); t.Boxes.Add(Worlds.Desert(p[2, 0], p[2, 1])); t.Boxes.Add(Worlds.Jungle(p[3, 0], p[3, 1]));
+                    Join(t, sea, x + offX, z + offZ);
+                    Assert.AreEqual(x, sea.TargetX, 1e-9); Assert.AreEqual(z, sea.TargetZ, 1e-9);
+                    Assert.Contains(city, sea.Link);
+                }
+        }
+
+        [Test]
+        public void Arrimar_EntreDosCajasEncajaConLaMasCercana()
+        {
+            var t = Table(out var sea, out _, out _);
+            t.Boxes.Add(Worlds.Jungle(-17.5, 20)); // a tiro del hueco de detrás de la ciudad
+            Join(t, sea, 0.3, 16.4);
+            Assert.AreEqual(0, sea.TargetX, 1e-9); Assert.AreEqual(16, sea.TargetZ, 1e-9);
+        }
+
         [TestCase(-16, 0, Side.West)]
         [TestCase(16, 0, Side.East)]
         [TestCase(0, 16, Side.North)]
@@ -256,6 +281,104 @@ namespace Pecio.Tests
             city.Cave.Volume = 20;
             Run(t, null, 5);
             Assert.AreEqual(20, city.Cave.Volume, 1e-9);
+        }
+
+        /// <summary>La mesa con la selva unida a la ciudad por el oeste.</summary>
+        static DioramaTable Green(out Diorama city, out Diorama jungle, out CityFire fire, out Flora flora, bool join = true)
+        {
+            var t = Table(out var sea, out city, out fire);
+            t.Boxes.Remove(sea);
+            t.Boxes.Add(jungle = Worlds.Jungle(-22, 0));
+            flora = new Flora(t.Boxes, fire);
+            if (join) Join(t, jungle, -16, 0);
+            return t;
+        }
+
+        static double Mean(double[] a) { double s = 0; foreach (double v in a) s += v; return s / a.Length; }
+
+        [Test]
+        public void Selva_SolaNoCambiaNiSeDerrama()
+        {
+            var t = Green(out var city, out var jungle, out var f, out var flora, false);
+            double v = jungle.Volume, cover = Flora.Cover(jungle);
+            Run(t, null, 20, () => flora.Step(Dt));
+            Assert.AreEqual(v, jungle.Volume, 1e-6); Assert.AreEqual(cover, Flora.Cover(jungle), 1e-6);
+            Assert.AreEqual(0, Mean(city.Plant), "sin unirla no llega a la ciudad");
+            Join(t, jungle, -16, 0);
+            Run(t, null, 10, () => flora.Step(Dt));
+            Assert.AreEqual(0, city.Volume, 0.05, "el cenote no se derrama");
+        }
+
+        [Test]
+        public void Selva_LasLianasCuranLasCasasYSiMojadasCrecenAntes()
+        {
+            double Reach(bool wet, out Building cured, out double drain)
+            {
+                var t = Green(out var city, out _, out var f, out var flora);
+                foreach (var b in f.Buildings) b.Burn = 0.5;
+                if (wet) for (int c = 0; c < city.Damp.Length; c++) city.Damp[c] = 1;
+                Run(t, f, 45, () => flora.Step(Dt));
+                double at45 = Mean(city.Plant);
+                Run(t, f, 90, () => flora.Step(Dt));
+                cured = f.Buildings[0]; drain = city.Plant[Diorama.At(Diorama.Index(-7.4), Diorama.Index(-3.9))];
+                return at45;
+            }
+            double dry = Reach(false, out var house, out double clog), damp = Reach(true, out _, out _);
+            TestContext.WriteLine($"verdor de la ciudad a los 45 s: seca {dry:P0}, mojada {damp:P0}; casa 0 quemada {house.Burn:P0}, lianas {house.Vines:P0}, boca {clog:P0}");
+            Assert.Greater(damp, dry * 1.5);
+            Assert.Less(house.Burn, 0.25);
+            Assert.Greater(clog, 0.8, "las raíces atascan la alcantarilla");
+        }
+
+        [Test]
+        public void Selva_ArdeSiLaCiudadArdeYElAguaLaApaga()
+        {
+            var t = Green(out _, out var jungle, out var f, out var flora);
+            f.Ignite(0, 1);
+            int peak = 0;
+            Run(t, f, 130, () => { flora.Step(Dt); peak = Math.Max(peak, Flora.Burning(jungle)); });
+            double cover = Flora.Cover(jungle);
+            TestContext.WriteLine($"celdas de selva ardiendo: hasta {peak}; queda {cover:P0} a los 130 s, en pie {f.Standing}");
+            Assert.Greater(peak, 20); Assert.Less(cover, 0.9);
+            for (int c = 0; c < jungle.Water.Length; c++) if (!jungle.Solid[c]) jungle.Water[c] += 0.15;
+            for (double s = 0; s < 3; s += Dt) flora.Step(Dt);
+            Assert.AreEqual(0, Flora.Burning(jungle));
+        }
+
+        [Test]
+        public void Selva_ElMarLaAhoga()
+        {
+            var t = new DioramaTable();
+            var sea = Worlds.Sea(-22, 0); var jungle = Worlds.Jungle(0, 0);
+            t.Boxes.Add(sea); t.Boxes.Add(jungle);
+            var flora = new Flora(t.Boxes, new CityFire(Worlds.City(60, 0, Worlds.Houses()), Worlds.Houses()));
+            double total = sea.Volume + jungle.Volume + jungle.Cave.Volume;
+            Join(t, sea, -16, 0);
+            Run(t, null, 30, () => flora.Step(Dt));
+            TestContext.WriteLine($"queda {Flora.Cover(jungle):P0} de selva a los 30 s con el mar");
+            Assert.Less(Flora.Cover(jungle), 0.5);
+            Assert.AreEqual(total, sea.Volume + jungle.Volume + jungle.Cave.Volume, total * 1e-6);
+        }
+
+        [Test]
+        public void Selva_ElOasisFloreceConMenosAgua()
+        {
+            double Bloom(bool jungle)
+            {
+                var t = new DioramaTable();
+                var desert = Worlds.Desert(0, 0); var green = Worlds.Jungle(-22, 0);
+                t.Boxes.Add(desert); t.Boxes.Add(green);
+                var flora = new Flora(t.Boxes, new CityFire(Worlds.City(60, 0, Worlds.Houses()), Worlds.Houses()));
+                var oasis = new Oasis(desert);
+                for (int c = 0; c < desert.Soaked.Length; c++) if (desert.Ground[c] < 0.7) desert.Soaked[c] = 0.2 * desert.Capacity[c]; // un sorbo
+                if (jungle) Join(t, green, -16, 0);
+                Run(t, null, 60, () => { flora.Step(Dt); oasis.Step(Dt); });
+                return oasis.Bloom;
+            }
+            double alone = 0, joined = 0;
+            System.Threading.Tasks.Parallel.Invoke(() => alone = Bloom(false), () => joined = Bloom(true));
+            TestContext.WriteLine($"con un sorbo: solo {alone:P0}, con la selva {joined:P0}");
+            Assert.Less(alone, 0.1); Assert.Greater(joined, Oasis.Goal);
         }
 
         [Test]

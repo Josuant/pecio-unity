@@ -20,6 +20,9 @@ namespace Pecio.Dioramas.Logic
         /// <summary>El centro de la plaza (el hueco de la fila de detrás del barrio bajo).</summary>
         public const double PlazaX = -2.6, PlazaZ = -2.1;
 
+        /// <summary>Dónde empieza cada caja en la mesa: mar, ciudad, desierto y selva. Dejan libre el hueco de detrás de la ciudad.</summary>
+        public static readonly double[,] Start = { { -21, -3.5 }, { 0, 0 }, { 21, 3.5 }, { -21, 20 } };
+
         public static Diorama Sea(double x, double z)
         {
             var d = new Diorama("Mar", x, z);
@@ -31,6 +34,7 @@ namespace Pecio.Dioramas.Logic
                     d.Below[Diorama.At(i, j)] = SeaBelow(lx, lz);
                 }
             d.Fill(SeaLevel);
+            for (int c = 0; c < d.Water.Length; c++) if (d.Water[c] <= 0) d.Moist[c] = 0.7; // el islote
             return d;
         }
 
@@ -66,6 +70,7 @@ namespace Pecio.Dioramas.Logic
                 {
                     double lx = Diorama.Center(i), lz = Diorama.Center(j);
                     d.Ground[Diorama.At(i, j)] = Street(lx, lz);
+                    d.Moist[Diorama.At(i, j)] = 0.22; // entre las losas brota, pero despacio
                     foreach (var b in buildings)
                         if (Math.Abs(lx - b.X) < b.W / 2 && Math.Abs(lz - b.Z) < b.D / 2) d.Solid[Diorama.At(i, j)] = true;
                 }
@@ -124,6 +129,43 @@ namespace Pecio.Dioramas.Logic
             double a = Math.Atan2(z - 6.9, x + 6.7), r = Math.Sqrt((x + 6.7) * (x + 6.7) + (z - 6.9) * (z - 6.9)) * (1 + 0.1 * Math.Sin(a * 5) + 0.06 * Math.Sin(a * 9 + 1));
             double Step(double from, double to) { double k = Math.Max(0, Math.Min(1, (to - r) / (to - from))); return k * k * (3 - 2 * k); }
             return 2.6 * Step(2.5, 3.2) + 2.9 * Step(1.5, 2.0) + 0.5 * Step(0, 1.4);
+        }
+
+        /// <summary>El centro del cenote de la selva y el de su pirámide, y lo que mide de lado la pirámide.</summary>
+        public const double CenoteX = -3.4, CenoteZ = -2.6, TempleX = 3.8, TempleZ = 3.9, TempleSize = 6.2;
+
+        public static Diorama Jungle(double x, double z)
+        {
+            var d = new Diorama("Selva", x, z);
+            for (int j = 0; j < Diorama.N; j++)
+                for (int i = 0; i < Diorama.N; i++)
+                {
+                    int c = Diorama.At(i, j);
+                    double lx = Diorama.Center(i), lz = Diorama.Center(j);
+                    d.Ground[c] = Loam(lx, lz);
+                    d.Solid[c] = Math.Abs(lx - TempleX) < TempleSize / 2 && Math.Abs(lz - TempleZ) < TempleSize / 2;
+                    if (d.Solid[c]) continue;
+                    d.Water[c] = Math.Max(0, 0.95 - d.Ground[c]);
+                    if (d.Water[c] > 0) continue;
+                    d.Moist[c] = 1; d.Plant[c] = 1;
+                }
+            // la cueva del cenote, con el agua por debajo de las galerías, y las grietas hasta arriba
+            d.Cave = new Cave(-1.2, new[] { CaveFloor, -1.2, 12 }, new[] { -1.2, 99, 1.5 }) { Volume = 20 };
+            return d;
+        }
+
+        /// <summary>El suelo de la cueva de debajo de la selva.</summary>
+        public const double CaveFloor = -5.5;
+
+        /// <summary>El suelo de la selva: más alto que el barrio bajo, así que su cenote no se derrama, y por debajo del mar.</summary>
+        public static double Loam(double x, double z)
+        {
+            double r = Math.Sqrt((x - CenoteX) * (x - CenoteX) + (z - CenoteZ) * (z - CenoteZ));
+            r *= 1 + 0.08 * Math.Sin(Math.Atan2(z - CenoteZ, x - CenoteX) * 4 + 1);
+            double k = Math.Max(0, Math.Min(1, (r - 1.7) / 0.5));
+            double far = Math.Exp(-((x + 6.8) * (x + 6.8) + (z - 6.8) * (z - 6.8)) / 9);
+            double g = 1.28 + 0.07 * Math.Sin(x * 1.1 + 0.4) + 0.06 * Math.Sin(z * 1.3 - x * 0.5) + 1.7 * far;
+            return 0.1 + (g - 0.1) * k * k * (3 - 2 * k);
         }
 
         /// <summary>El suelo de la ciudad: dos terrazas y la escalera de la avenida.</summary>

@@ -55,6 +55,27 @@ namespace Pecio.Dioramas
             }
         }
 
+        /// <summary>Una bola achatada de caras irregulares: las copas de los árboles. Más clara por arriba.</summary>
+        public void Ball(Vector3 at, float rx, float ry, Color col, System.Random rnd)
+        {
+            const int sides = 9, rings = 5;
+            var p = new Vector3[(rings + 1) * sides];
+            for (int j = 0; j <= rings; j++)
+                for (int i = 0; i < sides; i++)
+                {
+                    float e = Mathf.PI * (j / (float)rings - 0.5f), a = -(i + (j & 1) * 0.5f) * Mathf.PI * 2 / sides;
+                    float r = j == 0 || j == rings ? 0 : Mathf.Cos(e) * (0.86f + 0.28f * (float)rnd.NextDouble());
+                    p[j * sides + i] = at + new Vector3(Mathf.Cos(a) * r * rx, Mathf.Sin(e) * ry, Mathf.Sin(a) * r * rx);
+                }
+            for (int j = 0; j < rings; j++)
+                for (int i = 0; i < sides; i++)
+                {
+                    int n = (i + 1) % sides;
+                    var c = col * (0.72f + 0.1f * j + 0.1f * (float)rnd.NextDouble()); c.a = 1;
+                    Quad(p[j * sides + n], p[(j + 1) * sides + n], p[(j + 1) * sides + i], p[j * sides + i], c);
+                }
+        }
+
         /// <summary>Un tejado a dos aguas con la cumbrera a lo largo de x (o de z), a hiladas de teja de dos tonos.</summary>
         public void Gable(float w, float y, float d, float rise, float over, bool alongX, Color tile, Color wall)
         {

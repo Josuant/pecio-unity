@@ -64,22 +64,36 @@ namespace Pecio.Dioramas.Logic
         void Settle(Diorama b, ref double x, ref double z)
         {
             const double S = Diorama.Size;
+            // entre varias cajas a tiro, encaja con la que menos la obliga a moverse
+            double near = double.MaxValue, sx = x, sz = z;
+            foreach (var o in Boxes)
+            {
+                if (o == b || !Beside(o, x, z, SnapGap, out double nx, out double nz, out bool fits) || !fits) continue;
+                double move = (nx - x) * (nx - x) + (nz - z) * (nz - z);
+                if (move < near) { near = move; sx = nx; sz = nz; }
+            }
+            x = sx; z = sz;
+            // y de las que aún pise, se aparta
             for (int pass = 0; pass < 3; pass++)
                 foreach (var o in Boxes)
-                {
-                    if (o == b) continue;
-                    double dx = x - o.TargetX, dz = z - o.TargetZ, ax = Math.Abs(dx), az = Math.Abs(dz);
-                    if (ax >= S + SnapGap || az >= S + SnapGap) continue;
-                    bool onX = ax >= az; // por qué lado se arriman
-                    double slide = onX ? dz : dx;
-                    bool fits = Math.Abs(slide) <= SnapSlide;
-                    if (!fits && !(ax < S && az < S)) continue;
-                    if (onX) { x = o.TargetX + (dx < 0 ? -S : S); if (fits) z = o.TargetZ; }
-                    else { z = o.TargetZ + (dz < 0 ? -S : S); if (fits) x = o.TargetX; }
-                }
+                    if (o != b && Beside(o, x, z, -1e-6, out double nx, out double nz, out _)) { x = nx; z = nz; }
             // entre dos cajas puede no caber: se queda donde estaba
             foreach (var o in Boxes)
                 if (o != b && Math.Abs(x - o.TargetX) < S - 1e-6 && Math.Abs(z - o.TargetZ) < S - 1e-6) { x = b.TargetX; z = b.TargetZ; return; }
+        }
+
+        /// <summary>Si (x, z) queda a menos de «gap» de la caja o, dónde quedaría pegada a ella y si encaja enfrentada.</summary>
+        static bool Beside(Diorama o, double x, double z, double gap, out double nx, out double nz, out bool fits)
+        {
+            const double S = Diorama.Size;
+            double dx = x - o.TargetX, dz = z - o.TargetZ, ax = Math.Abs(dx), az = Math.Abs(dz);
+            nx = x; nz = z; fits = false;
+            if (ax >= S + gap || az >= S + gap) return false;
+            bool onX = ax >= az; // por qué lado se arriman
+            fits = Math.Abs(onX ? dz : dx) <= SnapSlide;
+            if (onX) { nx = o.TargetX + (dx < 0 ? -S : S); if (fits) nz = o.TargetZ; }
+            else { nz = o.TargetZ + (dz < 0 ? -S : S); if (fits) nx = o.TargetX; }
+            return true;
         }
 
         void Relink()
@@ -227,6 +241,7 @@ namespace Pecio.Dioramas.Logic
         static double Sewer(Diorama b, int c, double level, double dt)
         {
             double f = b.Cave == null ? 1 : Clamp((b.Ground[c] + b.Water[c] - level) / 0.3, 1);
+            f *= 1 - 0.85 * b.Plant[c]; // las raíces atascan la boca
             double v = Math.Min(b.Water[c], f * dt * b.Drain[c]);
             b.Water[c] -= v;
             return v * Diorama.CellArea;

@@ -28,7 +28,9 @@ namespace Pecio.Dioramas.Logic
             for (int c = 0; c < Grown.Length; c++)
             {
                 double wet = Wet(c);
-                if (wet > Damp && Grown[c] < 1) Grown[c] = Math.Min(1, Grown[c] + dt / GrowTime * wet);
+                // donde ha llegado la selva brota con menos agua y mucho antes
+                double green = Box.Plant[c];
+                if (wet > Damp * (1 - 0.6 * green) && Grown[c] < 1) Grown[c] = Math.Min(1, Grown[c] + dt / GrowTime * Math.Max(wet, green) * (1 + 1.5 * green));
                 sum += Grown[c];
             }
             Bloom = sum / Grown.Length;

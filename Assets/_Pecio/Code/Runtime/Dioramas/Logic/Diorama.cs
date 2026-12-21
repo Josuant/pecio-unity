@@ -40,6 +40,13 @@ namespace Pecio.Dioramas.Logic
         /// <summary>Cuánta agua se puede beber el suelo de cada celda, en metros (la arena del desierto), y la que lleva.</summary>
         public readonly double[] Capacity = new double[N * N], Soaked = new double[N * N];
 
+        /// <summary>
+        /// Lo que lleva Flora en cada celda: el verdor, su fuego, el calor que le llega, la ceniza, la humedad propia del
+        /// suelo y la que le ha dejado el agua hace poco (todo de 0 a 1).
+        /// </summary>
+        public readonly double[] Plant = new double[N * N], PlantFire = new double[N * N], PlantHeat = new double[N * N],
+            Ash = new double[N * N], Moist = new double[N * N], Damp = new double[N * N];
+
         /// <summary>Dónde está el centro de la caja en la mesa y adónde va.</summary>
         public double X, Z, TargetX, TargetZ;
         /// <summary>Velocidad de la caja en la mesa: el agua de dentro lo nota.</summary>

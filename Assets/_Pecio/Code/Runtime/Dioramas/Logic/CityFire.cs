@@ -12,6 +12,8 @@ namespace Pecio.Dioramas.Logic
         public readonly bool Tower;
         /// <summary>Fuerza del fuego, lo quemada que está y lo estropeada por el agua (0 a 1), y el agua a su pie.</summary>
         public double Fire, Burn, Flood, Depth;
+        /// <summary>Lo cubierta de lianas que está (0 a 1; lo lleva Flora).</summary>
+        public double Vines;
         /// <summary>El calor que le llega de las vecinas: con 1, prende.</summary>
         public double Heat;
         public bool Lost => Burn >= 1 || Flood >= 1;
@@ -61,7 +63,7 @@ namespace Pecio.Dioramas.Logic
                     if (!b.Lost) b.Burn = Math.Min(1, b.Burn + dt * BurnRate * Math.Max(0, b.Fire));
                     if (b.Fire <= 0) { b.Fire = 0; b.Heat = 0; Doused?.Invoke(b); }
                 }
-                if (b.Depth > FloodDepth) b.Flood = Math.Min(1, b.Flood + dt * FloodRate);
+                if (b.Depth > FloodDepth) b.Flood = Math.Min(1, b.Flood + dt * FloodRate * (1 - 0.6 * b.Vines));
                 if (b.Lost && !wasLost) Collapsed?.Invoke(b);
             }
             foreach (var a in Buildings)
@@ -87,20 +89,39 @@ namespace Pecio.Dioramas.Logic
             return Math.Sqrt(dx * dx + dz * dz);
         }
 
+        /// <summary>El calor de las lianas que arden a su pie.</summary>
+        public void Scorch(Building b, double heat)
+        {
+            if (b.Fire > 0 || b.Lost || b.Depth > WetDepth) return;
+            b.Heat += heat;
+            if (b.Heat < 1) return;
+            b.Fire = 0.2; Ignited?.Invoke(b);
+        }
+
         /// <summary>El agua media en la fila de celdas que rodea la casa.</summary>
         double DepthAround(Building b)
         {
+            if (!rings.TryGetValue(b, out var ring)) rings[b] = ring = Ring(b);
+            double s = 0;
+            foreach (int c in ring) s += Box.Water[c];
+            return ring.Length > 0 ? s / ring.Length : 0;
+        }
+
+        readonly Dictionary<Building, int[]> rings = new Dictionary<Building, int[]>();
+
+        /// <summary>Las celdas de calle que rodean la casa.</summary>
+        internal int[] Ring(Building b)
+        {
             const double m = Diorama.Cell;
             int i0 = Diorama.Index(b.X - b.W / 2 - m), i1 = Diorama.Index(b.X + b.W / 2 + m), j0 = Diorama.Index(b.Z - b.D / 2 - m), j1 = Diorama.Index(b.Z + b.D / 2 + m);
-            double s = 0; int n = 0;
+            var ring = new List<int>();
             for (int j = j0; j <= j1; j++)
                 for (int i = i0; i <= i1; i++)
                 {
                     int c = Diorama.At(i, j);
-                    if (Box.Solid[c]) continue;
-                    s += Box.Water[c]; n++;
+                    if (!Box.Solid[c]) ring.Add(c);
                 }
-            return n > 0 ? s / n : 0;
+            return ring.ToArray();
         }
     }
 }

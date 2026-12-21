@@ -288,6 +288,85 @@ namespace Pecio.Dioramas
             }
         }
 
+        const float CaveU = -1.4f, CaveW = 4.4f, CaveH = 4.3f, CaveY = (float)Logic.Worlds.CaveFloor;
+
+        /// <summary>Una raíz que baja a quiebros y se ramifica.</summary>
+        void Root(float u, float y, float len, float w, float lean)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                float u1 = u + lean * len * 0.25f + R(-0.12f, 0.12f), y1 = y - len * 0.25f, w1 = w * 0.72f;
+                Line(u, y, u1, y1, w, w1, C(i % 2 == 0 ? "#a07a50" : "#94704a"), 3);
+                if (i > 0) Line(u1, y1, u1 + Mathf.Sign(R(-1, 1)) * len * 0.16f, y1 - len * 0.17f, w1 * 0.7f, 0.02f, C("#8a6844"), 2.8f);
+                u = u1; y = y1; w = w1;
+            }
+        }
+
+        public static void Jungle(MeshKit kit, float low)
+        {
+            Color stone = C("#b7ad92"), moss = C("#6f8a4c");
+            for (int s = 0; s < 4; s++)
+            {
+                var c = new Cutaway(kit, 120 + s);
+                c.Face(s);
+                c.Rocks(20, low + 0.4f, 0.3f, C("#7d7364"), C("#94897a"), 0.4f);
+                float side = s % 2 == 0 ? 1 : -1, u = CaveU * side;
+                for (int i = 0; i < 11; i++) c.Root(-7.3f + i * 1.45f + c.R(-0.3f, 0.3f), 1.1f, c.R(1.4f, 3.2f), c.R(0.12f, 0.26f), c.R(-0.4f, 0.4f));
+
+                // la cueva del cenote: roca clara, hueco, colmillos de piedra y cristales
+                c.Arch(u, CaveY - 0.22f, CaveW + 0.5f, CaveH + 0.5f, C("#a89d86"), 3.5f);
+                c.Arch(u, CaveY, CaveW, CaveH, C("#3c3f3d"), 6);
+                c.Arch(u + 0.15f, CaveY, CaveW * 0.72f, CaveH * 0.8f, C("#2a3232"), 6.3f);
+                c.Gallery(-Half, u - CaveW / 2 + 0.05f, stone); c.Gallery(u + CaveW / 2 - 0.05f, Half, stone);
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = (i - 2.5f) * 0.62f, roof = CaveY + CaveH - CaveW / 2 + Mathf.Sqrt(CaveW * CaveW / 4 - x * x);
+                    c.Line(u + x, roof + 0.05f, u + x, roof - c.R(0.4f, 1.0f), 0.24f, 0.04f, C("#a89d86"), 7);
+                }
+                for (int i = 0; i < 4; i++) c.Line(u - 1.5f + i * 0.95f, CaveY, u - 1.4f + i * 0.9f, CaveY + c.R(0.5f, 1.1f), 0.2f, 0.03f, C(i % 2 == 0 ? "#7fd6c8" : "#b48be0"), 7);
+
+                // la cabeza de piedra enterrada
+                float h = 4.9f * side, y = -1.15f;
+                c.Blob(h, y, 1.0f, 1.08f, stone, 5, 0.04f);
+                c.Rect(h - 0.9f, y + 0.42f, h + 0.9f, y + 0.7f, stone * 0.8f, 5.3f);
+                c.Rect(h - 0.35f, y + 0.7f, h + 0.35f, y + 0.92f, moss, 5.3f);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    c.Blob(h + e * 0.4f, y + 0.16f, 0.2f, 0.1f, Dark, 5.4f, 0.05f);
+                    c.Rect(h + e * 0.95f - 0.12f, y - 0.4f, h + e * 0.95f + 0.12f, y + 0.35f, stone * 0.88f, 5.4f);
+                }
+                c.Line(h, y + 0.25f, h, y - 0.25f, 0.18f, 0.44f, stone * 1.12f, 5.4f);
+                c.Rect(h - 0.42f, y - 0.62f, h + 0.42f, y - 0.42f, stone * 0.62f, 5.4f);
+
+                // la rueda del calendario
+                float w = 4.8f * side, q = -4.95f;
+                c.Blob(w, q, 0.98f, 0.98f, stone * 0.85f, 4, 0.01f); c.Blob(w, q, 0.78f, 0.78f, stone, 4.4f, 0.01f);
+                c.Blob(w, q, 0.36f, 0.36f, C("#c8623c"), 4.8f, 0.01f); c.Blob(w, q, 0.2f, 0.2f, stone * 1.1f, 5.2f, 0.01f);
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * Mathf.PI / 6, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
+                    c.Line(w + cos * 0.46f, q + sin * 0.46f, w + cos * 0.72f, q + sin * 0.72f, 0.09f, 0.14f, stone * 0.68f, 4.8f);
+                }
+            }
+        }
+
+        public static void JungleWater(MeshKit kit)
+        {
+            for (int s = 0; s < 4; s++)
+            {
+                var c = new Cutaway(kit, 0);
+                c.Face(s);
+                float u = CaveU * (s % 2 == 0 ? 1 : -1);
+                c.Arch(u, CaveY, CaveW, CaveH, Water, Wet);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    float a = e * Half, b = u + e * CaveW / 2;
+                    c.Rect(Mathf.Min(a, b), Mouth, Mathf.Max(a, b), Mouth + 0.12f, Running, Wet);
+                    c.Rect(Mathf.Min(a, b), Mouth + 0.12f, Mathf.Max(a, b), Lintel, Water, Wet);
+                }
+            }
+        }
+
         public static void Sea(MeshKit kit, float low)
         {
             for (int s = 0; s < 4; s++)

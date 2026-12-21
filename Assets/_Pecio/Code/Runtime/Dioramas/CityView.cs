@@ -68,16 +68,23 @@ namespace Pecio.Dioramas
 
         // ---------------------------------------------------------------------------------------------- levantarlas
 
-        House Raise(Building b, int seed, Material solid, Material flame)
+        /// <summary>Lo que ocupa una casa, ajustado a sus celdas.</summary>
+        public static void Footprint(Building b, out float x0, out float x1, out float z0, out float z1)
         {
-            // las paredes, justo en el borde de las celdas que ocupa: el agua llega hasta ellas
-            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue, half = (float)Diorama.Cell / 2;
+            x0 = z0 = float.MaxValue; x1 = z1 = float.MinValue;
+            float half = (float)Diorama.Cell / 2;
             for (int i = 0; i < Diorama.N; i++)
             {
                 float c = (float)Diorama.Center(i);
                 if (Mathf.Abs(c - (float)b.X) < b.W / 2) { x0 = Mathf.Min(x0, c - half); x1 = Mathf.Max(x1, c + half); }
                 if (Mathf.Abs(c - (float)b.Z) < b.D / 2) { z0 = Mathf.Min(z0, c - half); z1 = Mathf.Max(z1, c + half); }
             }
+        }
+
+        House Raise(Building b, int seed, Material solid, Material flame)
+        {
+            // las paredes, justo en el borde de las celdas que ocupa: el agua llega hasta ellas
+            Footprint(b, out float x0, out float x1, out float z0, out float z1);
             float w = x1 - x0, d = z1 - z0, h = (float)b.H;
             var go = new GameObject(b.Tower ? "Torre del reloj" : "Casa " + seed);
             go.transform.SetParent(transform, false);

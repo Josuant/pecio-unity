@@ -13,7 +13,7 @@ namespace Pecio.Dioramas
 
         public event System.Action Restart;
         VisualElement root, card;
-        Label fires, houses, sewer, bloom, hint, title, text;
+        Label fires, houses, sewer, bloom, green, hint, title, text;
 
         void OnEnable()
         {
@@ -24,11 +24,13 @@ namespace Pecio.Dioramas
 
             var top = Paper(root);
             top.style.position = Position.Absolute; top.style.left = 28; top.style.top = 24;
-            var name = Text(top, 24, Sepia); name.text = "Tres mundos"; name.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
+            var name = Text(top, 24, Sepia); name.text = "Cuatro mundos"; name.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
             fires = Text(top, 20, Rust);
             houses = Text(top, 20, Teal);
             sewer = Text(top, 20, Teal);
             bloom = Text(top, 20, new Color(0.25f, 0.42f, 0.16f));
+
+            green = Text(top, 20, new Color(0.13f, 0.4f, 0.24f));
 
             var row = Row(root, 40);
             hint = Text(row, 24, new Color(0.98f, 0.95f, 0.88f));
@@ -66,7 +68,7 @@ namespace Pecio.Dioramas
             return root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel, screen)) != null;
         }
 
-        public void Show(CityFire city, Oasis oasis, bool sea, bool desert, bool everSea, bool end)
+        public void Show(CityFire city, Oasis oasis, bool sea, bool desert, bool everSea, Diorama jungle, bool vines, bool salted, bool sown, bool end)
         {
             int burning = city.Burning, flooding = city.Flooding, standing = city.Standing, all = city.Buildings.Count;
             fires.text = burning > 0 ? $"Casas en llamas: {burning}" : "Sin incendios";
@@ -74,7 +76,12 @@ namespace Pecio.Dioramas
             float full = (float)city.Box.Cave.Full;
             sewer.text = full > 0.98f ? "Alcantarillas: llenas" : $"Alcantarillas: {Mathf.FloorToInt(full * 100)} %";
             bloom.text = oasis.Flowered ? "El oasis ha florecido" : $"Oasis: {Mathf.FloorToInt((float)(oasis.Bloom / Oasis.Goal) * 100)} %";
+            int wild = Flora.Burning(jungle);
+            green.text = wild > 0 ? "¡La selva arde!" : $"Selva: {Mathf.RoundToInt((float)Flora.Cover(jungle) * 100)} %";
             hint.text = end ? ""
+                : wild > 0 ? "¡La selva arde! Un poco de agua la apaga"
+                : salted ? "El mar ahoga la selva: sepárala"
+                : vines && burning > 0 ? "Cuidado: por las lianas el fuego puede pasar a la selva"
                 : flooding > 0 && sea && desert ? "El desierto bebe, pero el mar no para de entrar: sepáralo a tiempo"
                 : flooding > 0 && sea ? "¡La ciudad se inunda! Separa el mar o arrima el desierto"
                 : flooding > 0 && desert ? "El desierto se está bebiendo la inundación"
@@ -85,13 +92,15 @@ namespace Pecio.Dioramas
                 : burning > 0 ? "La ciudad arde. Arrastra el mar hasta uno de sus lados"
                 : oasis.Flowered ? ""
                 : desert && full > 0.05f ? "El agua corre bajo tierra: el oasis bebe de la caverna"
+                : sown ? "La selva avanza por la arena mojada: el oasis pide menos agua"
+                : vines ? "Las lianas trepan y curan las casas, pero atascan las alcantarillas"
                 : oasis.Bloom > 0.03 ? "El desierto despierta: dale más agua"
                 : sea ? "¡Apagado! El desierto tiene sed: arrímalo antes de que se inunde la ciudad"
                 : "¡Apagado! Ahora el desierto tiene sed: llévale agua";
             hint.style.display = hint.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             card.style.display = end ? DisplayStyle.Flex : DisplayStyle.None;
             if (!end) return;
-            title.text = standing == all ? "¡Ni una casa perdida!" : standing > 0 ? "Tres mundos en paz" : "No queda nada en pie";
+            title.text = standing == all ? "¡Ni una casa perdida!" : standing > 0 ? "Cuatro mundos en paz" : "No queda nada en pie";
             text.text = standing == all ? $"Las {all} casas siguen en pie y el desierto es un vergel." : standing > 0 ? $"El desierto ha florecido y siguen en pie {standing} de {all} casas.\nPrueba por otro lado, o separa antes." : "Prueba a llevar el mar un poco antes.";
         }
 

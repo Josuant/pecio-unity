@@ -28,6 +28,12 @@ namespace Pecio.Dioramas.Logic
         /// <summary>Metros de agua por segundo que se lleva el desagüe en cada celda (las alcantarillas de la ciudad).</summary>
         public readonly double[] Drain = new double[N * N];
 
+        /// <summary>
+        /// Lo que el fondo que se ve está por debajo del suelo de la simulación, en metros: el agua quieta de lo hondo del
+        /// mar. Ni corre ni cuenta en el volumen: así el mar puede ser hondo sin que inunde más a los demás.
+        /// </summary>
+        public readonly double[] Below = new double[N * N];
+
         /// <summary>Cuánta agua se puede beber el suelo de cada celda, en metros (la arena del desierto), y la que lleva.</summary>
         public readonly double[] Capacity = new double[N * N], Soaked = new double[N * N];
 

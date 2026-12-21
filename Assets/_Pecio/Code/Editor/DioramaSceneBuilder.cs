@@ -73,7 +73,8 @@ namespace Pecio.Editor
             Set("solid", solid); Set("water", water); Set("waterSide", side); Set("flame", flame); Set("glass", glass);
             Set("walnut", Mat("M_Estudio_Nogal", null, null)); Set("brass", Mat("M_Estudio_Laton", null, null));
             Set("particle", Mat("M_Particulas", null, null));
-            var models = Models("Trees").Concat(Models("Boat")).Concat(Models("Sites")).ToArray();
+            var models = Models("Trees").Concat(Models("Boat")).Concat(Models("Sites")).Concat(Models("Props"))
+                .Concat(Models("Creatures").Where(m => m.name != "Kraken")).ToArray();
             var list = so.FindProperty("models");
             list.arraySize = models.Length;
             for (int i = 0; i < models.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = models[i];

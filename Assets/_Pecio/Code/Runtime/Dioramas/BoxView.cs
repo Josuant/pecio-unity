@@ -9,8 +9,13 @@ namespace Pecio.Dioramas
 {
     public sealed class BoxView : MonoBehaviour
     {
-        /// <summary>Lo alto del zócalo (la caja empieza ahí, sobre la mesa) y del cristal.</summary>
-        public const float Plinth = 1.4f, GlassHeight = 3.3f;
+        /// <summary>
+        /// Lo alto del zócalo, lo que baja la tierra desde la altura 0 de la simulación y lo que sube el cristal desde
+        /// ella: en total, casi lo mismo que de ancho. La caja es un cubo.
+        /// </summary>
+        public const float Plinth = 1f, Depth = 6.5f, GlassHeight = 9.4f;
+        /// <summary>A qué altura del mundo queda el 0 de la simulación.</summary>
+        public const float Zero = Plinth + Depth;
         const int N = Diorama.N;
         const float Half = (float)Diorama.Half, Cell = (float)Diorama.Cell;
 
@@ -25,6 +30,7 @@ namespace Pecio.Dioramas
         readonly Vector3[] sPos = new Vector3[4 * (N + 1) * 2], sNor = new Vector3[4 * (N + 1) * 2];
         readonly Vector2[] sUv = new Vector2[4 * (N + 1) * 2], sWave = new Vector2[4 * (N + 1) * 2];
         readonly float[] rim = new float[4 * (N + 1)]; // el suelo en el borde, para el pie de los cortes
+        readonly float[] below = new float[(N + 1) * (N + 1)]; // el agua quieta de lo hondo en cada vértice (Diorama.Below)
         readonly Transform[] glass = new Transform[4];
         readonly Material[] glassMat = new Material[4];
         readonly float[] glow = new float[4];
@@ -32,15 +38,25 @@ namespace Pecio.Dioramas
 
         /// <param name="blocky">Suelo de losas (la ciudad) en vez de suave (el mar).</param>
         /// <param name="paint">El color del suelo en (x, z) locales a esa altura.</param>
-        /// <param name="earth">El color de los cortes de tierra según lo hondo bajo el suelo.</param>
-        public void Build(Diorama box, bool blocky, System.Func<float, float, float, Color> paint, System.Func<float, Color> earth,
+        /// <param name="earth">El color de los cortes de tierra según lo hondo, de 0 (el suelo) a 1 (el fondo de la caja).</param>
+        /// <param name="buried">Lo que se dibuja en los cortes (Cutaway), dado el fondo de la caja.</param>
+        internal void Build(Diorama box, bool blocky, System.Func<float, float, float, Color> paint, System.Func<float, Color> earth, System.Action<MeshKit, float> buried,
             Material solid, Material water, Material waterSide, Material glassMaterial, Material walnut, Material brass)
         {
             Box = box;
+            for (int j = 0; j <= N; j++)
+                for (int i = 0; i <= N; i++)
+                {
+                    float B(int a, int b) => (float)box.Below[Diorama.At(Mathf.Clamp(a, 0, N - 1), Mathf.Clamp(b, 0, N - 1))];
+                    below[j * (N + 1) + i] = (B(i - 1, j - 1) + B(i, j - 1) + B(i - 1, j) + B(i, j)) / 4;
+                }
             Terrain(blocky, paint, earth, solid);
+            var cut = new MeshKit();
+            buried(cut, -Depth);
+            cut.Make("Lo enterrado", transform, solid, false);
 
-            Slab("Zócalo", walnut, new Vector3(0, -Plinth / 2 - 0.03f, 0), new Vector3(2 * Half, Plinth - 0.06f, 2 * Half));
-            Slab("Latón", brass, new Vector3(0, -0.03f, 0), new Vector3(2 * Half + 0.03f, 0.1f, 2 * Half + 0.03f));
+            Slab("Zócalo", walnut, new Vector3(0, -Depth - Plinth / 2 - 0.03f, 0), new Vector3(2 * Half, Plinth - 0.06f, 2 * Half));
+            Slab("Latón", brass, new Vector3(0, -Depth - 0.03f, 0), new Vector3(2 * Half + 0.16f, 0.16f, 2 * Half + 0.16f));
 
             surface = Water("Agua", water);
             sides = Water("Corte del agua", waterSide);
@@ -61,7 +77,7 @@ namespace Pecio.Dioramas
                     tris.Add(a); tris.Add(a + 1); tris.Add(a + 3); tris.Add(a); tris.Add(a + 3); tris.Add(a + 2);
                 }
             sides.vertices = sPos; sides.SetTriangles(tris, 0);
-            var big = new Bounds(new Vector3(0, 2, 0), new Vector3(2 * Half, 8, 2 * Half));
+            var big = new Bounds(new Vector3(0, 0, 0), new Vector3(2 * Half, 2 * Depth + 4, 2 * Half));
             surface.bounds = sides.bounds = big;
 
             for (int s = 0; s < 4; s++) Glass(s, glassMaterial);
@@ -87,7 +103,7 @@ namespace Pecio.Dioramas
         void Terrain(bool blocky, System.Func<float, float, float, Color> paint, System.Func<float, Color> earth, Material solid)
         {
             var kit = new MeshKit();
-            float G(int i, int j) => (float)Box.Ground[Diorama.At(Mathf.Clamp(i, 0, N - 1), Mathf.Clamp(j, 0, N - 1))];
+            float G(int i, int j) { int c = Diorama.At(Mathf.Clamp(i, 0, N - 1), Mathf.Clamp(j, 0, N - 1)); return (float)(Box.Ground[c] - Box.Below[c]); }
             float V(int i, int j) => (G(i - 1, j - 1) + G(i, j - 1) + G(i - 1, j) + G(i, j)) / 4; // en la esquina de cuatro celdas
             float X(int i) => i * Cell - Half;
             Vector3 P(int i, int j, float y) => new Vector3(X(i), y, X(j));
@@ -120,12 +136,14 @@ namespace Pecio.Dioramas
                     Rim(s, k, out int i0, out int j0); Rim(s, k + 1, out int i1, out int j1);
                     float a, b;
                     if (blocky) a = b = G(Mathf.Min(i0, i1), Mathf.Min(j0, j1)); else { a = V(i0, j0); b = V(i1, j1); }
-                    const int layers = 4;
+                    const int layers = 9;
+                    // los estratos ondulan; el de arriba sigue al suelo y el último acaba llano
+                    float Y(float top, int l, int i, int j) => Mathf.Lerp(top, -Depth, (float)l / layers)
+                        + (l == 0 || l == layers ? 0 : 0.13f * (Mathf.Sin(X(i) * 0.7f + X(j) * 0.9f + l * 1.9f) + 0.5f * Mathf.Sin(X(i) * 1.7f - X(j) * 1.5f + l)) * Mathf.Min(1, (top + Depth) / 4));
                     for (int l = 0; l < layers; l++)
                     {
-                        float t0 = (float)l / layers, t1 = (float)(l + 1) / layers;
-                        var col = earth(t0) * (((k * 7 + l * 3) % 5) * 0.012f + 0.97f);
-                        kit.Quad(P(i0, j0, a * (1 - t1)), P(i0, j0, a * (1 - t0)), P(i1, j1, b * (1 - t0)), P(i1, j1, b * (1 - t1)), col);
+                        var col = earth((l + 0.5f) / layers) * (((k * 7 + l * 3) % 5) * 0.012f + 0.97f);
+                        kit.Quad(P(i0, j0, Y(a, l + 1, i0, j0)), P(i0, j0, Y(a, l, i0, j0)), P(i1, j1, Y(b, l, i1, j1)), P(i1, j1, Y(b, l + 1, i1, j1)), col);
                     }
                 }
             }
@@ -174,8 +192,10 @@ namespace Pecio.Dioramas
             var go = new GameObject("Cristal " + (Side)s, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(transform, false);
             Rim(s, 0, out int i0, out int j0); Rim(s, N, out int i1, out int j1);
-            var o = Out(s) * 0.012f;
-            Vector3 a = new Vector3(i0 * Cell - Half, 0, j0 * Cell - Half) + o, b = new Vector3(i1 * Cell - Half, 0, j1 * Cell - Half) + o, up = Vector3.up * GlassHeight;
+            go.transform.localPosition = Vector3.down * Depth; // al abrirse baja hasta el zócalo
+            var o = Out(s) * 0.13f; // por delante de lo dibujado en el corte
+            var ends = Vector3.Cross(Out(s), Vector3.up) * 0.13f;
+            Vector3 a = new Vector3(i0 * Cell - Half, 0, j0 * Cell - Half) + o - ends, b = new Vector3(i1 * Cell - Half, 0, j1 * Cell - Half) + o + ends, up = Vector3.up * (Depth + GlassHeight);
             var m = new Mesh { name = "Cristal" };
             m.vertices = new[] { a, a + up, b + up, b };
             m.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
@@ -200,7 +220,7 @@ namespace Pecio.Dioramas
             Lift = Mathf.Lerp(Lift, held ? 0.7f : 0, 1 - Mathf.Exp(-12 * dt));
             tilt = Vector2.Lerp(tilt, new Vector2((float)Box.SpeedX, (float)Box.SpeedZ) * (held ? 0.12f : 0), 1 - Mathf.Exp(-8 * dt));
             tilt = Vector2.ClampMagnitude(tilt, 3);
-            transform.localPosition = new Vector3((float)Box.X, Plinth + Lift, (float)Box.Z);
+            transform.localPosition = new Vector3((float)Box.X, Zero + Lift, (float)Box.Z);
             transform.localRotation = Quaternion.Euler(tilt.y, 0, -tilt.x);
 
             for (int s = 0; s < 4; s++)
@@ -223,7 +243,7 @@ namespace Pecio.Dioramas
                     int k = j * (N + 1) + i;
                     Box.Vertex(i, j, out double y, out double d, out double sp);
                     pos[k] = new Vector3(i * Cell - Half, (float)y, j * Cell - Half);
-                    uv[k] = new Vector2((float)d, (float)sp);
+                    uv[k] = new Vector2((float)d + (d > 0.02 ? below[k] : 0), (float)sp);
                     wave[k] = new Vector2((float)d, 1);
                 }
             for (int j = 0; j <= N; j++)
@@ -249,7 +269,7 @@ namespace Pecio.Dioramas
                 {
                     Rim(s, k, out int i, out int j);
                     int v = j * (N + 1) + i, a = (s * (N + 1) + k) * 2;
-                    float d = open ? 0 : uv[v].x, top = pos[v].y, low = Mathf.Min(rim[s * (N + 1) + k], top);
+                    float d = open ? 0 : wave[v].x, top = pos[v].y, low = Mathf.Min(rim[s * (N + 1) + k], top);
                     if (d < 0.012f) low = top; // sin agua o con la pared abierta: nada
                     var at = pos[v] + o * 0.004f;
                     at.y = low; sPos[a] = at; at.y = top; sPos[a + 1] = at;

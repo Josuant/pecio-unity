@@ -41,6 +41,20 @@ namespace Pecio.Dioramas
         public void Block(float x, float y, float z, float w, float h, float d, Color col, bool bottom = false) =>
             Box(new Vector3(x - w / 2, y, z - d / 2), new Vector3(x + w / 2, y + h, z + d / 2), col, bottom);
 
+        /// <summary>Un tambor de doce caras por su centro abajo, con el radio de abajo y el de arriba.</summary>
+        public void Drum(float x, float y, float z, float r0, float r1, float h, Color col)
+        {
+            const int sides = 12;
+            var top = new Vector3(x, y + h, z);
+            for (int i = 0; i < sides; i++)
+            {
+                float a = -i * Mathf.PI * 2 / sides, b = -(i + 1) * Mathf.PI * 2 / sides;
+                Vector3 A = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)), B = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)), o = new Vector3(x, y, z);
+                Quad(o + B * r0, top + B * r1, top + A * r1, o + A * r0, col);
+                Quad(top, top + A * r1, top + B * r1, top + B * r1, col);
+            }
+        }
+
         /// <summary>Un tejado a dos aguas con la cumbrera a lo largo de x (o de z), a hiladas de teja de dos tonos.</summary>
         public void Gable(float w, float y, float d, float rise, float over, bool alongX, Color tile, Color wall)
         {

@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &76179246
+--- !u!1 &213311574
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 76179248}
-  - component: {fileID: 76179247}
+  - component: {fileID: 213311576}
+  - component: {fileID: 213311575}
   m_Layer: 0
   m_Name: Luz de contra
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &76179247
+--- !u!108 &213311575
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76179246}
+  m_GameObject: {fileID: 213311574}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
@@ -201,13 +201,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &76179248
+--- !u!4 &213311576
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76179246}
+  m_GameObject: {fileID: 213311574}
   serializedVersion: 2
   m_LocalRotation: {x: -0.10221267, y: 0.8972943, z: -0.31895104, w: -0.28755143}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -216,7 +216,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &291689250
+--- !u!1 &424713320
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -224,9 +224,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 291689253}
-  - component: {fileID: 291689252}
-  - component: {fileID: 291689251}
+  - component: {fileID: 424713323}
+  - component: {fileID: 424713322}
+  - component: {fileID: 424713321}
   m_Layer: 0
   m_Name: Mesa del estudio
   m_TagString: Untagged
@@ -234,13 +234,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!23 &291689251
+--- !u!23 &424713321
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 291689250}
+  m_GameObject: {fileID: 424713320}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -283,21 +283,21 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &291689252
+--- !u!33 &424713322
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 291689250}
+  m_GameObject: {fileID: 424713320}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &291689253
+--- !u!4 &424713323
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 291689250}
+  m_GameObject: {fileID: 424713320}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.05, z: 0}
@@ -306,7 +306,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &803139518
+--- !u!1 &1390392184
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -314,112 +314,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 803139522}
-  - component: {fileID: 803139521}
-  - component: {fileID: 803139520}
-  - component: {fileID: 803139519}
-  m_Layer: 0
-  m_Name: Dioramas
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &803139519
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803139518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1b8a46e6c0844e74ab7356bde5095c10, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Pecio.Dioramas::Pecio.Dioramas.DioramaGame
-  cam: {fileID: 1181160019}
-  hud: {fileID: 803139520}
-  solid: {fileID: 2100000, guid: 1c6048962c77ff04a88d2856d34b383d, type: 2}
-  water: {fileID: 2100000, guid: 1d29acf284947734ba28d665adda1cb9, type: 2}
-  waterSide: {fileID: 2100000, guid: c6c30b480d0acb742942771a5c620e25, type: 2}
-  flame: {fileID: 2100000, guid: 721cd8580f4777442bc7ebe5d92363ca, type: 2}
-  glass: {fileID: 2100000, guid: eb076ad48cf12b049a65b3f156774178, type: 2}
-  walnut: {fileID: 2100000, guid: 159cf10fd0cbf224b860205b585fbd9c, type: 2}
-  brass: {fileID: 2100000, guid: ce5332789f5e9814b89a4f1b9a4dd2a0, type: 2}
-  particle: {fileID: 2100000, guid: c474feed1f00d1945a07f7d996b6c731, type: 2}
-  models:
-  - {fileID: 919132149155446097, guid: 09538663bab9e4a449284d9f5037cbb2, type: 3}
-  - {fileID: 919132149155446097, guid: 3bdd2f956e9fe6741a0e8cf6859d2b58, type: 3}
-  - {fileID: 919132149155446097, guid: a46766fde0b3965468ae8b477887187c, type: 3}
-  - {fileID: 919132149155446097, guid: c9f06cb90c3e8ef459c8d8fb855c4a2a, type: 3}
-  - {fileID: 919132149155446097, guid: b5cff54c9141e3742bd010369950eaaf, type: 3}
-  - {fileID: 919132149155446097, guid: 214932d6f5af4a84693e67a28ada66a4, type: 3}
-  - {fileID: 919132149155446097, guid: 5ac107b75ba803c4aa9ad524c08aed88, type: 3}
-  - {fileID: 919132149155446097, guid: 4054e4f385082db409fd4350c348418f, type: 3}
-  - {fileID: 919132149155446097, guid: 4816287d2d893404e8f1e7ba8eb8b5cd, type: 3}
-  - {fileID: 919132149155446097, guid: fe2723fe7b2912a4783dca40975c0a8c, type: 3}
---- !u!114 &803139520
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803139518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 979c6800edc6989468be0e076fdd0371, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Pecio.Dioramas::Pecio.Dioramas.DioramaHud
---- !u!114 &803139521
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803139518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: a94d1b7e1712e4b4692e57db08ab4111, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &803139522
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803139518}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1181160018
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1181160022}
-  - component: {fileID: 1181160019}
-  - component: {fileID: 1181160021}
-  - component: {fileID: 1181160020}
+  - component: {fileID: 1390392188}
+  - component: {fileID: 1390392185}
+  - component: {fileID: 1390392187}
+  - component: {fileID: 1390392186}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -427,13 +325,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &1181160019
+--- !u!20 &1390392185
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1181160018}
+  m_GameObject: {fileID: 1390392184}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -478,13 +376,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &1181160020
+--- !u!114 &1390392186
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1181160018}
+  m_GameObject: {fileID: 1390392184}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24b8904dd72a3cb408cee9d4c4ddf9c7, type: 3}
@@ -499,21 +397,21 @@ MonoBehaviour:
   grade: 1
   paint: 2
   depthForWater: 1
---- !u!81 &1181160021
+--- !u!81 &1390392187
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1181160018}
+  m_GameObject: {fileID: 1390392184}
   m_Enabled: 1
---- !u!4 &1181160022
+--- !u!4 &1390392188
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1181160018}
+  m_GameObject: {fileID: 1390392184}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -522,7 +420,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1559350046
+--- !u!1 &1715738156
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -530,8 +428,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1559350048}
-  - component: {fileID: 1559350047}
+  - component: {fileID: 1715738158}
+  - component: {fileID: 1715738157}
   m_Layer: 0
   m_Name: Luz de estudio
   m_TagString: Untagged
@@ -539,13 +437,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1559350047
+--- !u!108 &1715738157
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1559350046}
+  m_GameObject: {fileID: 1715738156}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
@@ -604,15 +502,127 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1559350048
+--- !u!4 &1715738158
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1559350046}
+  m_GameObject: {fileID: 1715738156}
   serializedVersion: 2
   m_LocalRotation: {x: 0.39705014, y: 0.38121328, z: -0.18596834, w: 0.81390625}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1839265539
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1839265543}
+  - component: {fileID: 1839265542}
+  - component: {fileID: 1839265541}
+  - component: {fileID: 1839265540}
+  m_Layer: 0
+  m_Name: Dioramas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1839265540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839265539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b8a46e6c0844e74ab7356bde5095c10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pecio.Dioramas::Pecio.Dioramas.DioramaGame
+  cam: {fileID: 1390392185}
+  hud: {fileID: 1839265541}
+  solid: {fileID: 2100000, guid: 1c6048962c77ff04a88d2856d34b383d, type: 2}
+  water: {fileID: 2100000, guid: 1d29acf284947734ba28d665adda1cb9, type: 2}
+  waterSide: {fileID: 2100000, guid: c6c30b480d0acb742942771a5c620e25, type: 2}
+  flame: {fileID: 2100000, guid: 721cd8580f4777442bc7ebe5d92363ca, type: 2}
+  glass: {fileID: 2100000, guid: eb076ad48cf12b049a65b3f156774178, type: 2}
+  walnut: {fileID: 2100000, guid: 159cf10fd0cbf224b860205b585fbd9c, type: 2}
+  brass: {fileID: 2100000, guid: ce5332789f5e9814b89a4f1b9a4dd2a0, type: 2}
+  particle: {fileID: 2100000, guid: c474feed1f00d1945a07f7d996b6c731, type: 2}
+  models:
+  - {fileID: 919132149155446097, guid: 09538663bab9e4a449284d9f5037cbb2, type: 3}
+  - {fileID: 919132149155446097, guid: 3bdd2f956e9fe6741a0e8cf6859d2b58, type: 3}
+  - {fileID: 919132149155446097, guid: a46766fde0b3965468ae8b477887187c, type: 3}
+  - {fileID: 919132149155446097, guid: c9f06cb90c3e8ef459c8d8fb855c4a2a, type: 3}
+  - {fileID: 919132149155446097, guid: b5cff54c9141e3742bd010369950eaaf, type: 3}
+  - {fileID: 919132149155446097, guid: 214932d6f5af4a84693e67a28ada66a4, type: 3}
+  - {fileID: 919132149155446097, guid: 5ac107b75ba803c4aa9ad524c08aed88, type: 3}
+  - {fileID: 919132149155446097, guid: 4054e4f385082db409fd4350c348418f, type: 3}
+  - {fileID: 919132149155446097, guid: 4816287d2d893404e8f1e7ba8eb8b5cd, type: 3}
+  - {fileID: 919132149155446097, guid: fe2723fe7b2912a4783dca40975c0a8c, type: 3}
+  - {fileID: 919132149155446097, guid: b376d4ecb257364498af853c232cbe11, type: 3}
+  - {fileID: 919132149155446097, guid: 39a1c7a36a6eb6f4cae6f030fc199867, type: 3}
+  - {fileID: 919132149155446097, guid: daf9a48eb4508cd429fa67e01669b680, type: 3}
+  - {fileID: 919132149155446097, guid: 3347a936c67ff1f4ea37e3ad83030dcd, type: 3}
+  - {fileID: 919132149155446097, guid: 0e195bbf3b133ac4f99a723cafa759a2, type: 3}
+  - {fileID: 919132149155446097, guid: 88f444e2484895e458c7ae2646935c84, type: 3}
+  - {fileID: 919132149155446097, guid: b66ff7aefafb69c43a6650a49dc3a87a, type: 3}
+  - {fileID: 919132149155446097, guid: ce86dbae6543ddb4ca3f4dd9f79e5cf5, type: 3}
+  - {fileID: 919132149155446097, guid: 091c1852c9df2134c9f125eb50f58bbb, type: 3}
+  - {fileID: 919132149155446097, guid: 5ce27b37d21c0154a9e05e23a5091c1f, type: 3}
+--- !u!114 &1839265541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839265539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 979c6800edc6989468be0e076fdd0371, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pecio.Dioramas::Pecio.Dioramas.DioramaHud
+--- !u!114 &1839265542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839265539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: a94d1b7e1712e4b4692e57db08ab4111, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1839265543
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839265539}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -623,8 +633,8 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1559350048}
-  - {fileID: 76179248}
-  - {fileID: 1181160022}
-  - {fileID: 291689253}
-  - {fileID: 803139522}
+  - {fileID: 1715738158}
+  - {fileID: 213311576}
+  - {fileID: 1390392188}
+  - {fileID: 424713323}
+  - {fileID: 1839265543}

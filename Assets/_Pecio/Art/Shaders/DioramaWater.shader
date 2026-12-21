@@ -89,9 +89,9 @@ Shader "Pecio/DioramaWater"
                 if (_Side > 0.5)
                 {
                     float3 back = SampleSceneColor(suv);
-                    float thick = clamp(EyeDepth(SampleSceneDepth(suv)) - surf, 0.0, 6.0);
-                    float3 body = lerp(_Shallow.rgb, _DeepWater.rgb, smoothstep(0.0, 2.2, i.uv.x)) * 0.9;
-                    float3 c = lerp(back, body, 0.55 + 0.35 * (1.0 - exp(-thick * 0.8)));
+                    float thick = clamp(EyeDepth(SampleSceneDepth(suv)) - surf, 0.0, 22.0);
+                    float3 body = lerp(_Shallow.rgb, _DeepWater.rgb, smoothstep(0.0, 9.0, i.uv.x + thick * 0.15)) * 0.95;
+                    float3 c = lerp(back, body, 0.22 + 0.74 * (1.0 - exp(-thick * 0.17)));
                     c = lerp(c, float3(0.8, 0.98, 0.95), smoothstep(0.07, 0.03, i.uv.x) * 0.75); // la línea del agua en el cristal
                     return half4(c, 1);
                 }
@@ -112,16 +112,17 @@ Shader "Pecio/DioramaWater"
                 float3 under = ComputeWorldSpacePosition(ruv, raw, UNITY_MATRIX_I_VP);
                 if (EyeDepth(raw) < surf || under.y > w.y - 0.02) { ruv = suv; raw = raw0; under = ComputeWorldSpacePosition(suv, raw0, UNITY_MATRIX_I_VP); }
                 float3 bed = SampleSceneColor(ruv);
-                // la mirada que sale por la pared del fondo vería la mesa y su sombra: ahí, arena (1,4: BoxView.Plinth)
-                float wall = smoothstep(1.4, 1.3, under.y);
+                // la mirada que sale por la pared del fondo vería la mesa y su sombra: ahí, arena (1: BoxView.Plinth)
+                float wall = smoothstep(1.0, 0.9, under.y);
                 bed = lerp(bed, float3(0.85, 0.66, 0.4), wall);
                 // el agua que atraviesa la mirada; contra la pared del fondo, la que habría con el suelo llano (sin escalón)
                 float slant = d / max(0.3, V.y);
                 float thick = lerp(min(max(0.0, EyeDepth(raw) - surf), slant * 1.3 + 0.05), slant, wall);
 
                 bed += bed * PecioCaustic(under.xz * 1.5, t) * 0.75 * saturate(thick * 1.5) * exp(-thick * 0.3) * sh;
-                float3 T = exp(-thick * float3(1.5, 0.62, 0.55));
-                float3 body = lerp(_Shallow.rgb, _DeepWater.rgb, smoothstep(0.4, 4.0, thick)) * (0.55 + 0.45 * sh);
+                // a partir de unos metros deja de cerrarse: del fondo hondo se adivina la forma
+                float3 T = exp(-3.4 * (1.0 - exp(-thick / 3.4)) * float3(1.5, 0.62, 0.55));
+                float3 body = lerp(_Shallow.rgb, _DeepWater.rgb, smoothstep(0.4, 11.0, thick)) * (0.55 + 0.45 * sh);
                 float3 c = bed * T + body * (1.0 - T);
 
                 float3 H = normalize(l.direction + V);

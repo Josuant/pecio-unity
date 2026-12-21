@@ -16,6 +16,9 @@ namespace Pecio.Dioramas
         [Tooltip("Los árboles, las ruinas y la barca que ya hay en Art/Models.")]
         [SerializeField] GameObject[] models;
 
+        /// <summary>Lo que se puede coger de una caja: hasta los tejados, sin el aire de arriba, para no tapar a las de detrás.</summary>
+        const float Tall = BoxView.Zero + 3.5f;
+
         static readonly int TimeId = Shader.PropertyToID("_PecioTime");
 
         public DioramaTable Table { get; private set; }
@@ -28,9 +31,10 @@ namespace Pecio.Dioramas
         readonly Dictionary<Diorama, BoxView> views = new Dictionary<Diorama, BoxView>();
         CityView cityView;
         DesertView desertView;
+        SeaView seaLife;
         Puffs puffs;
         Transform world, boat;
-        float time, yaw = 24, yawTo = 24, zoom = 1, zoomTo = 1, size = 20, pitch = 41;
+        float time, yaw = 24, yawTo = 24, zoom = 1, zoomTo = 1, size = 20, pitch = 35;
         Vector3 focus;
         Vector2 grabOffset, orbitFrom;
         float orbitYaw;
@@ -69,16 +73,17 @@ namespace Pecio.Dioramas
 
             views.Clear();
             var seaView = View(Sea);
-            seaView.Build(Sea, false, SeaPaint, SeaEarth, solid, water, waterSide, glass, walnut, brass);
+            seaView.Build(Sea, false, SeaPaint, SeaEarth, Cutaway.Sea, solid, water, waterSide, glass, walnut, brass);
             var cityBox = View(city);
-            cityBox.Build(city, true, CityView.Paint, CityView.Earth, solid, water, waterSide, glass, walnut, brass);
+            cityBox.Build(city, true, CityView.Paint, CityView.Earth, Cutaway.City, solid, water, waterSide, glass, walnut, brass);
             cityView = cityBox.gameObject.AddComponent<CityView>();
             cityView.Build(City, solid, flame, puffs, models);
             var desertBox = View(Desert);
-            desertBox.Build(Desert, false, DesertView.Paint, DesertView.Earth, solid, water, waterSide, glass, walnut, brass);
+            desertBox.Build(Desert, false, DesertView.Paint, DesertView.Earth, Cutaway.Desert, solid, water, waterSide, glass, walnut, brass);
             desertView = desertBox.gameObject.AddComponent<DesertView>();
             desertView.Build(Oasis, desertBox, solid, puffs, models);
-            CityView.Plant(models, "Manglar", seaView.transform, new Vector3(-3.6f, (float)Worlds.SeaFloor(-3.6, 3.4) - 0.1f, 3.4f), 2.6f, 0);
+            seaLife = seaView.gameObject.AddComponent<SeaView>();
+            seaLife.Build(solid, models);
             boat = CityView.Plant(models, "FishingSailboat", world, Vector3.zero, 2.5f, 0);
 
             Table.Joined += OnJoined;
@@ -97,6 +102,7 @@ namespace Pecio.Dioramas
         {
             float n = Mathf.PerlinNoise(x * 1.3f + 40, z * 1.3f + 40);
             var sand = Color.Lerp(MeshKit.Hex("#e8cf98"), MeshKit.Hex("#d3b27a"), n);
+            sand = Color.Lerp(sand, Color.Lerp(MeshKit.Hex("#a9a07e"), MeshKit.Hex("#8b8a72"), n), Mathf.InverseLerp(1.2f, -3.5f, y) * 0.7f); // lo hondo
             float green = Mathf.InverseLerp((float)Worlds.SeaLevel + 0.18f, (float)Worlds.SeaLevel + 0.36f, y + (n - 0.5f) * 0.3f);
             return Color.Lerp(sand, Color.Lerp(MeshKit.Hex("#6fa04c"), MeshKit.Hex("#8fb858"), n), green);
         }
@@ -112,7 +118,7 @@ namespace Pecio.Dioramas
             // el golpe de agua a lo largo de la unión
             var dir = side == 0 ? Vector3.right : Vector3.forward;
             var along = side == 0 ? Vector3.forward : Vector3.right;
-            var mid = new Vector3((float)a.X, BoxView.Plinth + 2, (float)a.Z) + dir * (float)Diorama.Half;
+            var mid = new Vector3((float)a.X, BoxView.Zero + 2, (float)a.Z) + dir * (float)Diorama.Half;
             float to = a.Volume > b.Volume ? 1 : -1;
             for (int k = 0; k < 70; k++) puffs.Drop(mid + along * Random.Range(-7.8f, 7.8f), dir * to * Random.Range(0.5f, 2.5f) + Vector3.up * Random.Range(1.5f, 4.5f));
         }
@@ -155,7 +161,7 @@ namespace Pecio.Dioramas
         bool OnTable(Vector2 screen, out Vector2 p)
         {
             var ray = cam.ScreenPointToRay(screen);
-            bool hit = new Plane(Vector3.up, new Vector3(0, BoxView.Plinth + 1, 0)).Raycast(ray, out float t);
+            bool hit = new Plane(Vector3.up, new Vector3(0, BoxView.Zero + 1, 0)).Raycast(ray, out float t);
             var at = ray.GetPoint(t);
             p = new Vector2(at.x, at.z);
             return hit;
@@ -168,7 +174,7 @@ namespace Pecio.Dioramas
             var ray = cam.ScreenPointToRay(screen);
             foreach (var b in Table.Boxes)
             {
-                var bounds = new Bounds(new Vector3((float)b.X, 2.2f, (float)b.Z), new Vector3((float)Diorama.Size, 4.4f, (float)Diorama.Size));
+                var bounds = new Bounds(new Vector3((float)b.X, Tall / 2, (float)b.Z), new Vector3((float)Diorama.Size, Tall, (float)Diorama.Size));
                 if (bounds.IntersectRay(ray, out float d) && d < best) { best = d; box = b; }
             }
             OnTable(screen, out at);
@@ -188,6 +194,7 @@ namespace Pecio.Dioramas
             foreach (var b in Table.Boxes) views[b].Refresh(dt, Table.Held == b && b.Link[0] == null && b.Link[1] == null && b.Link[2] == null && b.Link[3] == null);
             cityView.Refresh(dt, time);
             desertView.Refresh(dt);
+            seaLife.Refresh(time);
             if (!Application.isPlaying && dt > 0) puffs.StepByHand(dt);
             if (boat != null)
             {
@@ -211,7 +218,7 @@ namespace Pecio.Dioramas
                 foreach (var b in Table.Boxes)
                     for (int k = 0; k < 8; k++)
                     {
-                        var c = inv * new Vector3((float)b.TargetX + ((k & 1) * 2 - 1) * 8.2f, (k & 4) > 0 ? 7 : 0, (float)b.TargetZ + ((k & 2) - 1) * 8.2f);
+                        var c = inv * new Vector3((float)b.TargetX + ((k & 1) * 2 - 1) * 8.2f, (k & 4) > 0 ? BoxView.Zero + BoxView.GlassHeight : 0, (float)b.TargetZ + ((k & 2) - 1) * 8.2f);
                         min = Vector2.Min(min, c); max = Vector2.Max(max, c);
                     }
                 float want = Mathf.Max((max.y - min.y) / 2, (max.x - min.x) / 2 / cam.aspect) * 1.1f;

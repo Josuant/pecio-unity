@@ -25,7 +25,11 @@ namespace Pecio.Dioramas.Logic
             var d = new Diorama("Mar", x, z);
             for (int j = 0; j < Diorama.N; j++)
                 for (int i = 0; i < Diorama.N; i++)
-                    d.Ground[Diorama.At(i, j)] = SeaFloor(Diorama.Center(i), Diorama.Center(j));
+                {
+                    double lx = Diorama.Center(i), lz = Diorama.Center(j);
+                    d.Ground[Diorama.At(i, j)] = SeaFloor(lx, lz);
+                    d.Below[Diorama.At(i, j)] = SeaBelow(lx, lz);
+                }
             d.Fill(SeaLevel);
             return d;
         }
@@ -34,11 +38,25 @@ namespace Pecio.Dioramas.Logic
         public static double SeaFloor(double x, double z)
         {
             double g = 0.42 + 0.1 * Math.Sin(x * 0.7 + 0.6) + 0.09 * Math.Sin(z * 0.9 - x * 0.3) + 0.05 * Math.Sin(x * 1.9 + z * 1.4);
-            double r = Math.Sqrt((x + 3.6) * (x + 3.6) + (z - 3.4) * (z - 3.4));
-            r *= 1 + 0.12 * Math.Sin(Math.Atan2(z - 3.4, x + 3.6) * 3 + 0.8);
-            double k = Math.Max(0, 1 - r / 3.9);
+            double k = Math.Max(0, 1 - Islet(x, z) / 3.9);
             return g + 2.75 * k * k * (3 - 2 * k);
         }
+
+        static double Islet(double x, double z)
+        {
+            double r = Math.Sqrt((x + 3.6) * (x + 3.6) + (z - 3.4) * (z - 3.4));
+            return r * (1 + 0.12 * Math.Sin(Math.Atan2(z - 3.4, x + 3.6) * 3 + 0.8));
+        }
+
+        /// <summary>Lo hondo del mar por debajo de ese suelo: el islote es la punta de un monte (Diorama.Below).</summary>
+        public static double SeaBelow(double x, double z)
+        {
+            double k = Math.Max(0, Math.Min(1, (Islet(x, z) - 1.7) / 3.6));
+            return k * k * (3 - 2 * k) * (5.1 + 0.4 * Math.Sin(x * 0.8 + 1) * Math.Cos(z * 0.7) + 0.2 * Math.Sin(x * 2.1 - z * 1.7));
+        }
+
+        /// <summary>El fondo del mar que se ve.</summary>
+        public static double SeaBottom(double x, double z) => SeaFloor(x, z) - SeaBelow(x, z);
 
         public static Diorama City(double x, double z, IReadOnlyList<Building> buildings)
         {
@@ -79,13 +97,21 @@ namespace Pecio.Dioramas.Logic
 
         /// <summary>
         /// El suelo del desierto: más bajo que las calles, para que la ciudad se vacíe en él por cualquier lado, con una
-        /// hondonada en medio y las dunas en las esquinas, donde no cierran el paso.
+        /// hondonada en medio; el farallón y las dunas, en las esquinas, donde no cierran el paso.
         /// </summary>
         public static double Sand(double x, double z)
         {
             double Bump(double cx, double cz, double r, double h) => h * Math.Exp(-((x - cx) * (x - cx) + (z - cz) * (z - cz)) / (r * r));
             return 0.6 + 0.025 * Math.Sin(x * 2.3 + z * 1.1) + 0.02 * Math.Sin(z * 2.9 - x * 0.8)
-                - Bump(BasinX, BasinZ, 3.6, 0.42) + Bump(-6.4, 6.6, 2.6, 1.5) + Bump(6.6, 6.2, 2.9, 1.25) + Bump(6.9, -6.9, 1.9, 0.6) + Bump(-6.9, -6.6, 1.7, 0.45);
+                - Bump(BasinX, BasinZ, 3.6, 0.42) + Mesa(x, z) + Bump(6.8, 6.6, 2.7, 2.6) + Bump(6.9, -6.9, 1.9, 0.6) + Bump(-6.9, -6.6, 1.7, 0.45);
+        }
+
+        /// <summary>El farallón de roca de la esquina del desierto, en dos escalones.</summary>
+        public static double Mesa(double x, double z)
+        {
+            double a = Math.Atan2(z - 6.9, x + 6.7), r = Math.Sqrt((x + 6.7) * (x + 6.7) + (z - 6.9) * (z - 6.9)) * (1 + 0.1 * Math.Sin(a * 5) + 0.06 * Math.Sin(a * 9 + 1));
+            double Step(double from, double to) { double k = Math.Max(0, Math.Min(1, (to - r) / (to - from))); return k * k * (3 - 2 * k); }
+            return 2.6 * Step(2.5, 3.2) + 2.9 * Step(1.5, 2.0) + 0.5 * Step(0, 1.4);
         }
 
         /// <summary>El suelo de la ciudad: dos terrazas y la escalera de la avenida.</summary>
@@ -103,7 +129,7 @@ namespace Pecio.Dioramas.Logic
         {
             var list = new List<Building>();
             double[] xs = { -5.7, -2.6, 2.6, 5.7 }, zs = { 6.0, 2.7, -2.1, -5.6 };
-            double[] hs = { 2.3, 3.0, 2.6, 2.1, 2.7, 4.6, 2.2, 2.9, 2.4, 0, 2.7, 2.2, 2.0, 2.6, 2.1, 2.5 };
+            double[] hs = { 4.4, 5.6, 5.2, 4.1, 3.7, 5.4, 3.2, 4.6, 3.2, 0, 3.9, 2.9, 2.2, 3.1, 2.3, 3.2 };
             for (int r = 0; r < 4; r++)
                 for (int c = 0; c < 4; c++)
                 {

@@ -13,6 +13,8 @@ namespace Pecio.Dioramas
         static readonly Color DryA = MeshKit.Hex("#dba877"), DryB = MeshKit.Hex("#cd9563"), Damp = MeshKit.Hex("#8f6440"),
             GrassA = MeshKit.Hex("#7fae4a"), GrassB = MeshKit.Hex("#5f9a45"), Leaf = MeshKit.Hex("#4f9a4a"), Trunk = MeshKit.Hex("#9a7148"), Rock = MeshKit.Hex("#b98a62");
 
+        static readonly Color[] Strata = { MeshKit.Hex("#b96f45"), MeshKit.Hex("#c98455"), MeshKit.Hex("#a65f3e"), MeshKit.Hex("#d59a69") };
+
         readonly List<Plant> plants = new List<Plant>();
         Oasis oasis;
         BoxView box;
@@ -20,7 +22,7 @@ namespace Pecio.Dioramas
         Transform ruin;
         float ruinY, ruinRise, repaint, dust;
 
-        const float RuinX = -3.7f, RuinZ = 3.4f, Buried = 2.7f;
+        const float RuinX = -3.7f, RuinZ = 3.4f, Buried = 3.7f;
 
         public static Color Paint(float x, float z, float y) => Sand(Diorama.At(Diorama.Index(x), Diorama.Index(z)), 0, 0);
 
@@ -30,10 +32,13 @@ namespace Pecio.Dioramas
             // las ondas que deja el viento
             float ripple = Mathf.Sin(x * 3.1f + z * 5.2f + Mathf.Sin(x * 0.9f) * 1.6f) * 0.5f + 0.5f, n = Mathf.PerlinNoise(x * 1.7f + 60, z * 1.7f + 60);
             var sand = Color.Lerp(Color.Lerp(DryB, DryA, ripple * 0.7f + n * 0.3f), Damp, Mathf.Clamp01(wet) * 0.75f);
+            // el farallón, a franjas de roca
+            float mesa = (float)Worlds.Mesa(x, z);
+            if (mesa > 0.25f) sand = Color.Lerp(Strata[Mathf.FloorToInt((mesa + n * 0.25f) / 0.42f) % Strata.Length], sand, Mathf.InverseLerp(0.7f, 0.25f, mesa));
             return Color.Lerp(sand, Color.Lerp(GrassB, GrassA, n), Mathf.Clamp01((grown - 0.15f) * 1.6f));
         }
 
-        public static Color Earth(float t) => t < 0.35f ? MeshKit.Hex("#cf9c69") : t < 0.7f ? MeshKit.Hex("#b57e4e") : MeshKit.Hex("#93603e");
+        public static Color Earth(float t) => t < 0.15f ? MeshKit.Hex("#d3a06c") : t < 0.3f ? MeshKit.Hex("#c48a58") : t < 0.45f ? MeshKit.Hex("#cf9763") : t < 0.6f ? MeshKit.Hex("#b0754a") : t < 0.8f ? MeshKit.Hex("#a0663f") : MeshKit.Hex("#875338");
 
         public void Build(Oasis oasis, BoxView box, Material solid, Puffs puffs, GameObject[] models)
         {
@@ -54,13 +59,13 @@ namespace Pecio.Dioramas
             {
                 float a = k * 0.72f + R(-0.2f, 0.2f), r = R(2.9f, 4.1f);
                 float x = (float)Worlds.BasinX + Mathf.Cos(a) * r, z = (float)Worlds.BasinZ + Mathf.Sin(a) * r;
-                if (new Vector2(x - RuinX, z - RuinZ).magnitude < 3) continue; // que no tape la ruina
-                Sow(palms[k % 2], solid, x, z, R(0.8f, 1.2f), R(0, 360), R(0.35f, 0.6f));
+                if (new Vector2(x - RuinX, z - RuinZ).magnitude < 3.2f) continue; // que no tape la ruina
+                Sow(palms[k % 2], solid, x, z, R(1.15f, 1.7f), R(0, 360), R(0.35f, 0.6f));
             }
             Dry(solid, rnd);
 
             // la ruina: de momento solo asoma lo más alto
-            ruin = CityView.Plant(models, "Columnata", transform, Vector3.zero, 3.1f, 112);
+            ruin = CityView.Plant(models, "Columnata", transform, Vector3.zero, 4.3f, 112);
             ruinY = Ground(RuinX, RuinZ) - 0.1f;
             if (ruin != null) // el mármol gris, con el tono de la arena
             {

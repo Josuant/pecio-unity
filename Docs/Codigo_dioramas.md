@@ -21,11 +21,20 @@ Abrir `Scenes/Test_Dioramas.unity` y dar a Play (si falta, menú **Pecio › Cre
   - `CityFire`: arder, contagiar, apagarse, inundarse y el final de la partida.
   - `Oasis`: lo que brota donde la arena está húmeda (`Diorama.Soaked`, que llena `DioramaTable`) y cuándo florece.
   - `Floater`: la barca, que la corriente puede llevar de una caja a otra.
-- `Code/Runtime/Dioramas`: `DioramaGame` (ratón, cámara), `BoxView` (la caja y su agua), `CityView`, `DesertView`, `Puffs`, `DioramaHud`.
+- `Code/Runtime/Dioramas`: `DioramaGame` (ratón, cámara), `BoxView` (la caja y su agua), `CityView`, `DesertView`, `SeaView` (faro, arrecife y peces), `Cutaway` (lo enterrado que se ve en los cortes), `Puffs`, `DioramaHud`.
 - `Art/Shaders/Diorama*.shader`: el agua, las llamas y el cristal. Lo macizo usa `Pecio/Model`.
 
 El agua necesita la profundidad de lo opaco **antes** de lo transparente, y el renderer del proyecto la copia después
 (`m_CopyDepthMode: 1`). Por eso la cámara de esta escena lleva `StudioPost.depthForWater`; sin él, el agua no ve el fondo.
+
+## La caja es un cubo
+
+16 m de lado por casi 17 de alto (`BoxView`): 1 de zócalo (`Plinth`), 6,5 de tierra o mar (`Depth`) y 9,4 de cristal
+(`GlassHeight`). La altura 0 de la simulación queda en `BoxView.Zero`, no en el zócalo.
+
+Lo hondo es solo para la vista. El agua que corre sigue teniendo 2,4 m, y el resto del mar es agua quieta
+(`Diorama.Below`): si contase, al abrir la pared caería sobre la ciudad varias veces más agua y no habría dilema. En el
+sombreador del agua, el fondo de la caja va escrito a mano (1 m): si cambia `Plinth`, hay que cambiarlo también ahí.
 
 ## Capturas
 

@@ -47,7 +47,7 @@ namespace Pecio.Dioramas
             return c * (0.9f + n * 0.13f);
         }
 
-        public static Color Earth(float t) => t < 0.25f ? MeshKit.Hex("#a39480") : t < 0.5f ? MeshKit.Hex("#8a6848") : t < 0.75f ? MeshKit.Hex("#73523a") : MeshKit.Hex("#5a3f2f");
+        public static Color Earth(float t) => t < 0.1f ? MeshKit.Hex("#a39480") : t < 0.3f ? MeshKit.Hex("#8f6d4c") : t < 0.5f ? MeshKit.Hex("#7d5a40") : t < 0.65f ? MeshKit.Hex("#8a6a50") : t < 0.8f ? MeshKit.Hex("#6b4c3a") : MeshKit.Hex("#5a4238");
 
         public void Build(CityFire city, Material solid, Material flame, Puffs puffs, GameObject[] trees)
         {
@@ -114,18 +114,20 @@ namespace Pecio.Dioramas
             k.Block(w * 0.27f, h + 0.1f, d * 0.2f, 0.28f, rise + 0.15f, 0.28f, MeshKit.Hex("#b7795c"));
             k.Block(w * 0.27f, h + rise + 0.25f, d * 0.2f, 0.38f, 0.1f, 0.38f, Stone);
             // puerta y ventanas: las de las dos caras que se ven, y las otras dos por si se gira la cámara
-            int floors = h > 2.45f ? 2 : 1;
+            int floors = Mathf.Max(1, Mathf.FloorToInt((h - 1.35f) / 1.15f) + 1);
+            float storey = floors > 1 ? (h - 1.0f - 0.72f) / (floors - 1) : 0;
+            for (int f = 1; f < floors; f += 2) k.Block(0, 0.72f + f * storey - 0.32f, 0, w + 0.08f, 0.09f, d + 0.08f, Stone, true); // la imposta
             for (int s = 0; s < 4; s++)
             {
                 bool door = s == 0;
                 for (int f = 0; f < floors; f++)
                     for (int c = -1; c <= 1; c += 2)
                     {
-                        float y = f == 0 && floors == 2 ? 0.75f : h - 1.0f;
+                        float y = floors == 1 ? h - 1.0f : 0.72f + f * storey;
                         if (door && f == 0 && c < 0) continue;
                         Window(k, s, w, d, c * 0.52f, y, shut, (seed + f + c) % 3 == 0);
                     }
-                if (door) Panel(k, s, w, d, floors == 2 ? -0.52f : -0.52f, 0, 0.52f, 1.05f, 0.05f, Wood);
+                if (door) Panel(k, s, w, d, -0.52f, 0, 0.52f, 1.05f, 0.05f, Wood);
             }
             return h + rise * 0.55f;
         }
@@ -240,7 +242,7 @@ namespace Pecio.Dioramas
                 }
             }
             kit.Make("Mobiliario", transform, solid);
-            Plant(trees, "Cerezo", transform, new Vector3(px, low + 0.22f, pz), 2.7f, 40);
+            Plant(trees, "Cerezo", transform, new Vector3(px, low + 0.22f, pz), 3.6f, 40);
             Plant(trees, "Dorado", transform, new Vector3(-7.45f, high, 4.4f), 1.7f, 10);
             Plant(trees, "Dorado", transform, new Vector3(7.45f, high, 4.4f), 1.8f, 200);
         }

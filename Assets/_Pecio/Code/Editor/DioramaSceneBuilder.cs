@@ -1,4 +1,4 @@
-// Pecio — menú «Pecio › Crear escena de dioramas»: monta Scenes/Test_Dioramas.unity (el mar y la ciudad en llamas).
+// Pecio — menú «Pecio › Crear escena de dioramas»: monta Scenes/Test_Dioramas.unity (el mar, la ciudad en llamas y el desierto).
 // Se puede repetir. «Capturar dioramas» juega sola una partida sin Play y guarda imágenes en Logs/Dioramas; también
 // sirve sin abrir el editor: Unity -batchmode -projectPath … -executeMethod Pecio.Editor.DioramaSceneBuilder.CaptureBatch
 using System.Collections.Generic;
@@ -51,7 +51,7 @@ namespace Pecio.Editor
             cam.orthographic = true; cam.nearClipPlane = 1; cam.farClipPlane = 180;
             camGo.AddComponent<AudioListener>();
             var post = camGo.AddComponent<StudioPost>();
-            post.band = 0.34f; post.maxBlur = 4; post.paint = 2;
+            post.band = 0.34f; post.maxBlur = 4; post.paint = 2; post.depthForWater = true;
             UrpSetup.EnsureStudioPost();
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -73,7 +73,7 @@ namespace Pecio.Editor
             Set("solid", solid); Set("water", water); Set("waterSide", side); Set("flame", flame); Set("glass", glass);
             Set("walnut", Mat("M_Estudio_Nogal", null, null)); Set("brass", Mat("M_Estudio_Laton", null, null));
             Set("particle", Mat("M_Particulas", null, null));
-            var models = Models("Trees").Concat(Models("Boat")).ToArray();
+            var models = Models("Trees").Concat(Models("Boat")).Concat(Models("Sites")).ToArray();
             var list = so.FindProperty("models");
             list.arraySize = models.Length;
             for (int i = 0; i < models.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = models[i];
@@ -123,6 +123,7 @@ namespace Pecio.Editor
             catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
+        [MenuItem("Pecio/Capturar dioramas")]
         static void Capture()
         {
             var game = Build();
@@ -142,14 +143,18 @@ namespace Pecio.Editor
                 File.WriteAllBytes($"Logs/Dioramas/{name}.png", tex.EncodeToPNG());
                 Object.DestroyImmediate(tex);
             }
-            void Join(double x, double z) { game.Table.Grab(game.Sea); game.Table.Drag(x, z); game.Table.Release(); }
+            void Move(Pecio.Dioramas.Logic.Diorama b, double x, double z) { game.Table.Grab(b); game.Table.Drag(x, z); game.Table.Release(); }
+            void Join(double x, double z) => Move(game.Sea, x, z);
             Run(9); Shot("1_separados");
-            game.Table.Grab(game.Sea); game.Table.Drag(-17.8, -5); Run(0.5f); Shot("2_en_la_mano"); game.Table.Release();
-            Join(-16, 0); Run(1.6f); Shot("3_entra_el_agua");
-            Run(2.5f); Shot("4_unidos");
-            Join(-24, -2); Run(1.5f); Shot("5_separados_otra_vez");
-            Run(20); Shot("6_final");
-            game.Begin(); Run(9); Join(0, -16); Run(18); Shot("7_inundada");
+            Join(-16, 0); Run(5); Shot("2_mar_y_ciudad");
+            Move(game.Desert, 16, 0); Run(6); Shot("3_los_tres");
+            Run(8); Join(-24, -2); Run(3); Shot("4_bebiendo");
+            Run(25); Shot("5_oasis");
+            Move(game.Desert, 25, 1); Run(2); Shot("6_desierto_aparte");
+            game.Begin(); Run(5); Move(game.Sea, 0, 34); Join(0, 16); Run(4); Shot("7_por_el_fondo");
+            cam.targetTexture = null;
+            RenderTexture.active = null;
+            EditorSceneManager.OpenScene(ScenePath); // la partida de las capturas no se queda en la escena
         }
     }
 }

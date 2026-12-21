@@ -2,6 +2,8 @@
 
 La mecánica: cada diorama es una caja con su mundo. Al juntar dos por un lado, la pared se abre y lo de uno pasa al
 otro. El primer caso es el mar y una ciudad en llamas: el agua apaga el fuego, pero si las cajas siguen unidas, inunda.
+El desierto cierra el círculo: su arena se bebe la inundación y, con bastante agua, brota un oasis y aflora una ruina.
+Se gana con el fuego apagado, la ciudad seca y el oasis florecido.
 
 ## Probarlo
 
@@ -15,19 +17,23 @@ Abrir `Scenes/Test_Dioramas.unity` y dar a Play (si falta, menú **Pecio › Cre
 - `Code/Runtime/Dioramas/Logic` (sin Unity, con pruebas en `DioramaTests.cs`):
   - `Diorama`: una caja de 16 m en 48×48 celdas, con suelo, agua, macizos y desagües.
   - `DioramaTable`: mover, encajar, unir y separar cajas, y el agua que corre por todas. Admite más de dos cajas.
-  - `Worlds`: el terreno del mar y de la ciudad, y dónde van las casas.
+  - `Worlds`: el terreno del mar, la ciudad y el desierto, y dónde van las casas.
   - `CityFire`: arder, contagiar, apagarse, inundarse y el final de la partida.
+  - `Oasis`: lo que brota donde la arena está húmeda (`Diorama.Soaked`, que llena `DioramaTable`) y cuándo florece.
   - `Floater`: la barca, que la corriente puede llevar de una caja a otra.
-- `Code/Runtime/Dioramas`: `DioramaGame` (ratón, cámara), `BoxView` (la caja y su agua), `CityView`, `Puffs`, `DioramaHud`.
+- `Code/Runtime/Dioramas`: `DioramaGame` (ratón, cámara), `BoxView` (la caja y su agua), `CityView`, `DesertView`, `Puffs`, `DioramaHud`.
 - `Art/Shaders/Diorama*.shader`: el agua, las llamas y el cristal. Lo macizo usa `Pecio/Model`.
 
-## Capturas sin abrir el editor
+El agua necesita la profundidad de lo opaco **antes** de lo transparente, y el renderer del proyecto la copia después
+(`m_CopyDepthMode: 1`). Por eso la cámara de esta escena lleva `StudioPost.depthForWater`; sin él, el agua no ve el fondo.
 
-`Unity -batchmode -projectPath … -executeMethod Pecio.Editor.DioramaSceneBuilder.CaptureBatch` juega una partida sola y
+## Capturas
+
+Con el editor abierto, menú **Pecio › Capturar dioramas**. Sin él, `Unity -batchmode -projectPath … -executeMethod Pecio.Editor.DioramaSceneBuilder.CaptureBatch` juega una partida sola y
 deja las imágenes en `Logs/Dioramas`.
 
 ## Pendiente
 
 - Sonido y música.
-- Más mundos (desierto, selva, espacio…) y más elementos que pasen de uno a otro además del agua.
+- Más mundos (selva, espacio…) y más elementos que pasen de uno a otro además del agua.
 - El reparto de agua no pasa en diagonal: cuatro cajas en cuadro solo se tocan por los lados.

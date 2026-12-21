@@ -155,6 +155,54 @@ namespace Pecio.Tests
             Assert.Less(At(2, 30).Standing, 12);
         }
 
+        /// <summary>La mesa con los tres mundos: apagar con el mar y vaciar la ciudad en el desierto.</summary>
+        static (CityFire Fire, Oasis Oasis, string Line) Three(double seaX, double seaZ, double hold, double desertX, double desertZ, bool chain)
+        {
+            var t = Table(out var sea, out var city, out var f);
+            var desert = Worlds.Desert(22, 0);
+            t.Boxes.Add(desert);
+            var oasis = new Oasis(desert);
+            f.Ignite(1); f.Ignite(2);
+            void Go(double s) => Run(t, f, s, () => oasis.Step(Dt));
+            Go(10);
+            if (chain) { Join(t, desert, desertX, desertZ); Go(3); }
+            Join(t, sea, seaX, seaZ); Go(hold);
+            Join(t, sea, seaX * 1.5, seaZ * 1.5); Go(3);
+            if (!chain) Join(t, desert, desertX, desertZ);
+            double spent = 0;
+            for (; spent < 90 && !(f.State == CityState.Saved && f.Flooding == 0 && oasis.Flowered); spent++) Go(1);
+            return (f, oasis, $"mar ({seaX},{seaZ}) {hold} s, desierto ({desertX},{desertZ}) {(chain ? "en cadena" : "después")}: {f.State} en pie {f.Standing}, florecido {oasis.Bloom:P0} a los {spent} s, bebida {Sum(desert.Soaked):F0} m3, charca {desert.Volume:F0} m3, ciudad {city.Volume:F0} m3");
+        }
+
+        static double Sum(double[] a) { double s = 0; foreach (double v in a) s += v; return s * Diorama.CellArea; }
+
+        [Test]
+        public void ElDesierto_SeBebeLaInundacionYFlorece()
+        {
+            var r = new (CityFire Fire, Oasis Oasis, string Line)[6];
+            var opt = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) };
+            System.Threading.Tasks.Parallel.For(0, r.Length, opt, k => r[k] =
+                k == 0 ? Three(-16, 0, 3, 16, 0, false) : k == 1 ? Three(-16, 0, 8, 16, 0, false) : k == 2 ? Three(-16, 0, 15, 16, 0, true)
+                : k == 3 ? Three(0, 16, 8, 0, -16, false) : k == 4 ? Three(0, 16, 25, 0, -16, true) : Three(-16, 0, 40, 16, 0, true));
+            foreach (var p in r) TestContext.WriteLine(p.Line);
+            Assert.IsFalse(r[0].Oasis.Flowered, "con un sorbo no basta");
+            Assert.IsTrue(r[4].Oasis.Flowered); Assert.AreEqual(15, r[4].Fire.Standing);
+        }
+
+        [Test]
+        public void LaArena_BebeSinPerderAguaNiPasarse()
+        {
+            var t = Table(out var sea, out _, out _);
+            var desert = Worlds.Desert(22, 0);
+            t.Boxes.Clear(); t.Boxes.Add(sea); t.Boxes.Add(desert);
+            double total = sea.Volume;
+            Join(t, sea, 6, 0);
+            Run(t, null, 25);
+            Assert.AreEqual(total, sea.Volume + desert.Volume + Sum(desert.Soaked), total * 1e-6);
+            for (int c = 0; c < desert.Soaked.Length; c++) Assert.LessOrEqual(desert.Soaked[c], desert.Capacity[c] + 1e-12);
+            Assert.Greater(desert.Volume, 1, "saturada la arena, queda una charca");
+        }
+
         [Test]
         public void Barca_LaLlevaLaCorriente()
         {

@@ -13,7 +13,7 @@ namespace Pecio.Dioramas
 
         public event System.Action Restart;
         VisualElement root, card;
-        Label fires, houses, hint, title, text;
+        Label fires, houses, bloom, hint, title, text;
 
         void OnEnable()
         {
@@ -24,9 +24,10 @@ namespace Pecio.Dioramas
 
             var top = Paper(root);
             top.style.position = Position.Absolute; top.style.left = 28; top.style.top = 24;
-            var name = Text(top, 24, Sepia); name.text = "La ciudad en llamas"; name.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
+            var name = Text(top, 24, Sepia); name.text = "Tres mundos"; name.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
             fires = Text(top, 20, Rust);
             houses = Text(top, 20, Teal);
+            bloom = Text(top, 20, new Color(0.25f, 0.42f, 0.16f));
 
             var row = Row(root, 40);
             hint = Text(row, 24, new Color(0.98f, 0.95f, 0.88f));
@@ -64,24 +65,29 @@ namespace Pecio.Dioramas
             return root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel, screen)) != null;
         }
 
-        public void Show(CityFire city, bool joined, bool everJoined)
+        public void Show(CityFire city, Oasis oasis, bool sea, bool desert, bool everSea, bool end)
         {
             int burning = city.Burning, flooding = city.Flooding, standing = city.Standing, all = city.Buildings.Count;
             fires.text = burning > 0 ? $"Casas en llamas: {burning}" : "Sin incendios";
             houses.text = $"Casas en pie: {standing} de {all}";
-            hint.text = city.State != CityState.Burning ? ""
-                : flooding > 0 && joined ? "¡La ciudad se inunda! Tira de un diorama para separarlos"
-                : flooding > 0 ? "Espera a que las alcantarillas se traguen el agua"
-                : burning > 0 && joined ? "El agua entra. Vigila el barrio bajo"
-                : burning > 0 && everJoined ? "Aún quedan llamas: vuelve a unir el mar"
+            bloom.text = oasis.Flowered ? "El oasis ha florecido" : $"Oasis: {Mathf.FloorToInt((float)(oasis.Bloom / Oasis.Goal) * 100)} %";
+            hint.text = end ? ""
+                : flooding > 0 && sea && desert ? "El desierto bebe, pero el mar no para de entrar: sepáralo a tiempo"
+                : flooding > 0 && sea ? "¡La ciudad se inunda! Separa el mar o arrima el desierto"
+                : flooding > 0 && desert ? "El desierto se está bebiendo la inundación"
+                : flooding > 0 ? "La ciudad sigue inundada: arrima el desierto para que se beba el agua"
+                : burning > 0 && sea ? "El agua entra. Vigila el barrio bajo"
+                : burning > 0 && everSea ? "Aún quedan llamas: vuelve a unir el mar"
                 : burning > 0 ? "La ciudad arde. Arrastra el mar hasta uno de sus lados"
-                : joined ? "¡Apagado! Separa los dioramas antes de que se inunde" : "¡Apagado!";
+                : oasis.Flowered ? ""
+                : oasis.Bloom > 0.03 ? "El desierto despierta: dale más agua"
+                : sea ? "¡Apagado! El desierto tiene sed: arrímalo antes de que se inunde la ciudad"
+                : "¡Apagado! Ahora el desierto tiene sed: llévale agua";
             hint.style.display = hint.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            bool end = city.State != CityState.Burning;
             card.style.display = end ? DisplayStyle.Flex : DisplayStyle.None;
             if (!end) return;
-            title.text = standing == all ? "¡Ni una casa perdida!" : standing > 0 ? "La ciudad está a salvo" : "No queda nada en pie";
-            text.text = standing == all ? $"Las {all} casas siguen en pie." : $"Siguen en pie {standing} de {all} casas.\nPrueba por otro lado, o separa antes.";
+            title.text = standing == all ? "¡Ni una casa perdida!" : standing > 0 ? "Tres mundos en paz" : "No queda nada en pie";
+            text.text = standing == all ? $"Las {all} casas siguen en pie y el desierto es un vergel." : standing > 0 ? $"El desierto ha florecido y siguen en pie {standing} de {all} casas.\nPrueba por otro lado, o separa antes." : "Prueba a llevar el mar un poco antes.";
         }
 
         static VisualElement Row(VisualElement parent, float bottom)

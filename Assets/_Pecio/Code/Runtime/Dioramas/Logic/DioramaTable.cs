@@ -17,6 +17,8 @@ namespace Pecio.Dioramas.Logic
         public const double Gravity = 7, Friction = 0.35, MaxSpeed = 4, OpenTime = 0.9;
         /// <summary>Hasta dónde se corrige una caja mal enfrentada para que encaje, y cuánto hay que tirar para despegarla.</summary>
         public const double SnapSlide = 4.5, SnapGap = 1.6, PullOff = 1.2;
+        /// <summary>Metros de agua por segundo que se bebe la arena mientras le queda sitio.</summary>
+        public const double SoakRate = 0.045;
         public const double Follow = 14, StepMax = 1.0 / 60;
         /// <summary>Hasta dónde se puede llevar una caja desde el centro de la mesa.</summary>
         public const double Reach = 30;
@@ -203,6 +205,8 @@ namespace Pecio.Dioramas.Logic
                         if (b.Solid[c]) continue;
                         double net = b.QX[j * (N + 1) + i] - b.QX[j * (N + 1) + i + 1] + b.QZ[c] - b.QZ[c + N];
                         b.Water[c] = Math.Max(0, b.Water[c] + dt * net / Diorama.CellArea - dt * b.Drain[c]);
+                        double drink = Math.Min(Math.Min(b.Water[c], dt * SoakRate), b.Capacity[c] - b.Soaked[c]);
+                        if (drink > 0) { b.Water[c] -= drink; b.Soaked[c] += drink; }
                     }
         }
 

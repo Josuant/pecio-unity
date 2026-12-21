@@ -18,7 +18,8 @@ namespace Pecio.Dioramas
         /// <summary>Lo levantada que está de la mesa (al llevarla en la mano).</summary>
         public float Lift { get; private set; }
 
-        Mesh surface, sides;
+        Mesh surface, sides, ground;
+        Color[] groundCol;
         readonly Vector3[] pos = new Vector3[(N + 1) * (N + 1)], nor = new Vector3[(N + 1) * (N + 1)];
         readonly Vector2[] uv = new Vector2[(N + 1) * (N + 1)], wave = new Vector2[(N + 1) * (N + 1)];
         readonly Vector3[] sPos = new Vector3[4 * (N + 1) * 2], sNor = new Vector3[4 * (N + 1) * 2];
@@ -128,7 +129,19 @@ namespace Pecio.Dioramas
                     }
                 }
             }
-            kit.Make("Terreno", transform, solid);
+            ground = kit.Make("Terreno", transform, solid).GetComponent<MeshFilter>().sharedMesh;
+        }
+
+        /// <summary>Vuelve a pintar el suelo de cada celda (solo suelos suaves: sus caras son las primeras de la malla).</summary>
+        public void Repaint(System.Func<int, Color> paint)
+        {
+            groundCol ??= ground.colors;
+            for (int c = 0; c < N * N; c++)
+            {
+                var col = paint(c).linear;
+                for (int k = 0; k < 4; k++) groundCol[c * 4 + k] = col;
+            }
+            ground.colors = groundCol;
         }
 
         void Slab(string name, Material mat, Vector3 at, Vector3 size)

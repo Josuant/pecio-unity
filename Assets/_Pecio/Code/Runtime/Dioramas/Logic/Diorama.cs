@@ -28,6 +28,9 @@ namespace Pecio.Dioramas.Logic
         /// <summary>Metros de agua por segundo que se lleva el desagüe en cada celda (las alcantarillas de la ciudad).</summary>
         public readonly double[] Drain = new double[N * N];
 
+        /// <summary>Cuánta agua se puede beber el suelo de cada celda, en metros (la arena del desierto), y la que lleva.</summary>
+        public readonly double[] Capacity = new double[N * N], Soaked = new double[N * N];
+
         /// <summary>Dónde está el centro de la caja en la mesa y adónde va.</summary>
         public double X, Z, TargetX, TargetZ;
         /// <summary>Velocidad de la caja en la mesa: el agua de dentro lo nota.</summary>

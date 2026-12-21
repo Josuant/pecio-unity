@@ -1,4 +1,4 @@
-// Pecio — los dos mundos del primer prototipo: el mar y la ciudad. Aquí se levanta el terreno de cada caja y se dice
+// Pecio — los mundos del prototipo: el mar, la ciudad y el desierto. Aquí se levanta el terreno de cada caja y se dice
 // dónde va cada casa; lo que arde y lo que se inunda lo lleva CityFire.
 //
 // La ciudad tiene dos barrios: el alto (al fondo, z > TerraceZ), donde empieza el fuego, y el bajo, delante. Los une la
@@ -57,6 +57,35 @@ namespace Pecio.Dioramas.Logic
                 for (int dj = 0; dj < 2; dj++) for (int di = 0; di < 2; di++) d.Drain[Diorama.At(i + di, j + dj)] = SewerRate;
             }
             return d;
+        }
+
+        /// <summary>Lo que se bebe cada metro cuadrado de arena, en metros de agua.</summary>
+        public const double SandCapacity = 0.36;
+        /// <summary>El centro de la hondonada del desierto, donde queda la charca del oasis.</summary>
+        public const double BasinX = 0.6, BasinZ = -1.2;
+
+        public static Diorama Desert(double x, double z)
+        {
+            var d = new Diorama("Desierto", x, z);
+            for (int j = 0; j < Diorama.N; j++)
+                for (int i = 0; i < Diorama.N; i++)
+                {
+                    int c = Diorama.At(i, j);
+                    d.Ground[c] = Sand(Diorama.Center(i), Diorama.Center(j));
+                    d.Capacity[c] = SandCapacity;
+                }
+            return d;
+        }
+
+        /// <summary>
+        /// El suelo del desierto: más bajo que las calles, para que la ciudad se vacíe en él por cualquier lado, con una
+        /// hondonada en medio y las dunas en las esquinas, donde no cierran el paso.
+        /// </summary>
+        public static double Sand(double x, double z)
+        {
+            double Bump(double cx, double cz, double r, double h) => h * Math.Exp(-((x - cx) * (x - cx) + (z - cz) * (z - cz)) / (r * r));
+            return 0.6 + 0.025 * Math.Sin(x * 2.3 + z * 1.1) + 0.02 * Math.Sin(z * 2.9 - x * 0.8)
+                - Bump(BasinX, BasinZ, 3.6, 0.42) + Bump(-6.4, 6.6, 2.6, 1.5) + Bump(6.6, 6.2, 2.9, 1.25) + Bump(6.9, -6.9, 1.9, 0.6) + Bump(-6.9, -6.6, 1.7, 0.45);
         }
 
         /// <summary>El suelo de la ciudad: dos terrazas y la escalera de la avenida.</summary>

@@ -1,6 +1,7 @@
-// Pecio — el prototipo de los dioramas que se unen: la mesa con el mar y la ciudad en llamas. Lee el ratón, mueve la
+// Pecio — el prototipo de los dioramas que se unen: la mesa con el mar, la ciudad en llamas y el desierto. Lee el ratón, mueve la
 // simulación (DioramaTable, CityFire, Floater) y le pasa el resultado a las vistas. El jugador son las manos del
 // coleccionista: coge una caja, la arrima a otra y lo de una pasa a la otra.
+using System.Collections.Generic;
 using Pecio.Camera;
 using Pecio.Dioramas.Logic;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace Pecio.Dioramas
         [SerializeField] UnityEngine.Camera cam;
         [SerializeField] DioramaHud hud;
         [SerializeField] Material solid, water, waterSide, flame, glass, walnut, brass, particle;
-        [Tooltip("Los árboles y la barca que ya hay en Art/Models.")]
+        [Tooltip("Los árboles, las ruinas y la barca que ya hay en Art/Models.")]
         [SerializeField] GameObject[] models;
 
         static readonly int TimeId = Shader.PropertyToID("_PecioTime");
@@ -20,10 +21,13 @@ namespace Pecio.Dioramas
         public DioramaTable Table { get; private set; }
         public CityFire City { get; private set; }
         public Diorama Sea { get; private set; }
+        public Diorama Desert { get; private set; }
+        public Oasis Oasis { get; private set; }
         public Floater Boat { get; private set; }
 
-        BoxView seaView, cityBox;
+        readonly Dictionary<Diorama, BoxView> views = new Dictionary<Diorama, BoxView>();
         CityView cityView;
+        DesertView desertView;
         Puffs puffs;
         Transform world, boat;
         float time, yaw = 24, yawTo = 24, zoom = 1, zoomTo = 1, size = 20, pitch = 41;
@@ -38,7 +42,7 @@ namespace Pecio.Dioramas
             Begin();
         }
 
-        /// <summary>Empieza de nuevo: la mesa con las dos cajas separadas y el fuego recién prendido.</summary>
+        /// <summary>Empieza de nuevo: la mesa con las tres cajas separadas y el fuego recién prendido.</summary>
         public void Begin()
         {
             if (world != null) { if (Application.isPlaying) Destroy(world.gameObject); else DestroyImmediate(world.gameObject); }
@@ -54,33 +58,39 @@ namespace Pecio.Dioramas
             Table.Boxes.Add(Sea = Worlds.Sea(-21, -3.5));
             var city = Worlds.City(0, 0, houses);
             Table.Boxes.Add(city);
+            Table.Boxes.Add(Desert = Worlds.Desert(21, 3.5));
             City = new CityFire(city, houses);
+            Oasis = new Oasis(Desert);
             Boat = new Floater(Sea, 3.2, -3.4, 0.6);
 
             puffs = new GameObject("Partículas").AddComponent<Puffs>();
             puffs.transform.SetParent(world, false);
             puffs.Build(particle);
 
-            seaView = View("Mar");
+            views.Clear();
+            var seaView = View(Sea);
             seaView.Build(Sea, false, SeaPaint, SeaEarth, solid, water, waterSide, glass, walnut, brass);
-            cityBox = View("Ciudad");
+            var cityBox = View(city);
             cityBox.Build(city, true, CityView.Paint, CityView.Earth, solid, water, waterSide, glass, walnut, brass);
             cityView = cityBox.gameObject.AddComponent<CityView>();
             cityView.Build(City, solid, flame, puffs, models);
+            var desertBox = View(Desert);
+            desertBox.Build(Desert, false, DesertView.Paint, DesertView.Earth, solid, water, waterSide, glass, walnut, brass);
+            desertView = desertBox.gameObject.AddComponent<DesertView>();
+            desertView.Build(Oasis, desertBox, solid, puffs, models);
             CityView.Plant(models, "Manglar", seaView.transform, new Vector3(-3.6f, (float)Worlds.SeaFloor(-3.6, 3.4) - 0.1f, 3.4f), 2.6f, 0);
             boat = CityView.Plant(models, "FishingSailboat", world, Vector3.zero, 2.5f, 0);
 
             Table.Joined += OnJoined;
-            Table.Parted += (a, b) => { };
             City.Ignite(1); City.Ignite(2);
             Tick(0);
         }
 
-        BoxView View(string name)
+        BoxView View(Diorama d)
         {
-            var go = new GameObject(name);
+            var go = new GameObject(d.Name);
             go.transform.SetParent(world, false);
-            return go.AddComponent<BoxView>();
+            return views[d] = go.AddComponent<BoxView>();
         }
 
         static Color SeaPaint(float x, float z, float y)
@@ -95,18 +105,17 @@ namespace Pecio.Dioramas
 
         void OnJoined(Diorama a, Diorama b)
         {
-            everJoined = true;
+            everJoined |= a == Sea || b == Sea;
             int side = System.Array.IndexOf(a.Link, b);
-            ViewOf(a).Flash(side); ViewOf(b).Flash((side + 2) % 4);
+            views[a].Flash(side); views[b].Flash((side + 2) % 4);
+            if (a.Volume + b.Volume < 5) return; // nada que salpicar
             // el golpe de agua a lo largo de la unión
             var dir = side == 0 ? Vector3.right : Vector3.forward;
             var along = side == 0 ? Vector3.forward : Vector3.right;
             var mid = new Vector3((float)a.X, BoxView.Plinth + 2, (float)a.Z) + dir * (float)Diorama.Half;
-            float to = a == Sea ? 1 : -1;
+            float to = a.Volume > b.Volume ? 1 : -1;
             for (int k = 0; k < 70; k++) puffs.Drop(mid + along * Random.Range(-7.8f, 7.8f), dir * to * Random.Range(0.5f, 2.5f) + Vector3.up * Random.Range(1.5f, 4.5f));
         }
-
-        BoxView ViewOf(Diorama d) => d == Sea ? seaView : cityBox;
 
         // ---------------------------------------------------------------------------------------------------- jugar
 
@@ -116,11 +125,13 @@ namespace Pecio.Dioramas
             if (Input.GetKeyDown(KeyCode.R)) { Begin(); return; }
             if (Input.GetKeyDown(KeyCode.U)) { hidden = !hidden; hud.Hide(hidden); }
             Tick(Mathf.Min(Time.deltaTime, 0.05f));
-            bool joined = Joined;
-            hud.Show(City, joined, everJoined);
+            hud.Show(City, Oasis, Linked(City.Box, Sea), Linked(City.Box, Desert), everJoined, Done);
         }
 
-        bool Joined { get { foreach (var l in Sea.Link) if (l != null) return true; return false; } }
+        static bool Linked(Diorama a, Diorama b) => System.Array.IndexOf(a.Link, b) >= 0;
+
+        /// <summary>Se acaba cuando la ciudad está a salvo y seca y el oasis ha florecido, o cuando no queda ciudad.</summary>
+        bool Done => City.State == CityState.Ruined || City.State == CityState.Saved && City.Flooding == 0 && Oasis.Flowered || City.Standing == 0;
 
         void Mouse()
         {
@@ -171,14 +182,16 @@ namespace Pecio.Dioramas
             Shader.SetGlobalFloat(TimeId, time);
             Table.Step(dt);
             City.Step(dt);
+            Oasis.Step(dt);
             // la barca, a pasos cortos como el agua
             for (float t = dt; t > 1e-5f; t -= 1f / 60) Boat.Step(Mathf.Min(t, 1f / 60));
-            foreach (var b in Table.Boxes) ViewOf(b).Refresh(dt, Table.Held == b && b.Link[0] == null && b.Link[1] == null && b.Link[2] == null && b.Link[3] == null);
+            foreach (var b in Table.Boxes) views[b].Refresh(dt, Table.Held == b && b.Link[0] == null && b.Link[1] == null && b.Link[2] == null && b.Link[3] == null);
             cityView.Refresh(dt, time);
+            desertView.Refresh(dt);
             if (!Application.isPlaying && dt > 0) puffs.StepByHand(dt);
             if (boat != null)
             {
-                var box = ViewOf(Boat.Box).transform;
+                var box = views[Boat.Box].transform;
                 boat.position = box.TransformPoint(new Vector3((float)Boat.X, (float)Boat.Y - 0.12f + Mathf.Sin(time * 1.7f) * 0.03f, (float)Boat.Z));
                 boat.rotation = box.rotation * Quaternion.Euler(Mathf.Sin(time * 1.3f) * 2, (float)(Boat.Heading * Mathf.Rad2Deg), Boat.Aground ? 11 : Mathf.Sin(time * 1.1f) * 3);
             }

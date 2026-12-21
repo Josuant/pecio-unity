@@ -67,6 +67,9 @@ namespace Pecio.Dioramas
         public void Dust(Vector3 at) =>
             Emit(soft, at, Vector3.up * 0.5f + Jitter(1.6f), Random.Range(0.6f, 1.2f), new Color(0.62f, 0.54f, 0.45f, 0.7f), Random.Range(0.9f, 1.8f));
 
+        public void SandWisp(Vector3 at) =>
+            Emit(soft, at, new Vector3(1.3f, 0.25f, 0.2f) + Jitter(0.25f), Random.Range(0.35f, 0.7f), new Color(0.93f, 0.78f, 0.53f, 0.35f), Random.Range(1f, 1.9f));
+
         public void Ember(Vector3 at) =>
             Emit(drops, at, new Vector3(0.4f, 4.6f, 0.1f) + Jitter(1.4f), Random.Range(0.06f, 0.13f), new Color(1, 0.62f, 0.2f, 1), Random.Range(0.7f, 1.2f));
 

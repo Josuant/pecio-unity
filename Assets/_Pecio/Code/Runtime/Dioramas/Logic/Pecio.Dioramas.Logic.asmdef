@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.Dioramas.Logic",
+  "rootNamespace": "Pecio.Dioramas.Logic",
+  "references": [],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

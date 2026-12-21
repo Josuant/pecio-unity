@@ -40,6 +40,7 @@ namespace Pecio.UI
             var grid = new InventoryGrid(caseSize.x, caseSize.y);
             var session = new CaseSession(catalog, grid, valuation, new CombineSystem(catalog, factory), shop,
                 new Purse { Gold = startGold, Debt = market.Debt });
+            if (data.upgrades != null) session.Upgrades = new Upgrades(data.LoadUpgrades());
 
             // un maletín con un poco de todo: combinaciones pendientes, una pila incompleta, chatarra y una botella con nota
             Put(grid, "corona", 0, 0, gems: new[] { "rubi" });

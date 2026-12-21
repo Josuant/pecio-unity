@@ -1,0 +1,6 @@
+{
+  "name": "Pecio.Camera",
+  "rootNamespace": "Pecio.Camera",
+  "references": ["Pecio.World", "Pecio.World.Logic", "Pecio.Camera.Logic", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "autoReferenced": true
+}

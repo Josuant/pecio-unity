@@ -1,0 +1,7 @@
+{
+  "name": "Pecio.Treasure.Logic",
+  "rootNamespace": "Pecio.Treasure.Logic",
+  "references": ["Pecio.Data", "Pecio.World.Logic"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

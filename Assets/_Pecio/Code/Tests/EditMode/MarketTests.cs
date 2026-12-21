@@ -126,7 +126,7 @@ namespace Pecio.Tests
             w.Market.NewDay(new SystemRandomSource(7));
             Assert.That(w.Market.ActiveOrders.Count, Is.EqualTo(3));
             Assert.That(w.Market.ActiveOrders.Distinct().Count(), Is.EqualTo(3));
-            Assert.That(w.MarketConfig.DemandCategories, Does.Contain(w.Market.Demand));
+            Assert.That(w.MarketConfig.DemandCategories, Has.Member(w.Market.Demand));
         }
 
         [Test]

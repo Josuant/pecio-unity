@@ -17,3 +17,5 @@ MonoBehaviour:
   market: {fileID: 4900000, guid: 326450edb3c760648baeff789dd5540c, type: 3}
   loot: {fileID: 4900000, guid: 7fc01ce0ef179d442a64c4c44c3410f4, type: 3}
   texts: {fileID: 4900000, guid: 85565466dfb5de9408719987f1a770ba, type: 3}
+  placements: {fileID: 4900000, guid: 68eeb3e1d80e86d4db9ece739662cffe, type: 3}
+  upgrades: {fileID: 4900000, guid: 13797eedc3d4c3743a8e7890f84fd3be, type: 3}

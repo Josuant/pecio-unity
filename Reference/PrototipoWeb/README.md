@@ -33,10 +33,11 @@ Luego abre http://localhost:8765. three.js se carga desde un CDN, así que hace 
 
 ## Herramientas
 
-`Tools/export_prototype.mjs` y `Tools/golden_cases.mjs` importan estos módulos con Node y necesitan `three` instalado aquí:
+`Tools/export_prototype.mjs`, `Tools/golden_cases.mjs` y `Tools/golden_dive.mjs` importan estos módulos con Node y necesitan `three` instalado aquí:
 
 ```bash
 cd Reference/PrototipoWeb && npm install && cd ../..
 node Tools/export_prototype.mjs Reference/PrototipoWeb Assets/_Pecio/Data/Json
 node Tools/golden_cases.mjs Reference/PrototipoWeb Assets/_Pecio/Code/Tests/EditMode/Golden/golden_case.json
+node Tools/golden_dive.mjs Reference/PrototipoWeb Assets/_Pecio/Code/Tests/EditMode/Golden/golden_dive.json
 ```

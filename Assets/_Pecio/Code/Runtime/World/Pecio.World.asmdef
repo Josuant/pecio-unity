@@ -1,0 +1,6 @@
+{
+  "name": "Pecio.World",
+  "rootNamespace": "Pecio.World",
+  "references": ["Pecio.World.Logic"],
+  "autoReferenced": true
+}

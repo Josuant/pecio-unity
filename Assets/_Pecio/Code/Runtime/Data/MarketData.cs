@@ -37,4 +37,19 @@ namespace Pecio.Data
 
         public OrderDef Order(string id) => Orders.Find(o => o.Id == id);
     }
+
+    /// <summary>
+    /// Una mejora de la Lonja (state.js: UPG). Cada nivel es una lista de valores: uno solo (metros, segundos, ×velas,
+    /// sonar 0/1) o dos para el maletín (columnas, filas). Hay un coste menos que niveles: el nivel 0 es el de salida.
+    /// </summary>
+    public sealed class UpgradeDef
+    {
+        public string Id;
+        public string Name;
+        public string Description;
+        public double[][] Levels = Array.Empty<double[]>();
+        public int[] Costs = Array.Empty<int>();
+
+        public int MaxLevel => Levels.Length - 1;
+    }
 }

@@ -18,3 +18,6 @@
 
 # prototipo web: dependencias de Node
 node_modules/
+
+# entrada de modelos de Meshy (zips y originales pesados; lo que va al juego sale en Assets/_Pecio/Art/Models)
+MeshyEntrada/

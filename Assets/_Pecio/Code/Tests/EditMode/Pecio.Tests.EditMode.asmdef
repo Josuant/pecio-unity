@@ -1,7 +1,7 @@
 {
   "name": "Pecio.Tests.EditMode",
   "rootNamespace": "Pecio.Tests",
-  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "Pecio.Data", "Pecio.Data.Json", "Pecio.Inventory", "Pecio.Market", "Pecio.UI.Logic"],
+  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "Pecio.Data", "Pecio.Data.Json", "Pecio.Inventory", "Pecio.Market", "Pecio.UI.Logic", "Pecio.World.Logic", "Pecio.Boat.Logic", "Pecio.Diver.Logic", "Pecio.Camera.Logic", "Pecio.Treasure.Logic", "Pecio.Core.Logic", "Pecio.Audio.Logic"],
   "includePlatforms": ["Editor"],
   "overrideReferences": true,
   "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],

@@ -15,16 +15,19 @@ namespace Pecio.Camera
 
         Material material;
         StudioPass pass;
+        DepthPass depth;
 
         public override void Create()
         {
             pass = new StudioPass { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
+            depth = new DepthPass();
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
             if (renderingData.cameraData.cameraType != CameraType.Game) return;
             if (!renderingData.cameraData.camera.TryGetComponent(out StudioPost post) || !post.isActiveAndEnabled) return;
+            if (post.depthForWater) renderer.EnqueuePass(depth);
             if (material == null)
             {
                 if (shader == null) shader = Shader.Find(StudioPost.ShaderName);
@@ -42,6 +45,18 @@ namespace Pecio.Camera
         {
             CoreUtils.Destroy(material);
             material = null;
+        }
+
+        /// <summary>No dibuja nada: solo hace que URP tenga lista la textura de profundidad antes de lo transparente.</summary>
+        sealed class DepthPass : ScriptableRenderPass
+        {
+            public DepthPass()
+            {
+                renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
+                ConfigureInput(ScriptableRenderPassInput.Depth);
+            }
+
+            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame) { }
         }
 
         sealed class StudioPass : ScriptableRenderPass

@@ -24,6 +24,9 @@ namespace Pecio.Camera
         [Tooltip("Radio del filtro pictórico (Kuwahara) en píxeles a 1080 de alto; 0 lo quita. Aplana las superficies en manchas de color.")]
         [Range(0, 6)] public float paint = 3f;
 
+        [Tooltip("La profundidad de lo opaco, lista antes de lo transparente: la necesita un agua que deje ver el fondo (Pecio/Water, Pecio/DioramaWater). El renderer, por su ajuste, la copia después.")]
+        public bool depthForWater;
+
         static readonly int TiltId = Shader.PropertyToID("_PecioTilt");
         static readonly int FinalId = Shader.PropertyToID("_PecioFinal");
         static readonly int GradeId = Shader.PropertyToID("_PecioGrade");

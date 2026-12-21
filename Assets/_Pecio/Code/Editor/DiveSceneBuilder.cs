@@ -135,7 +135,7 @@ namespace Pecio.Editor
                 Set(sound, "combatMusic", AssetDatabase.LoadAssetAtPath<AudioClip>(fight));
             }
             var dioramaCam = camGo.AddComponent<DioramaCamera>();
-            camGo.AddComponent<StudioPost>(); // tilt-shift, ACES, viñeta y grano (fx.js: Post)
+            camGo.AddComponent<StudioPost>().depthForWater = true; // tilt-shift, ACES, viñeta y grano (fx.js: Post); Pecio/Water lee la profundidad
             UrpSetup.EnsureStudioPost();
 
             var seabed = new GameObject("Fondo", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));

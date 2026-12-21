@@ -249,6 +249,7 @@ MonoBehaviour:
   grain: 0.022
   grade: 1
   paint: 3
+  depthForWater: 1
 --- !u!81 &17575824
 AudioListener:
   m_ObjectHideFlags: 0

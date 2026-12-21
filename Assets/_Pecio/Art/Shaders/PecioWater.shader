@@ -159,7 +159,7 @@ Shader "Pecio/Water"
                 float2 suv = GetNormalizedScreenSpaceUV(i.positionCS);
                 float surf = -TransformWorldToView(w).z;
                 float thick = EyeDepth(SampleSceneDepth(suv)) - surf;
-                float3 nV = TransformWorldToViewDir(N);
+                float3 nV = TransformWorldToViewDir(N - float3(0, 1, 0)); // solo lo que se inclina: con el agua quieta, nada se mueve de sitio
                 float2 ruv = suv + nV.xy * 0.035 * saturate(thick / 3.0);
                 // lo que se lee desplazado tiene que estar bajo el agua: ni delante de ella ni por encima (la barca, al
                 // fondo de la pantalla, puede estar más lejos que el agua de delante y aun así fuera: salía repetida)

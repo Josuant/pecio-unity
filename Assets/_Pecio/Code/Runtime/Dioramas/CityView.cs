@@ -29,6 +29,8 @@ namespace Pecio.Dioramas
         readonly List<House> houses = new List<House>();
         readonly Dictionary<Building, House> byBuilding = new Dictionary<Building, House>();
         Puffs puffs;
+        Diorama box;
+        float spout;
 
         /// <summary>El color de cada losa de la calle.</summary>
         public static Color Paint(float x, float z, float y)
@@ -52,6 +54,7 @@ namespace Pecio.Dioramas
         public void Build(CityFire city, Material solid, Material flame, Puffs puffs, GameObject[] trees)
         {
             this.puffs = puffs;
+            box = city.Box;
             int n = 0;
             foreach (var b in city.Buildings) { var h = Raise(b, n++, solid, flame); houses.Add(h); byBuilding[b] = h; }
             Dress(solid, trees);
@@ -281,6 +284,14 @@ namespace Pecio.Dioramas
 
         public void Refresh(float dt, float time)
         {
+            // con la alcantarilla llena y el agua empujando, las bocas escupen
+            spout = Mathf.Min(6, spout + dt * 260 * Mathf.Max(0, (float)-box.Cave.Street));
+            for (; spout >= 1; spout--)
+            {
+                int k = Random.Range(0, Worlds.Sewers.GetLength(0));
+                var at = new Vector3((float)Worlds.Sewers[k, 0] + 0.17f, (float)Worlds.LowStreet + 0.2f, (float)Worlds.Sewers[k, 1] + 0.17f);
+                puffs.Drop(transform.TransformPoint(at), new Vector3(Random.Range(-0.7f, 0.7f), Random.Range(2.5f, 4.5f), Random.Range(-0.7f, 0.7f)));
+            }
             foreach (var h in houses)
             {
                 var b = h.B;

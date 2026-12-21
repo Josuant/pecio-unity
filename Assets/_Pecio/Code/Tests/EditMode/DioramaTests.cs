@@ -64,7 +64,7 @@ namespace Pecio.Tests
             Assert.AreSame(sea, city.Link[(int)side]);
             Assert.AreEqual(1, city.Open[(int)side], 1e-9);
             Assert.Greater(city.Volume, 20);
-            Assert.AreEqual(total, sea.Volume + city.Volume, total * 1e-6);
+            Assert.AreEqual(total, sea.Volume + city.Volume + city.Cave.Volume, total * 1e-6);
         }
 
         [Test]
@@ -133,7 +133,7 @@ namespace Pecio.Tests
             Run(t, f, hold, () => { foreach (var b in f.Buildings) if (b.Base > 1) peak = Math.Max(peak, b.Depth); else low = Math.Max(low, b.Depth); });
             if (hold < 100) { t.Grab(sea); t.Drag(x * 1.5, z * 1.5); t.Release(); }
             for (int k = 0; k < 120 && f.State == CityState.Burning; k++) Run(t, f, 1); // hasta que se decida
-            return (f, $"({x},{z}) {hold} s: {f.State}, en pie {f.Standing}/{f.Buildings.Count}, ardiendo {f.Burning}, agua arriba {peak:F2} abajo {low:F2}, quedan {city.Volume:F0} m3 en la ciudad y {sea.Volume:F0} en el mar");
+            return (f, $"({x},{z}) {hold} s: {f.State}, en pie {f.Standing}/{f.Buildings.Count}, ardiendo {f.Burning}, agua arriba {peak:F2} abajo {low:F2}, quedan {city.Volume:F0} m3 en la ciudad y {sea.Volume:F0} en el mar, alcantarilla {city.Cave.Full:P0}");
         }
 
         [Test]
@@ -171,7 +171,7 @@ namespace Pecio.Tests
             if (!chain) Join(t, desert, desertX, desertZ);
             double spent = 0;
             for (; spent < 90 && !(f.State == CityState.Saved && f.Flooding == 0 && oasis.Flowered); spent++) Go(1);
-            return (f, oasis, $"mar ({seaX},{seaZ}) {hold} s, desierto ({desertX},{desertZ}) {(chain ? "en cadena" : "después")}: {f.State} en pie {f.Standing}, florecido {oasis.Bloom:P0} a los {spent} s, bebida {Sum(desert.Soaked):F0} m3, charca {desert.Volume:F0} m3, ciudad {city.Volume:F0} m3");
+            return (f, oasis, $"mar ({seaX},{seaZ}) {hold} s, desierto ({desertX},{desertZ}) {(chain ? "en cadena" : "después")}: {f.State} en pie {f.Standing}, florecido {oasis.Bloom:P0} a los {spent} s, bebida {Sum(desert.Soaked):F0} m3, charca {desert.Volume:F0} m3, ciudad {city.Volume:F0} m3, alcantarilla {city.Cave.Full:P0}, caverna {desert.Cave.Volume:F0} m3 y ha dado {desert.Cave.Given:F0}");
         }
 
         static double Sum(double[] a) { double s = 0; foreach (double v in a) s += v; return s * Diorama.CellArea; }
@@ -195,12 +195,67 @@ namespace Pecio.Tests
             var t = Table(out var sea, out _, out _);
             var desert = Worlds.Desert(22, 0);
             t.Boxes.Clear(); t.Boxes.Add(sea); t.Boxes.Add(desert);
-            double total = sea.Volume;
+            double total = sea.Volume + desert.Cave.Volume;
             Join(t, sea, 6, 0);
             Run(t, null, 25);
-            Assert.AreEqual(total, sea.Volume + desert.Volume + Sum(desert.Soaked), total * 1e-6);
+            Assert.AreEqual(total, sea.Volume + desert.Volume + Sum(desert.Soaked) + desert.Cave.Volume, total * 1e-6);
             for (int c = 0; c < desert.Soaked.Length; c++) Assert.LessOrEqual(desert.Soaked[c], desert.Capacity[c] + 1e-12);
             Assert.Greater(desert.Volume, 1, "saturada la arena, queda una charca");
+        }
+
+        [Test]
+        public void Alcantarilla_SeLlenaYDejaDeTragar()
+        {
+            var t = Table(out _, out var city, out _);
+            for (int c = 0; c < city.Water.Length; c++) if (!city.Solid[c] && city.Ground[c] < 1) city.Water[c] = 0.6;
+            double total = city.Volume;
+            Run(t, null, 10);
+            double early = city.Cave.Volume;
+            Assert.Greater(early, 1.5);
+            Run(t, null, 400);
+            Assert.AreEqual(total, city.Volume + city.Cave.Volume, total * 1e-6, "lo que traga no se pierde");
+            Assert.AreEqual(1, city.Cave.Full, 1e-9);
+            Assert.Greater(city.Volume, 3, "llena la alcantarilla, la calle se queda con agua");
+            Assert.AreEqual(0, city.Cave.Street, 0.01);
+        }
+
+        [Test]
+        public void Alcantarilla_ConElMarEncimaDevuelveElAguaALaCalle()
+        {
+            var t = Table(out _, out var city, out _);
+            city.Cave.Volume = city.Cave.VolumeAt(2.2);
+            t.Step(Dt);
+            Assert.Less(city.Cave.Street, 0);
+            Assert.Greater(city.Volume, 0);
+        }
+
+        [Test]
+        public void Subsuelo_LaCiudadVaciaSuAlcantarillaEnElDesiertoYBrotaDesdeAbajo()
+        {
+            var t = Table(out var sea, out var city, out _);
+            var desert = Worlds.Desert(22, 0);
+            t.Boxes.Remove(sea); t.Boxes.Add(desert);
+            city.Cave.Volume = city.Cave.Room; // la calle, seca
+            double total = city.Cave.Volume + desert.Cave.Volume;
+            var oasis = new Oasis(desert);
+            Join(t, desert, 16, 0);
+            Run(t, null, 90, () => oasis.Step(Dt));
+            TestContext.WriteLine($"alcantarilla {city.Cave.Volume:F1} m3, caverna {desert.Cave.Volume:F1} m3, dado {desert.Cave.Given:F1} m3, florecido {oasis.Bloom:P0}");
+            Assert.AreEqual(total, city.Cave.Volume + desert.Cave.Volume + Sum(desert.Soaked) + city.Volume + desert.Volume, total * 1e-6);
+            Assert.Less(city.Cave.Full, 0.3);
+            Assert.Greater(oasis.Bloom, 0.05);
+            Assert.IsFalse(oasis.Flowered, "por debajo ayuda, pero no basta");
+            int basin = Diorama.At(Diorama.Index(Worlds.BasinX), Diorama.Index(Worlds.BasinZ));
+            Assert.Greater(oasis.Grown[basin], 0.9);
+        }
+
+        [Test]
+        public void Subsuelo_SeparadasNoPasaNada()
+        {
+            var t = Table(out _, out var city, out _);
+            city.Cave.Volume = 20;
+            Run(t, null, 5);
+            Assert.AreEqual(20, city.Cave.Volume, 1e-9);
         }
 
         [Test]

@@ -13,7 +13,7 @@ namespace Pecio.Dioramas
 
         public event System.Action Restart;
         VisualElement root, card;
-        Label fires, houses, bloom, hint, title, text;
+        Label fires, houses, sewer, bloom, hint, title, text;
 
         void OnEnable()
         {
@@ -27,6 +27,7 @@ namespace Pecio.Dioramas
             var name = Text(top, 24, Sepia); name.text = "Tres mundos"; name.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
             fires = Text(top, 20, Rust);
             houses = Text(top, 20, Teal);
+            sewer = Text(top, 20, Teal);
             bloom = Text(top, 20, new Color(0.25f, 0.42f, 0.16f));
 
             var row = Row(root, 40);
@@ -70,16 +71,20 @@ namespace Pecio.Dioramas
             int burning = city.Burning, flooding = city.Flooding, standing = city.Standing, all = city.Buildings.Count;
             fires.text = burning > 0 ? $"Casas en llamas: {burning}" : "Sin incendios";
             houses.text = $"Casas en pie: {standing} de {all}";
+            float full = (float)city.Box.Cave.Full;
+            sewer.text = full > 0.98f ? "Alcantarillas: llenas" : $"Alcantarillas: {Mathf.FloorToInt(full * 100)} %";
             bloom.text = oasis.Flowered ? "El oasis ha florecido" : $"Oasis: {Mathf.FloorToInt((float)(oasis.Bloom / Oasis.Goal) * 100)} %";
             hint.text = end ? ""
                 : flooding > 0 && sea && desert ? "El desierto bebe, pero el mar no para de entrar: sepáralo a tiempo"
                 : flooding > 0 && sea ? "¡La ciudad se inunda! Separa el mar o arrima el desierto"
                 : flooding > 0 && desert ? "El desierto se está bebiendo la inundación"
+                : flooding > 0 && full > 0.98f ? "Las alcantarillas ya no tragan: arrima el desierto para vaciarlas"
                 : flooding > 0 ? "La ciudad sigue inundada: arrima el desierto para que se beba el agua"
                 : burning > 0 && sea ? "El agua entra. Vigila el barrio bajo"
                 : burning > 0 && everSea ? "Aún quedan llamas: vuelve a unir el mar"
                 : burning > 0 ? "La ciudad arde. Arrastra el mar hasta uno de sus lados"
                 : oasis.Flowered ? ""
+                : desert && full > 0.05f ? "El agua corre bajo tierra: el oasis bebe de la caverna"
                 : oasis.Bloom > 0.03 ? "El desierto despierta: dale más agua"
                 : sea ? "¡Apagado! El desierto tiene sed: arrímalo antes de que se inunde la ciudad"
                 : "¡Apagado! Ahora el desierto tiene sed: llévale agua";

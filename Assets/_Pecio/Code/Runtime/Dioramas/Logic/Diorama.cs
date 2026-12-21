@@ -34,6 +34,9 @@ namespace Pecio.Dioramas.Logic
         /// </summary>
         public readonly double[] Below = new double[N * N];
 
+        /// <summary>El subsuelo, adonde va lo que se traga Drain (null: no tiene, y lo tragado desaparece).</summary>
+        public Cave Cave;
+
         /// <summary>Cuánta agua se puede beber el suelo de cada celda, en metros (la arena del desierto), y la que lleva.</summary>
         public readonly double[] Capacity = new double[N * N], Soaked = new double[N * N];
 

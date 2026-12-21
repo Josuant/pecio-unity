@@ -33,6 +33,7 @@ namespace Pecio.Editor
             var water = Mat("M_Diorama_Agua", "Pecio/DioramaWater", m => m.SetFloat("_Side", 0));
             var side = Mat("M_Diorama_AguaCorte", "Pecio/DioramaWater", m => { m.SetFloat("_Side", 1); m.renderQueue = (int)RenderQueue.Transparent - 9; });
             var flame = Mat("M_Diorama_Llama", "Pecio/DioramaFlame", null);
+            var under = Mat("M_Diorama_Subsuelo", "Pecio/DioramaUnder", null);
             var glass = Mat("M_Diorama_Cristal", "Pecio/DioramaGlass", null);
 
             // la misma luz de estudio que la escena de la barca (DiveSceneBuilder), con el cielo algo más oscuro para el fuego
@@ -70,7 +71,7 @@ namespace Pecio.Editor
             var so = new SerializedObject(game);
             void Set(string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
             Set("cam", cam); Set("hud", hud);
-            Set("solid", solid); Set("water", water); Set("waterSide", side); Set("flame", flame); Set("glass", glass);
+            Set("solid", solid); Set("water", water); Set("waterSide", side); Set("flame", flame); Set("glass", glass); Set("under", under);
             Set("walnut", Mat("M_Estudio_Nogal", null, null)); Set("brass", Mat("M_Estudio_Laton", null, null));
             Set("particle", Mat("M_Particulas", null, null));
             var models = Models("Trees").Concat(Models("Boat")).Concat(Models("Sites")).Concat(Models("Props"))

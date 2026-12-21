@@ -121,6 +121,7 @@ namespace Pecio.Dioramas.Logic
                 MoveBoxes(h);
                 OpenWalls(h);
                 Flow(h);
+                Under(h);
             }
         }
 
@@ -198,16 +199,110 @@ namespace Pecio.Dioramas.Logic
                     }
             }
             foreach (var b in Boxes)
+            {
+                double level = b.Cave?.Level ?? 0, down = 0;
                 for (int j = 0; j < N; j++)
                     for (int i = 0; i < N; i++)
                     {
                         int c = Diorama.At(i, j);
                         if (b.Solid[c]) continue;
                         double net = b.QX[j * (N + 1) + i] - b.QX[j * (N + 1) + i + 1] + b.QZ[c] - b.QZ[c + N];
-                        b.Water[c] = Math.Max(0, b.Water[c] + dt * net / Diorama.CellArea - dt * b.Drain[c]);
+                        b.Water[c] = Math.Max(0, b.Water[c] + dt * net / Diorama.CellArea);
+                        if (b.Drain[c] > 0) down += Sewer(b, c, level, dt);
                         double drink = Math.Min(Math.Min(b.Water[c], dt * SoakRate), b.Capacity[c] - b.Soaked[c]);
                         if (drink > 0) { b.Water[c] -= drink; b.Soaked[c] += drink; }
                     }
+                if (b.Cave == null) continue;
+                b.Cave.Volume = Math.Max(0, b.Cave.Volume + down);
+                b.Cave.Street = down / dt;
+            }
+        }
+
+        // ----------------------------------------------------------------------------------------------- el subsuelo
+
+        /// <summary>
+        /// Lo que traga la boca de esa celda, en m³. Con el agua de abajo cerca de la de la calle traga menos, y si la de
+        /// abajo empuja desde más alto, sale por la boca (negativo).
+        /// </summary>
+        static double Sewer(Diorama b, int c, double level, double dt)
+        {
+            double f = b.Cave == null ? 1 : Clamp((b.Ground[c] + b.Water[c] - level) / 0.3, 1);
+            double v = Math.Min(b.Water[c], f * dt * b.Drain[c]);
+            b.Water[c] -= v;
+            return v * Diorama.CellArea;
+        }
+
+        void Under(double dt)
+        {
+            foreach (var b in Boxes) if (b.Cave != null) Array.Clear(b.Cave.Out, 0, 4);
+            foreach (var a in Boxes)
+                for (int s = 0; s < 2; s++)
+                {
+                    var b = a.Link[s];
+                    if (b == null || a.Open[s] <= 0 || a.Cave == null && b.Cave == null) continue;
+                    // por debajo del suelo de la galería, la altura del agua no cuenta: cae
+                    double fall = Math.Max(Head(a, s), Cave.Mouth) - Math.Max(Head(b, s + 2), Cave.Mouth);
+                    double v = Math.Abs(fall) * Cave.Rate * a.Open[s] * dt;
+                    v = fall > 0 ? Pour(a, s, b, s + 2, v) : -Pour(b, s + 2, a, s, v);
+                    if (a.Cave != null) a.Cave.Out[s] = v / dt;
+                    if (b.Cave != null) b.Cave.Out[s + 2] = -v / dt;
+                }
+            foreach (var b in Boxes) if (b.Cave?.WickFrom != null) Wick(b, dt);
+        }
+
+        /// <summary>La altura del agua que da a la galería de ese lado: la del subsuelo o, en el mar, la de la orilla.</summary>
+        static double Head(Diorama d, int side)
+        {
+            if (d.Cave != null) return d.Cave.Level;
+            double h = 0; int n = 0;
+            for (int k = 0; k < Diorama.N; k++)
+            {
+                int c = Edge(side, k);
+                if (d.Water[c] <= Diorama.Dry) continue;
+                h += d.Ground[c] + d.Water[c]; n++;
+            }
+            return n > 0 ? h / n : Cave.Mouth;
+        }
+
+        static int Edge(int side, int k) => side == 0 ? Diorama.At(Diorama.N - 1, k) : side == 1 ? Diorama.At(k, Diorama.N - 1) : side == 2 ? Diorama.At(0, k) : Diorama.At(k, 0);
+
+        /// <summary>Pasa hasta v m³ de una caja a otra por la galería y devuelve los que han pasado de verdad.</summary>
+        static double Pour(Diorama from, int side, Diorama to, int other, double v)
+        {
+            if (from.Cave != null)
+            {
+                v = Math.Min(v, Math.Max(0, from.Cave.Volume - from.Cave.VolumeAt(Cave.Mouth)));
+                from.Cave.Volume -= v;
+            }
+            else
+            {
+                double have = 0;
+                for (int k = 0; k < Diorama.N; k++) have += from.Water[Edge(side, k)];
+                have *= Diorama.CellArea;
+                if (have <= 0) return 0;
+                v = Math.Min(v, have * 0.2);
+                for (int k = 0; k < Diorama.N; k++) from.Water[Edge(side, k)] *= 1 - v / have;
+            }
+            if (to.Cave != null) { to.Cave.Volume += v; return v; }
+            int free = 0;
+            for (int k = 0; k < Diorama.N; k++) if (!to.Solid[Edge(other, k)]) free++;
+            for (int k = 0; k < Diorama.N; k++) if (!to.Solid[Edge(other, k)]) to.Water[Edge(other, k)] += v / (free * Diorama.CellArea);
+            return v;
+        }
+
+        /// <summary>La arena se moja desde abajo con el agua de la caverna.</summary>
+        static void Wick(Diorama b, double dt)
+        {
+            var cave = b.Cave;
+            double level = cave.Level, want = 0;
+            double Thirst(int c) => level < cave.WickFrom[c] ? 0 : Math.Max(0, Math.Min(dt * Cave.WickRate, b.Capacity[c] * Cave.WickMax - b.Soaked[c]));
+            for (int c = 0; c < b.Soaked.Length; c++) want += Thirst(c);
+            want *= Diorama.CellArea;
+            if (want <= 0) return;
+            double k = Math.Min(1, cave.Volume / want);
+            for (int c = 0; c < b.Soaked.Length; c++) b.Soaked[c] += k * Thirst(c);
+            cave.Volume = Math.Max(0, cave.Volume - k * want);
+            cave.Given += k * want;
         }
 
         /// <summary>La cara entre la celda (i0, j0) y la (i1, j1): el desnivel la acelera y de ahí sale el caudal.</summary>

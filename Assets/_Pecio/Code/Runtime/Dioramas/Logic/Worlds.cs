@@ -74,11 +74,15 @@ namespace Pecio.Dioramas.Logic
                 int i = Math.Min(Diorama.Index(Sewers[k, 0]), Diorama.N - 2), j = Diorama.Index(Sewers[k, 1]);
                 for (int dj = 0; dj < 2; dj++) for (int di = 0; di < 2; di++) d.Drain[Diorama.At(i + di, j + dj)] = SewerRate;
             }
+            // la alcantarilla, la bodega y los pozos, que suben hasta la calle
+            d.Cave = new Cave(-0.95, new[] { Cave.Mouth, -0.95, 13 }, new[] { -2.1, -0.5, 5 }, new[] { -0.95, 99, 1.5 });
             return d;
         }
 
         /// <summary>Lo que se bebe cada metro cuadrado de arena, en metros de agua.</summary>
         public const double SandCapacity = 0.36;
+        /// <summary>El suelo de la caverna de debajo del desierto.</summary>
+        public const double CavernFloor = -5.9;
         /// <summary>El centro de la hondonada del desierto, donde queda la charca del oasis.</summary>
         public const double BasinX = 0.6, BasinZ = -1.2;
 
@@ -92,6 +96,14 @@ namespace Pecio.Dioramas.Logic
                     d.Ground[c] = Sand(Diorama.Center(i), Diorama.Center(j));
                     d.Capacity[c] = SandCapacity;
                 }
+            // la caverna, con un poco de agua, y la arena de encima, que deja menos sitio
+            d.Cave = new Cave(-4.9, new[] { CavernFloor, -4.9, 26 }, new[] { -4.9, 99, 9 }) { Volume = 3, WickFrom = new double[Diorama.N * Diorama.N] };
+            // la humedad sube primero a la hondonada y luego al llano; a las dunas no llega
+            for (int c = 0; c < d.Ground.Length; c++)
+            {
+                double rise = (d.Ground[c] - 0.18) / 0.42;
+                d.Cave.WickFrom[c] = rise > 1.2 ? 1e9 : CavernFloor + 0.3 + 0.5 * Math.Max(0, rise);
+            }
             return d;
         }
 

@@ -15,7 +15,8 @@ Abrir `Scenes/Test_Dioramas.unity` y dar a Play (si falta, menú **Pecio › Cre
 ## Dónde está cada cosa
 
 - `Code/Runtime/Dioramas/Logic` (sin Unity, con pruebas en `DioramaTests.cs`):
-  - `Diorama`: una caja de 16 m en 48×48 celdas, con suelo, agua, macizos y desagües.
+  - `Diorama`: una caja de 16 m en 48×48 celdas, con suelo, agua, macizos, desagües y subsuelo.
+  - `Cave`: el subsuelo de una caja.
   - `DioramaTable`: mover, encajar, unir y separar cajas, y el agua que corre por todas. Admite más de dos cajas.
   - `Worlds`: el terreno del mar, la ciudad y el desierto, y dónde van las casas.
   - `CityFire`: arder, contagiar, apagarse, inundarse y el final de la partida.
@@ -35,6 +36,20 @@ El agua necesita la profundidad de lo opaco **antes** de lo transparente, y el r
 Lo hondo es solo para la vista. El agua que corre sigue teniendo 2,4 m, y el resto del mar es agua quieta
 (`Diorama.Below`): si contase, al abrir la pared caería sobre la ciudad varias veces más agua y no habría dilema. En el
 sombreador del agua, el fondo de la caja va escrito a mano (1 m): si cambia `Plinth`, hay que cambiarlo también ahí.
+
+## El subsuelo
+
+Las cajas también se comunican por debajo. Cada una puede tener un `Cave`: huecos comunicados con el agua a la misma
+altura en todos, y galerías que llegan a los cuatro lados a la misma altura (`Cave.Mouth`). `DioramaTable.Under` pasa el
+agua de una a otra según el desnivel. El agua no se crea ni se pierde: hay pruebas de ello.
+
+- **Ciudad:** lo que tragan las bocas de la calle va a la alcantarilla y la bodega (unos 33 m³). Al llenarse dejan de
+  tragar y, si el agua de abajo empuja desde más alto, la devuelven a la calle.
+- **Mar:** no tiene `Cave`; su orilla da a las galerías de la otra caja y las llena.
+- **Desierto:** el agua cae a la caverna, y desde ahí moja la arena por debajo (`WickFrom`), primero la hondonada. Sirve
+  hasta la mitad de lo que puede beber la arena: ayuda al oasis, pero no lo hace florecer sola.
+
+Se ve en los cortes: `Cutaway` dibuja los huecos y la forma del agua, y `DioramaUnder.shader` la enseña hasta su altura.
 
 ## Capturas
 

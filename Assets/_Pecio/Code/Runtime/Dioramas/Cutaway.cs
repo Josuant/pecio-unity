@@ -24,13 +24,13 @@ namespace Pecio.Dioramas
             along = Vector3.Cross(outward, Vector3.up);
         }
 
-        Vector3 P(float u, float y, int layer) => outward * (Half + 0.012f * layer) + along * u + Vector3.up * y;
+        Vector3 P(float u, float y, float layer) => outward * (Half + 0.012f * layer) + along * u + Vector3.up * y;
 
         // ------------------------------------------------------------------------------------------------- las formas
 
-        void Rect(float u0, float y0, float u1, float y1, Color c, int l) => k.Quad(P(u0, y0, l), P(u0, y1, l), P(u1, y1, l), P(u1, y0, l), c);
+        void Rect(float u0, float y0, float u1, float y1, Color c, float l) => k.Quad(P(u0, y0, l), P(u0, y1, l), P(u1, y1, l), P(u1, y0, l), c);
 
-        void Blob(float u, float y, float rx, float ry, Color c, int l, float rough = 0.18f)
+        void Blob(float u, float y, float rx, float ry, Color c, float l, float rough = 0.18f)
         {
             const int n = 10;
             var p = new Vector3[n];
@@ -43,7 +43,7 @@ namespace Pecio.Dioramas
             for (int i = 0; i < n; i++) k.Quad(mid, p[i], p[(i + 1) % n], p[(i + 1) % n], c);
         }
 
-        void Line(float u0, float y0, float u1, float y1, float w0, float w1, Color c, int l)
+        void Line(float u0, float y0, float u1, float y1, float w0, float w1, Color c, float l)
         {
             var d = new Vector2(u1 - u0, y1 - y0).normalized;
             var n = new Vector2(-d.y, d.x);
@@ -52,7 +52,7 @@ namespace Pecio.Dioramas
         }
 
         /// <summary>Un hueco con la bóveda de medio punto, con su base en (u, y).</summary>
-        void Arch(float u, float y, float w, float h, Color c, int l)
+        void Arch(float u, float y, float w, float h, Color c, float l)
         {
             float r = w / 2, spring = y + h - r;
             Rect(u - r, y, u + r, spring, c, l);
@@ -66,7 +66,7 @@ namespace Pecio.Dioramas
         }
 
         /// <summary>El hueco con su rosca de dovelas de dos tonos y el interior que se oscurece hacia dentro.</summary>
-        void Vault(float u, float y, float w, float h, Color brick, Color inside, int l)
+        void Vault(float u, float y, float w, float h, Color brick, Color inside, float l)
         {
             float t = 0.26f, r = w / 2 + t, spring = y + h - w / 2;
             int rows = Mathf.Max(1, Mathf.RoundToInt((spring - y) / 0.3f));
@@ -99,7 +99,7 @@ namespace Pecio.Dioramas
             }
         }
 
-        void Jar(float u, float y, float s, float lean, Color c, int l)
+        void Jar(float u, float y, float s, float lean, Color c, float l)
         {
             Vector2 Q(float x, float up) { float a = lean * Mathf.Deg2Rad; return new Vector2(u + (x * Mathf.Cos(a) - up * Mathf.Sin(a)) * s, y + (x * Mathf.Sin(a) + up * Mathf.Cos(a)) * s); }
             var body = Q(0, 0.45f);
@@ -110,12 +110,98 @@ namespace Pecio.Dioramas
             Line(b0.x, b0.y, b1.x, b1.y, 0.09f * s, 0.09f * s, C("#6b3a2a"), l + 1);
         }
 
+        // -------------------------------------------------------------------------------- lo que se comunica (Logic.Cave)
+
+        const float Mouth = (float)Logic.Cave.Mouth, Lintel = Mouth + 0.75f, Wet = 9;
+        const float SewerU = -3.4f, SewerW = 3, SewerH = 2.35f, CellarU = 3.7f, CellarW = 2.5f, CellarH = 1.75f, CellarY = -2.1f, WellU = 7, WellW = 0.5f;
+        static readonly Color Dark = MeshKit.Hex("#3a3236"), Water = Color.black, Running = Color.green, FromStreet = Color.blue, Damp = Color.red;
+
+        /// <summary>Un tramo de galería: el hueco, y arriba y abajo su hilada de piedra.</summary>
+        void Gallery(float u0, float u1, Color stone)
+        {
+            if (u0 > u1) (u0, u1) = (u1, u0);
+            int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / 0.45f));
+            for (int i = 0; i < n; i++)
+            {
+                float a = Mathf.Lerp(u0, u1, (float)i / n), b = Mathf.Lerp(u0, u1, (i + 1f) / n);
+                Rect(a, Lintel, b, Lintel + 0.17f, i % 2 == 0 ? stone : stone * 0.86f, 5);
+                Rect(a, Mouth - 0.17f, b, Mouth, i % 2 == 0 ? stone * 0.86f : stone, 5);
+            }
+            Rect(u0, Mouth, u1, Lintel, Dark, 5.5f);
+            Rect(u0, Mouth + 0.1f, u1, Lintel - 0.22f, Dark * 0.6f, 6);
+        }
+
+        /// <summary>Una franja de suelo a techo ondulados: la caverna y la humedad de encima.</summary>
+        void Cavern(float grow, Color c, float l, bool above)
+        {
+            const int n = 30;
+            for (int i = 0; i < n; i++)
+            {
+                float a = -7.6f + 15.2f * i / n, b = -7.6f + 15.2f * (i + 1) / n;
+                float Roof(float u) => -4.95f + 0.2f * Mathf.Sin(u * 1.1f) + 0.1f * Mathf.Sin(u * 2.7f + 1) - 0.75f * Mathf.Pow(Mathf.Abs(u) / 7.6f, 10) + grow;
+                float Bed(float u) => (float)Logic.Worlds.CavernFloor + 0.05f * Mathf.Sin(u * 1.7f) + 0.2f * Mathf.Pow(Mathf.Abs(u) / 7.6f, 10) - grow;
+                float a0 = above ? Roof(a) : Bed(a), b0 = above ? Roof(b) : Bed(b), a1 = above ? 0.1f : Roof(a), b1 = above ? 0.1f : Roof(b);
+                k.Quad(P(a, a0, l), P(a, a1, l), P(b, b1, l), P(b, b0, l), c);
+            }
+        }
+
+        /// <summary>El agua de debajo de la ciudad: la forma de los huecos, que DioramaUnder.shader llena hasta su altura.</summary>
+        public static void CityWater(MeshKit kit)
+        {
+            for (int s = 0; s < 4; s++)
+            {
+                var c = new Cutaway(kit, 0);
+                c.Face(s);
+                float side = s % 2 == 0 ? 1 : -1, u = SewerU * side, b = CellarU * side;
+                c.Rect(-Half, Mouth, u - SewerW / 2, Lintel, Water, Wet);
+                c.Rect(u + SewerW / 2, Mouth, Half, Lintel, Water, Wet);
+                c.Arch(u, Mouth, SewerW, SewerH, Water, Wet);
+                c.Rect(u - 0.28f, -0.95f, u + 0.28f, 0.62f, FromStreet, Wet);
+                c.Rect(b - 0.2f, Lintel, b + 0.2f, CellarY, Water, Wet);
+                c.Arch(b, CellarY, CellarW, CellarH, Water, Wet);
+            }
+        }
+
+        public static void DesertWater(MeshKit kit)
+        {
+            for (int s = 0; s < 4; s++)
+            {
+                var c = new Cutaway(kit, 0);
+                c.Face(s);
+                c.Cavern(0, Damp, 0.5f, true);
+                c.Cavern(0, Water, Wet, false);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    float a = e * Half, b = e * (WellU + WellW / 2), d = e * (WellU - WellW / 2);
+                    c.Rect(Mathf.Min(a, b), Mouth, Mathf.Max(a, b), Mouth + 0.14f, Running, Wet);
+                    c.Rect(Mathf.Min(a, b), Mouth + 0.14f, Mathf.Max(a, b), Lintel, Water, Wet);
+                    c.Rect(Mathf.Min(b, d), Mouth + 0.14f, Mathf.Max(b, d), Lintel, Water, Wet);
+                    c.Rect(Mathf.Min(b, d), -5.45f, Mathf.Max(b, d), Mouth + 0.14f, Running, Wet);
+                }
+            }
+        }
+
+        /// <summary>Las rejas que cierran las galerías de ese lado: en las dos caras que hacen esquina con él.</summary>
+        public static void Grate(MeshKit kit, int side)
+        {
+            var c = new Cutaway(kit, 0);
+            var to = side == 0 ? Vector3.right : side == 1 ? Vector3.forward : side == 2 ? Vector3.left : Vector3.back;
+            for (int s = (side + 1) % 4, n = 0; n < 2; n++, s = (s + 2) % 4)
+            {
+                c.Face(s);
+                float e = Mathf.Sign(Vector3.Dot(c.along, to));
+                for (int i = 0; i < 4; i++) { float u = e * (Half - 0.07f - i * 0.15f); c.Rect(u - 0.035f, Mouth, u + 0.035f, Lintel, C("#9aa3a6"), 10); }
+                float a = e * Half, b = e * (Half - 0.56f);
+                foreach (float y in new[] { Mouth + 0.16f, Lintel - 0.2f }) c.Rect(Mathf.Min(a, b), y, Mathf.Max(a, b), y + 0.06f, C("#7d868a"), 10.2f);
+            }
+        }
+
         // ------------------------------------------------------------------------------------------------ los mundos
 
         /// <param name="low">El fondo de la caja.</param>
         public static void City(MeshKit kit, float low)
         {
-            Color brick = C("#a9604a"), dark = C("#3a3236"), old = C("#cdbb98"), wet = C("#2f8f92");
+            Color brick = C("#a9604a"), dark = Dark, old = C("#cdbb98");
             for (int s = 0; s < 4; s++)
             {
                 var c = new Cutaway(kit, 40 + s);
@@ -123,16 +209,17 @@ namespace Pecio.Dioramas
                 c.Rocks(26, low + 0.4f, -0.4f, C("#8d7a66"), C("#a69078"), 0.34f);
                 float side = s % 2 == 0 ? 1 : -1;
 
-                // la alcantarilla grande, con su agua, y el pozo que baja de la calle
-                float u = -3.4f * side;
+                // la alcantarilla grande, el pozo que baja de la calle y las galerías que llegan a los lados de la caja
+                float u = SewerU * side;
                 c.Rect(u - 0.5f, -1.0f, u + 0.5f, 0.62f, brick * 0.9f, 3); c.Rect(u - 0.28f, -1.2f, u + 0.28f, 0.62f, dark, 4);
                 for (int r = 0; r < 5; r++) c.Rect(u - 0.16f, -0.9f + r * 0.32f, u + 0.16f, -0.84f + r * 0.32f, C("#7d8488"), 5);
-                c.Vault(u, -3.3f, 3.0f, 2.35f, brick, dark, 4);
-                c.Rect(u - 1.5f, -3.3f, u + 1.5f, -2.86f, wet, 7); c.Rect(u - 1.5f, -2.9f, u + 1.5f, -2.86f, C("#9fdcd6"), 8);
+                c.Vault(u, Mouth, SewerW, SewerH, brick, dark, 4);
+                c.Gallery(-Half, u - SewerW / 2, brick); c.Gallery(u + SewerW / 2, Half, brick);
 
                 // la bodega, con sus toneles
-                float b = 3.7f * side;
-                c.Vault(b, -2.1f, 2.5f, 1.75f, C("#b49a78"), C("#5b4334"), 4);
+                float b = CellarU * side;
+                c.Rect(b - 0.3f, Lintel, b + 0.3f, CellarY, C("#b49a78"), 5.6f); c.Rect(b - 0.2f, Lintel - 0.02f, b + 0.2f, CellarY, dark, 6);
+                c.Vault(b, CellarY, CellarW, CellarH, C("#b49a78"), C("#5b4334"), 4);
                 foreach (float x in new[] { -0.72f, 0f, 0.72f })
                 {
                     c.Blob(b + x, -1.76f, 0.33f, 0.33f, C("#7a4f30"), 7, 0.02f); c.Blob(b + x, -1.76f, 0.25f, 0.25f, C("#a8743f"), 8, 0.02f);
@@ -188,9 +275,16 @@ namespace Pecio.Dioramas
                 for (int i = 0; i < 4; i++) c.Rect(5.3f * side - 0.62f + i * 0.05f, -4.3f + i * 0.5f, 5.3f * side + 0.62f - i * 0.05f, -3.85f + i * 0.5f, i % 2 == 0 ? stone : stone * 0.92f, 4);
                 c.Rect(5.3f * side - 0.85f, -2.32f, 5.3f * side + 0.85f, -2.02f, stone * 1.04f, 4);
 
-                // el agua de debajo del desierto
-                c.Blob(2.2f * side, low + 0.75f, 3.1f, 0.42f, C("#2f8f92"), 3, 0.08f);
-                c.Blob(2.0f * side, low + 0.86f, 2.6f, 0.2f, C("#56b9b3"), 4, 0.08f);
+                // la caverna, y a cada lado la galería que se vierte en ella por un pozo
+                c.Cavern(0.14f, C("#7d4a30"), 2.5f, false);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    float a = e * (WellU + WellW / 2 + 0.14f), d = e * (WellU - WellW / 2 - 0.14f);
+                    c.Rect(Mathf.Min(a, d), -5.2f, Mathf.Max(a, d), Mouth, stone * 0.85f, 3);
+                    c.Gallery(e * Half, d, stone);
+                    c.Rect(e * WellU - WellW / 2, -5.3f, e * WellU + WellW / 2, Mouth + 0.12f, Dark, 6.5f);
+                }
+                c.Cavern(0, C("#3b2620"), 6, false);
             }
         }
 

@@ -12,7 +12,7 @@ namespace Pecio.Dioramas
     {
         [SerializeField] UnityEngine.Camera cam;
         [SerializeField] DioramaHud hud;
-        [SerializeField] Material solid, water, waterSide, flame, glass, walnut, brass, particle;
+        [SerializeField] Material solid, water, waterSide, flame, glass, walnut, brass, particle, under;
         [Tooltip("Los árboles, las ruinas y la barca que ya hay en Art/Models.")]
         [SerializeField] GameObject[] models;
 
@@ -76,10 +76,12 @@ namespace Pecio.Dioramas
             seaView.Build(Sea, false, SeaPaint, SeaEarth, Cutaway.Sea, solid, water, waterSide, glass, walnut, brass);
             var cityBox = View(city);
             cityBox.Build(city, true, CityView.Paint, CityView.Earth, Cutaway.City, solid, water, waterSide, glass, walnut, brass);
+            cityBox.Dig(Cutaway.CityWater, under, solid);
             cityView = cityBox.gameObject.AddComponent<CityView>();
             cityView.Build(City, solid, flame, puffs, models);
             var desertBox = View(Desert);
             desertBox.Build(Desert, false, DesertView.Paint, DesertView.Earth, Cutaway.Desert, solid, water, waterSide, glass, walnut, brass);
+            desertBox.Dig(Cutaway.DesertWater, under, solid);
             desertView = desertBox.gameObject.AddComponent<DesertView>();
             desertView.Build(Oasis, desertBox, solid, puffs, models);
             seaLife = seaView.gameObject.AddComponent<SeaView>();

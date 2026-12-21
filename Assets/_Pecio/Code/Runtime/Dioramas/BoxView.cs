@@ -23,7 +23,13 @@ namespace Pecio.Dioramas
         /// <summary>Lo levantada que está de la mesa (al llevarla en la mano).</summary>
         public float Lift { get; private set; }
 
+        static readonly int LevelId = Shader.PropertyToID("_Level"), DampId = Shader.PropertyToID("_Damp"), DripId = Shader.PropertyToID("_Drip"), FallId = Shader.PropertyToID("_Fall");
+
         Mesh surface, sides, ground;
+        Material underMat; // el agua del subsuelo (null: la caja no tiene)
+        Vector4 fall;
+        float drip;
+        readonly Transform[] grates = new Transform[4];
         Color[] groundCol;
         readonly Vector3[] pos = new Vector3[(N + 1) * (N + 1)], nor = new Vector3[(N + 1) * (N + 1)];
         readonly Vector2[] uv = new Vector2[(N + 1) * (N + 1)], wave = new Vector2[(N + 1) * (N + 1)];
@@ -211,6 +217,42 @@ namespace Pecio.Dioramas
 
         // ------------------------------------------------------------------------------------------ cada fotograma
 
+        /// <summary>El agua del subsuelo (Cutaway.*Water) y las rejas de sus galerías.</summary>
+        internal void Dig(System.Action<MeshKit> shape, Material under, Material solid)
+        {
+            underMat = new Material(under);
+            var kit = new MeshKit();
+            shape(kit);
+            kit.Make("Agua del subsuelo", transform, underMat, false);
+            for (int s = 0; s < 4; s++)
+            {
+                kit = new MeshKit();
+                Cutaway.Grate(kit, s);
+                grates[s] = kit.Make("Reja " + (Side)s, transform, solid, false).transform;
+            }
+        }
+
+        void Under(float dt)
+        {
+            if (underMat == null) return;
+            var cave = Box.Cave;
+            float k = 1 - Mathf.Exp(-5 * dt);
+            for (int s = 0; s < 4; s++)
+            {
+                fall[s] = Mathf.Lerp(fall[s], Mathf.Clamp01((float)-cave.Out[s] * 1.5f), k);
+                // al abrirse la pared, la reja sube y se esconde en el dintel
+                float open = Box.Link[s] != null ? Mathf.SmoothStep(0, 1, (float)Box.Open[s]) : 0, top = (float)Cave.Mouth + 0.75f;
+                grates[s].gameObject.SetActive(open < 0.99f);
+                grates[s].localScale = new Vector3(1, 1 - open, 1);
+                grates[s].localPosition = new Vector3(0, top * open, 0);
+            }
+            drip = Mathf.Lerp(drip, Mathf.Clamp01((float)cave.Street * 6), k);
+            underMat.SetFloat(LevelId, (float)cave.Level);
+            underMat.SetFloat(DampId, Mathf.Clamp01((float)cave.Given / 9));
+            underMat.SetFloat(DripId, drip);
+            underMat.SetVector(FallId, fall);
+        }
+
         /// <summary>Un destello en el cristal de ese lado (al encajar).</summary>
         public void Flash(int side) => glow[side] = 1;
 
@@ -233,6 +275,7 @@ namespace Pecio.Dioramas
             }
             Surface();
             Cuts();
+            Under(dt);
         }
 
         void Surface()
